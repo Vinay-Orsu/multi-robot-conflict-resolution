@@ -1,0 +1,40 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "../protos/Turtlebot4.proto"
+EXTERNPROTO "../protos/Crossroad.proto"
+
+WorldInfo {
+}
+Viewpoint {
+  fieldOfView 1
+  orientation -0.006249831627809456 0.9999600399330495 0.0063920373683277135 1.5483396446712547
+  position -0.28737369761375015 -0.12820178714096225 10.980402227695697
+}
+TexturedBackground {
+}
+TexturedBackgroundLight {
+}
+Turtlebot4 {
+  translation 2 0 0
+  rotation 0 0 1 -3.141592653589793
+  name "TB4_1"
+}
+Turtlebot4 {
+  translation 0 2 0
+  rotation 0 0 1 -1.5708003061004252
+  name "TB4_2"
+}
+Turtlebot4 {
+  translation -2 0 0
+  name "TB4_3"
+}
+Turtlebot4 {
+  translation 0 -2 0
+  rotation 0 0 1 1.5707996938995747
+  name "TB4_4"
+}
+Crossroad {
+  wallHeight 0.5
+}
