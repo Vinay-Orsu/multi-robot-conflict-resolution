@@ -323,6 +323,5 @@ PROTO Crossroad [
         }
       ]
     }
-    staticBase TRUE
   }
 }

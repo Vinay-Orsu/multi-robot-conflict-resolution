@@ -2,8 +2,12 @@
 
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
-EXTERNPROTO "../protos/Turtlebot4.proto"
-EXTERNPROTO "../protos/Crossroad.proto"
+IMPORTABLE EXTERNPROTO "../protos/Turtlebot4.proto"
+IMPORTABLE EXTERNPROTO "../protos/SolidBox.proto"
+IMPORTABLE EXTERNPROTO "../protos/SolidTShape.proto"
+IMPORTABLE EXTERNPROTO "../protos/SolidCylinder.proto"
+IMPORTABLE EXTERNPROTO "../protos/Crossroad.proto"
+EXTERNPROTO "../protos/Supervisor.proto"
 
 WorldInfo {
 }
@@ -15,6 +19,8 @@ Viewpoint {
 TexturedBackground {
 }
 TexturedBackgroundLight {
+}
+DEF supervisor Supervisor {
 }
 Turtlebot4 {
   translation 2 0 0
@@ -34,7 +40,4 @@ Turtlebot4 {
   translation 0 -2 0
   rotation 0 0 1 1.5707996938995747
   name "TB4_4"
-}
-Crossroad {
-  wallHeight 0.5
 }

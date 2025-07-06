@@ -14,6 +14,7 @@ PROTO Turtlebot4 [
   field  SFBool      supervisor      FALSE         # Is `Robot.supervisor`.
   field  SFBool      synchronization TRUE          # Is `Robot.synchronization`.
   field  SFBool      selfCollision   FALSE         # Is `Robot.selfCollision`.
+  field  SFBool      enableCamera    TRUE          # Is `Robot.enableCamera`.
 ]
 {
   Robot {
@@ -74,6 +75,7 @@ PROTO Turtlebot4 [
             4.543520e-08 1.443485e-06 -6.721000e-10
           ]
         }
+        contactMaterial "bumper"
       }
       TouchSensor {
         translation 0.000000 0.000000 0.039200
@@ -98,6 +100,8 @@ PROTO Turtlebot4 [
             4.543520e-08 1.443485e-06 -6.721000e-10
           ]
         }
+        contactMaterial "bumper"
+
       }
       TouchSensor {
         translation 0.000000 0.000000 0.039200
@@ -122,6 +126,7 @@ PROTO Turtlebot4 [
             4.543520e-08 1.443485e-06 -6.721000e-10
           ]
         }
+        contactMaterial "bumper"
       }
       TouchSensor {
         translation 0.000000 0.000000 0.039200
@@ -146,6 +151,7 @@ PROTO Turtlebot4 [
             4.543520e-08 1.443485e-06 -6.721000e-10
           ]
         }
+        contactMaterial "bumper"
       }
       TouchSensor {
         translation 0.000000 0.000000 0.039200
@@ -170,6 +176,7 @@ PROTO Turtlebot4 [
             4.543520e-08 1.443485e-06 -6.721000e-10
           ]
         }
+      contactMaterial "bumper"
       }
       SliderJoint {
         jointParameters JointParameters {
@@ -879,12 +886,14 @@ PROTO Turtlebot4 [
                   }
                   Solid {
                     children [
-                      Camera {
-                        name "rgb_camera"
-                        width 1280
-                        height 720
-                        fieldOfView 1.15192
-                      }
+                      %< if (fields.enableCamera.value) { >%
+                        Camera {
+                          name "rgb_camera"
+                          width 1280
+                          height 720
+                          fieldOfView 1.15192
+                        }
+                      %< } >%
                       Solid {
                         rotation -0.577350 0.577350 -0.577350 2.094395
                         name "oakd_pro_rgb_camera_optical_frame"
