@@ -27,8 +27,8 @@ EXTERNPROTO "../protos/Turtlebot4.proto"
 WorldInfo {
 }
 Viewpoint {
-  orientation -0.6573831949234158 -0.07641996907072215 0.7496714769547472 3.3693910416259376
-  position 3.3895871444109265 -1.6079493305011685 25.368725467002946
+  orientation -0.3953308227850555 0.31404917789271647 0.8631840211803042 2.0264120392968525
+  position -1.877816801880748 -10.179383409682151 7.273143375905999
 }
 TexturedBackground {
   texture "empty_office"
@@ -53,17 +53,31 @@ Floor {
   }
 }
 Turtlebot4 {
-  translation 0.14 -2.65 0
-  rotation 0 0 1 1.5708
+  hidden translation_9 0 0.1165 0.04043350203021145
+  hidden rotation_9 -1 0 0 1.570796
+  hidden translation_10 0 0 0
+  hidden rotation_10 0 0 -0.9999999999999999 4.1187628987685676e-07
+  hidden translation_11 0 -0.1165 0.040411993114234566
+  hidden rotation_11 -1 0 0 1.570796
+  hidden translation_12 0 0 0
+  hidden rotation_12 0 0 -1 1.963563729528164e-06
+  translation -1.5471929610205468 -2.1036897366977385 -0.006723549809462909
+  rotation 0.007136253607707268 -3.6631131295632903e-05 0.9999745359470942 -3.133151339190827
+  controller "<none>"
 }
 Turtlebot4 {
-  translation -1.63 -2 0
+  translation -1.97615 -4.62684 -0.106682
+  rotation -0.006631602116330437 -0.006590255979014246 -0.9999562942346539 1.5708397792581186
   name "Turtlebot4(1)"
+  controller "swap_controller"
 }
 Door {
+  hidden translation_5 0.001593483813629698 0.00018575941775705873 -1.2212453270876722e-14
+  hidden rotation_5 0 0 -1 0.0012491951897050909
   translation 10.04 -4 3.27
   rotation 0 0 1 3.141592
   name "door(1)"
+  position -0.001398602634737357
   doorAppearance GlossyPaint {
     baseColor 0.16 0.16 0.16
   }
@@ -86,7 +100,10 @@ OilBarrel {
   rotation 0 0 1 -0.340335
 }
 Door {
+  hidden translation_5 0.0015934838136297258 0.00018575941775722526 -1.2212453270876722e-14
+  hidden rotation_5 0 0 -1 0.0012491951897050909
   translation -10.05 0 0.02
+  position -0.0013986026347376247
   doorAppearance GlossyPaint {
     baseColor 0.16 0.16 0.16
   }
@@ -119,8 +136,8 @@ LJoint {
   rotation -0.577350278331609 0.577350264618634 0.577350264618634 2.094395086923155
 }
 Wrench {
-  translation 0.8606647 -4.6966955 0.74
-  rotation 0 0 1 -2.565635307179586
+  translation 0.8656917215605807 -5.1504342376045305 -0.0010944138656132987
+  rotation 0.00015972570174682834 4.6906036944431334e-05 0.9999999861437618 -2.1826377133328574
 }
 WoodenPallet {
   translation -3.05 -12.1 0.52
@@ -150,7 +167,7 @@ WoodenBox {
   name "wooden box(2)"
 }
 WoodenBox {
-  translation -1.1321262 -11.1489 0.3
+  translation -3.18273 -10.7848 0.3
   rotation 0.862856210520177 0.357406743058074 0.357406743058073 1.71777151624413
   name "wooden box(3)"
 }
@@ -219,10 +236,16 @@ WoodenBox {
   rotation 1 0 0 1.5707963267948966
 }
 LeverValve {
+  hidden translation_1 0 5.756571987944288e-08 -8.287467934131598e-14
+  hidden rotation_1 -1 0 0 2.8783551377417273e-06
   translation -7.5791585 3 0.692
   rotation 0 0 1 -1.5708
 }
 LargeValve {
+  hidden translation_1 1.1102230246251565e-16 -2.1008757711271468e-09 -2.3245294578089215e-16
+  hidden rotation_1 1 0 0 1.9992005623875177e-07
+  hidden linearVelocity_1 -1.7591231258946716e-12 5.5574179940911335e-15 -7.840462451245775e-14
+  hidden angularVelocity_1 -4.075834058031663e-15 -1.1073152799606482e-09 3.2144005073666445e-15
   translation -5.7149744 2.9726835 0.706
   rotation 0 0 1 -1.5708
 }
@@ -266,6 +289,10 @@ PipeSection {
   height 0.8
 }
 SmallValve {
+  hidden translation_1 0.005999999999999761 2.3350111174436734e-09 -0.020399999999999727
+  hidden rotation_1 1 0 0 3.141629628924624
+  hidden linearVelocity_1 -8.137480627155438e-17 8.097275914969448e-22 2.810237698974812e-16
+  hidden angularVelocity_1 5.062240484032271e-15 -1.1620922956154394e-12 -1.4742131992381333e-15
   translation -4.8638332 3 0.707
   rotation 0 0 1 -1.5708
 }
@@ -311,6 +338,34 @@ Cabinet {
   translation -0.47 -1.16 0
   rotation 0 0 1 -1.5707963267948966
   name "cabinet(5)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -0.47 -1.68 0
+  rotation 0 0 1 1.5708
+  name "cabinet(33)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -2.16 -1.68 0
+  rotation 0 0 1 1.5708
+  name "cabinet(34)"
   columnsWidths [
     1.3, 0.17, 0.17
   ]
@@ -537,6 +592,34 @@ Cabinet {
   ]
 }
 Cabinet {
+  translation -2.23 -7.55 0
+  rotation 0 0 1 3.14159
+  name "cabinet(35)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -2.23 -5.83 0
+  rotation 0 0 1 3.14159
+  name "cabinet(36)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
   translation -2.73 -5.83 0
   name "cabinet(26)"
   columnsWidths [
@@ -708,6 +791,10 @@ Cabinet {
   ]
 }
 Cabinet {
+  hidden translation_7 -6.653466962960013e-05 -4.44910808194976e-09 0
+  hidden rotation_7 0 0 1 0.0001337380304890769
+  hidden translation_11 -6.65346696270766e-05 4.44910808194976e-09 0
+  hidden rotation_11 0 0 -1 0.0001337380304890769
   translation 1.49 3.84 0
   rotation 0 0 1 -1.5707963267948966
   columnsWidths [
