@@ -1,0 +1,3371 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/floors/protos/Floor.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/appearances/protos/ThreadMetalPlate.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/apartment_structure/protos/Door.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/appearances/protos/GlossyPaint.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/obstacles/protos/OilBarrel.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/factory/pipes/protos/LJoint.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/factory/tools/protos/Wrench.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/factory/pallet/protos/WoodenPallet.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/factory/containers/protos/CardboardBox.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/factory/pallet/protos/WoodenPalletStack.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/factory/containers/protos/WoodenBox.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/factory/valves/protos/LeverValve.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/factory/valves/protos/LargeValve.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/factory/pipes/protos/PipeSection.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/factory/valves/protos/SmallValve.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/apartment_structure/protos/Wall.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/appearances/protos/Roughcast.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/cabinet/protos/Cabinet.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/hospital/protos/EmergencyExitSign.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/stairs/protos/StraightStairsRail.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/stairs/protos/StraightStairs.proto"
+
+WorldInfo {
+}
+Viewpoint {
+  orientation -0.6245008486250806 0.28585816275955805 0.7268313427819992 2.5553596795877285
+  position 0.646543071649372 -2.4332997286593523 6.497278071187425
+}
+TexturedBackground {
+  texture "empty_office"
+}
+PointLight {
+  attenuation 0 0 1
+  intensity 10.8
+  location -4 6 5
+  castShadows TRUE
+}
+PointLight {
+  attenuation 0 0 1
+  intensity 9.6
+  location 5 6 5
+}
+Floor {
+  translation 0 -4.3 0
+  name "floor(1)"
+  size 20 16.4
+  tileSize 1 1
+  appearance ThreadMetalPlate {
+  }
+}
+Robot {
+  translation 0.14014447942278574 -2.304397482042583 -0.007183051236979182
+  rotation 0.018434467519049695 -0.0156904823699245 0.9997069466450097 1.5335416634878203
+  children [
+    Pose {
+      translation 0 0 0.0392
+      rotation 0 0 1 1.570796
+      children [
+        DEF body_visual_visual CadShape {
+          url [
+            "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/body_visual.dae"
+          ]
+        }
+      ]
+    }
+    GPS {
+      name "p3d gps"
+    }
+    InertialUnit {
+      name "p3d inertial"
+    }
+    Gyro {
+      name "p3d gyro"
+    }
+    TouchSensor {
+      translation -1.9058353561973718e-05 -4.521866684367715e-05 0.039188875871932
+      rotation -0.4233141427286594 0.1453257504603104 -0.8942513979966973 3.66578858954247e-06
+      children [
+        DEF bumper_visual_visual CadShape {
+          url [
+            "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/bumper_visual.dae"
+          ]
+        }
+      ]
+      name "bump_front_center"
+      boundingObject DEF CREATE_BUMPER_BOUNDING_OBJECT Group {
+        children [
+          Pose {
+            translation 0.17 0 0.0165
+            children [
+              DEF CREATE_BUMPER_BOX Box {
+                size 0.01 0.1 0.065
+              }
+            ]
+          }
+        ]
+      }
+      physics Physics {
+        density -1
+        mass 0.1
+        centerOfMass [
+          0.08 0 0.02
+        ]
+        inertiaMatrix [
+          0.001348375 0.0002521737 0.001544253
+          4.54352e-08 1.443485e-06 -6.721e-10
+        ]
+      }
+      linearVelocity 0.000169012731591984 -0.00015896735463861715 -6.19137103193134e-06
+      angularVelocity -0.0003249047362167641 1.4544747454579237e-05 -0.001337289834363247
+    }
+    TouchSensor {
+      translation -5.048603982249489e-05 -1.7668858359382034e-05 0.039188011037279494
+      rotation -0.2217708846218575 0.7589724087892464 0.6121916018949359 1.5658384164103323e-06
+      name "bump_front_center_left"
+      boundingObject DEF CREATE_BUMPER_BOUNDING_OBJECT Group {
+        children [
+          Pose {
+            translation 0.142 0.09 0.0165
+            rotation 0 0 1 0.6
+            children [
+              USE CREATE_BUMPER_BOX
+            ]
+          }
+        ]
+      }
+      physics Physics {
+        density -1
+        mass 0.1
+        centerOfMass [
+          0.08 0 0.02
+        ]
+        inertiaMatrix [
+          0.001348375 0.0002521737 0.001544253
+          4.54352e-08 1.443485e-06 -6.721e-10
+        ]
+      }
+      linearVelocity 0.00015924974183988586 -0.00015208440179904198 -5.725404734314195e-06
+      angularVelocity -0.00032467552695784836 1.4846223615168017e-05 -0.0013367267679758146
+    }
+    TouchSensor {
+      translation 1.4679486159963062e-07 2.9907099297066253e-09 0.039187148158995336
+      rotation -0.001371089266294659 -0.9638938049483837 -0.2662834070991867 2.0575568069548318e-10
+      name "bump_front_center_right"
+      boundingObject DEF CREATE_BUMPER_BOUNDING_OBJECT Group {
+        children [
+          Pose {
+            translation 0.142 -0.09 0.0165
+            rotation 0 0 1 -0.6
+            children [
+              USE CREATE_BUMPER_BOX
+            ]
+          }
+        ]
+      }
+      physics Physics {
+        density -1
+        mass 0.1
+        centerOfMass [
+          0.08 0 0.02
+        ]
+        inertiaMatrix [
+          0.001348375 0.0002521737 0.001544253
+          4.54352e-08 1.443485e-06 -6.721e-10
+        ]
+      }
+      linearVelocity 0.00016432637063206322 -0.0001564047015301756 -6.231873487933712e-06
+      angularVelocity -0.0003248296273893387 1.4697601005982759e-05 -0.0013369435614687152
+    }
+    TouchSensor {
+      translation 1.4679486159963062e-07 2.9907099852177765e-09 0.03918714815899531
+      rotation -0.0013709462284912405 -0.9638937889179501 -0.26628346586267276 2.0575563732508485e-10
+      name "bump_front_right"
+      boundingObject DEF CREATE_BUMPER_BOUNDING_OBJECT Group {
+        children [
+          Pose {
+            translation 0.07 -0.148 0.0165
+            rotation 0 0 1 -1.2
+            children [
+              USE CREATE_BUMPER_BOX
+            ]
+          }
+        ]
+      }
+      physics Physics {
+        density -1
+        mass 0.1
+        centerOfMass [
+          0.08 0 0.02
+        ]
+        inertiaMatrix [
+          0.001348375 0.0002521737 0.001544253
+          4.54352e-08 1.443485e-06 -6.721e-10
+        ]
+      }
+      linearVelocity 0.0001643263706320611 -0.0001564047015302524 -6.231873487791644e-06
+      angularVelocity -0.0003248296273898064 1.4697601006860434e-05 -0.0013369435614668658
+    }
+    TouchSensor {
+      translation 1.4679486159963062e-07 2.9907099297066253e-09 0.03918714815899531
+      rotation -0.0013709888479295851 -0.9638939131437757 -0.2662830159697731 2.0575556761458413e-10
+      name "bump_front_left"
+      boundingObject DEF CREATE_BUMPER_BOUNDING_OBJECT Group {
+        children [
+          Pose {
+            translation 0.07 0.148 0.0165
+            rotation 0 0 1 1.2
+            children [
+              USE CREATE_BUMPER_BOX
+            ]
+          }
+        ]
+      }
+      physics Physics {
+        density -1
+        mass 0.1
+        centerOfMass [
+          0.08 0 0.02
+        ]
+        inertiaMatrix [
+          0.001348375 0.0002521737 0.001544253
+          4.54352e-08 1.443485e-06 -6.721e-10
+        ]
+      }
+      linearVelocity 0.0001643263706320921 -0.00015640470153024385 -6.23187348782703e-06
+      angularVelocity -0.000324829627389696 1.4697601006815587e-05 -0.0013369435614683477
+    }
+    SliderJoint {
+      jointParameters JointParameters {
+        position -0.00020153394873462786
+        axis 0 0 -1
+        dampingConstant 50
+        staticFriction 0.1
+      }
+      device [
+        LinearMotor {
+          name "wheel_drop_left_joint"
+          maxForce 10000
+        }
+        PositionSensor {
+          name "wheel_drop_left_joint_sensor"
+        }
+      ]
+      endPoint Solid {
+        translation 0 0.1165 0.04040153394873463
+        rotation -1 0 0 1.570796
+        children [
+          HingeJoint {
+            jointParameters HingeJointParameters {
+              position -8.252406571842108e-07
+              axis 0 0 1
+            }
+            device [
+              RotationalMotor {
+                name "left_wheel_joint"
+                maxTorque 10000
+              }
+              PositionSensor {
+                name "left_wheel_joint_sensor"
+              }
+            ]
+            endPoint Solid {
+              rotation 0 0 -1 8.253683104590372e-07
+              children [
+                Shape {
+                  appearance DEF black PBRAppearance {
+                    baseColor 0.1 0.1 0.1
+                    roughness 1
+                    metalness 0
+                  }
+                  geometry Cylinder {
+                    height 0.015
+                    radius 0.035750000000000004
+                  }
+                }
+              ]
+              name "left_wheel"
+              boundingObject Cylinder {
+                height 0.015
+                radius 0.035750000000000004
+              }
+              physics Physics {
+                density -1
+                mass 0.2
+                centerOfMass [
+                  0 0 0
+                ]
+                inertiaMatrix [
+                  6.765313e-05 6.765313e-05 0.0001278063
+                  0 0 0
+                ]
+              }
+              linearVelocity 9.378311843930876e-05 -8.08905939943563e-06 1.904710435745481e-05
+              angularVelocity -0.0003121883874641087 1.2448925749863056e-05 -0.0013369188325074491
+            }
+          }
+        ]
+        name "wheel_drop_left"
+        physics Physics {
+          density -1
+          mass 0.05
+          centerOfMass [
+            0 0 0
+          ]
+          inertiaMatrix [
+            2.083333e-05 2.083333e-05 2.083333e-05
+            0 0 0
+          ]
+        }
+        linearVelocity 7.907900580062255e-05 -5.733567337831932e-06 1.9427977382271273e-05
+        angularVelocity -0.0003250329493785252 1.3456976721507312e-05 -0.001336748126637258
+      }
+    }
+    SliderJoint {
+      jointParameters JointParameters {
+        position -0.00020926775011914582
+        axis 0 0 -1
+        dampingConstant 50
+        staticFriction 0.1
+      }
+      device [
+        LinearMotor {
+          name "wheel_drop_right_joint"
+          maxForce 10000
+        }
+        PositionSensor {
+          name "wheel_drop_right_joint_sensor"
+        }
+      ]
+      endPoint Solid {
+        translation 0 -0.1165 0.040409267750119146
+        rotation -1 0 0 1.570796
+        children [
+          HingeJoint {
+            jointParameters HingeJointParameters {
+              position -6.190176596767223e-07
+              axis 0 0 1
+            }
+            device [
+              RotationalMotor {
+                name "right_wheel_joint"
+                maxTorque 10000
+              }
+              PositionSensor {
+                name "right_wheel_joint_sensor"
+              }
+            ]
+            endPoint Solid {
+              rotation 0 0 -1 6.187122908838623e-07
+              children [
+                Shape {
+                  appearance USE black
+                  geometry Cylinder {
+                    height 0.015
+                    radius 0.035750000000000004
+                  }
+                }
+              ]
+              name "right_wheel"
+              boundingObject Cylinder {
+                height 0.015
+                radius 0.035750000000000004
+              }
+              physics Physics {
+                density -1
+                mass 0.2
+                centerOfMass [
+                  0 0 0
+                ]
+                inertiaMatrix [
+                  6.765313e-05 6.765313e-05 0.0001278063
+                  0 0 0
+                ]
+              }
+              linearVelocity 2.3410926954546888e-05 -0.00031443869146725634 1.8525943550499973e-05
+              angularVelocity -0.0003249158456147238 1.6427301143388757e-05 -0.0013371693045514386
+            }
+          }
+        ]
+        name "wheel_drop_right"
+        physics Physics {
+          density -1
+          mass 0.05
+          centerOfMass [
+            0 0 0
+          ]
+          inertiaMatrix [
+            2.083333e-05 2.083333e-05 2.083333e-05
+            0 0 0
+          ]
+        }
+        linearVelocity 3.747943253474895e-05 -0.0003145822602803909 1.8896026551722284e-05
+        angularVelocity -0.0003248105678511349 1.5912909665201834e-05 -0.0013371693154274394
+      }
+    }
+    Solid {
+      translation 0.125 0 0.0122
+      rotation -1 0 0 1.570796
+      children [
+        Shape {
+          appearance USE black
+          geometry Sphere {
+            radius 0.01
+          }
+        }
+      ]
+      name "front_caster_link"
+      boundingObject Sphere {
+        radius 0.01
+      }
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          4e-07 4e-07 4e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.050613 0.043673 0.0844
+      name "imu_link"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.1015 0.087 0.0092
+      rotation 0 0 -1 0.785398
+      name "mouse"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.06 0.145 0.0192
+      rotation -0.6411750007854395 0.07078600008671286 0.7641230009360508 2.973271
+      children [
+        Lidar {
+          name "cliff_side_left"
+          horizontalResolution 1
+          fieldOfView 0.087266
+          numberOfLayers 1
+          near 0.0001
+          minRange 0.0001
+          maxRange 0.15
+          resolution 1
+        }
+      ]
+      name "cliff_side_left"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.06 -0.145 0.0192
+      rotation 0.6411750007854395 0.07078600008671286 -0.7641230009360508 2.973271
+      children [
+        Lidar {
+          name "cliff_side_right"
+          horizontalResolution 1
+          fieldOfView 0.087266
+          numberOfLayers 1
+          near 0.0001
+          minRange 0.0001
+          maxRange 0.15
+          resolution 1
+        }
+      ]
+      name "cliff_side_right"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.16 0.045 0.0192
+      rotation -0.45379972777719685 0.7082245751542645 0.5408176755773646 1.739558
+      children [
+        Lidar {
+          name "cliff_front_left"
+          horizontalResolution 1
+          fieldOfView 0.087266
+          numberOfLayers 1
+          near 0.0001
+          minRange 0.0001
+          maxRange 0.15
+          resolution 1
+        }
+      ]
+      name "cliff_front_left"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.16 -0.045 0.0192
+      rotation 0.45379972777719685 0.7082245751542645 -0.5408176755773646 1.739558
+      children [
+        Lidar {
+          name "cliff_front_right"
+          horizontalResolution 1
+          fieldOfView 0.087266
+          numberOfLayers 1
+          near 0.0001
+          minRange 0.0001
+          maxRange 0.15
+          resolution 1
+        }
+      ]
+      name "cliff_front_right"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.154 0 0.0572
+      children [
+        Lidar {
+          name "ir_intensity_front_center_left"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_front_center_left"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.1396 -0.0651 0.0572
+      rotation 0 0 -1 0.436
+      children [
+        Lidar {
+          name "ir_intensity_front_center_right"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_front_center_right"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.1396 0.0651 0.0572
+      rotation 0 0 1 0.436
+      children [
+        Lidar {
+          name "ir_intensity_front_left"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_front_left"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.099 -0.118 0.0572
+      rotation 0 0 -1 0.873
+      children [
+        Lidar {
+          name "ir_intensity_front_right"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_front_right"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.099 0.118 0.0572
+      rotation 0 0 1 0.873
+      children [
+        Lidar {
+          name "ir_intensity_left"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_left"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.0399 -0.1488 0.0572
+      rotation 0 0 -1 1.309
+      children [
+        Lidar {
+          name "ir_intensity_right"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_right"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.0399 0.1488 0.0572
+      rotation 0 0 1 1.309
+      children [
+        Lidar {
+          name "ir_intensity_side_left"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_side_left"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.153 0 0.0992
+      name "ir_omni"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0 0 0.0942
+      children [
+        Pose {
+          translation 0 0 0.0265
+          rotation 1 0 0 0
+          children [
+            Shape {
+              appearance Appearance {
+                material Material {
+                  diffuseColor 0.13 0.13 0.13
+                  emissiveColor 0.13 0.13 0.13
+                }
+              }
+              geometry Cylinder {
+                height 0.055
+                radius 0.14
+              }
+            }
+          ]
+        }
+        Solid {
+          translation 0.03063 0.11431 0.14757
+          children [
+            Pose {
+              rotation 0 1 0 1.570796
+              children [
+                DEF tower_standoff_visual CadShape {
+                  url [
+                    "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/tower_standoff.dae"
+                  ]
+                }
+              ]
+            }
+          ]
+          name "front_left_tower_standoff"
+          boundingObject Cylinder {
+            height 0.205
+            radius 0.006
+          }
+          physics Physics {
+            density -1
+            mass 0.26
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              1.9604e-07 5.262313e-05 5.262313e-05
+              0 0 0
+            ]
+          }
+        }
+        Solid {
+          translation 0.03063 -0.11431 0.14757
+          children [
+            Pose {
+              rotation 0 1 0 1.570796
+              children [
+                USE tower_standoff_visual
+              ]
+            }
+          ]
+          name "front_right_tower_standoff"
+          boundingObject Cylinder {
+            height 0.205
+            radius 0.006
+          }
+          physics Physics {
+            density -1
+            mass 0.26
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              1.9604e-07 5.262313e-05 5.262313e-05
+              0 0 0
+            ]
+          }
+        }
+        Solid {
+          translation -0.07607 0.09066 0.14757
+          children [
+            Pose {
+              rotation 0 1 0 1.570796
+              children [
+                USE tower_standoff_visual
+              ]
+            }
+          ]
+          name "rear_left_tower_standoff"
+          boundingObject Cylinder {
+            height 0.205
+            radius 0.006
+          }
+          physics Physics {
+            density -1
+            mass 0.26
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              1.9604e-07 5.262313e-05 5.262313e-05
+              0 0 0
+            ]
+          }
+        }
+        Solid {
+          translation -0.07607 -0.09066 0.14757
+          children [
+            Pose {
+              rotation 0 1 0 1.570796
+              children [
+                USE tower_standoff_visual
+              ]
+            }
+          ]
+          name "rear_right_tower_standoff"
+          boundingObject Cylinder {
+            height 0.205
+            radius 0.006
+          }
+          physics Physics {
+            density -1
+            mass 0.26
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              1.9604e-07 5.262313e-05 5.262313e-05
+              0 0 0
+            ]
+          }
+        }
+        Solid {
+          translation 0 0 0.25257
+          children [
+            DEF tower_sensor_plate_visual CadShape {
+              url [
+                "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/tower_sensor_plate.dae"
+              ]
+            }
+          ]
+          name "tower_sensor_plate"
+          boundingObject Pose {
+            translation 0 0 0.001
+            children [
+              Cylinder {
+                height 0.003
+                radius 0.137
+              }
+            ]
+          }
+          physics Physics {
+            density -1
+            mass 0.332
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              0.000929823 0.000830335 0.001759859
+              0 0 0
+            ]
+          }
+        }
+        Solid {
+          translation -0.04 0 0.098715
+          rotation 0 0 -1 1.570796
+          children [
+            DEF rplidar_visual CadShape {
+              url [
+                "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/rplidar.dae"
+              ]
+            }
+            Lidar {
+              name "rplidar"
+              horizontalResolution 640
+              fieldOfView 6.283185
+              numberOfLayers 1
+              near 0.12
+              minRange 0.15
+              maxRange 12
+            }
+          ]
+          name "rplidar_link"
+          boundingObject Pose {
+            translation 0 0.013 -0.019
+            children [
+              Box {
+                size 0.071 0.1 0.06
+              }
+            ]
+          }
+          physics Physics {
+            density -1
+            mass 0.17
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              0.0001926667 0.0001224142 0.0002130808
+              0 0 0
+            ]
+          }
+        }
+        Solid {
+          translation -0.118 0 0.05257
+          children [
+            DEF camera_bracket_visual CadShape {
+              url [
+                "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/camera_bracket.dae"
+              ]
+            }
+            Solid {
+              translation 0.0474 0 0.09176
+              children [
+                Shape {
+                  appearance Appearance {
+                    material Material {
+                      diffuseColor 0.13 0.13 0.13
+                      emissiveColor 0.13 0.13 0.13
+                    }
+                  }
+                  geometry Box {
+                    size 0.0225 0.097 0.03
+                  }
+                }
+                Solid {
+                  children [
+                    Camera {
+                      name "rgb_camera"
+                      fieldOfView 1.15192
+                      width 1280
+                      height 720
+                    }
+                    Solid {
+                      rotation -0.5773502691896258 0.5773502691896258 -0.5773502691896258 2.094395
+                      name "oakd_pro_rgb_camera_optical_frame"
+                      physics Physics {
+                        density -1
+                        mass 0.01
+                        centerOfMass [
+                          0 0 0
+                        ]
+                        inertiaMatrix [
+                          1.666667e-07 1.666667e-07 1.666667e-07
+                          0 0 0
+                        ]
+                      }
+                    }
+                  ]
+                  name "oakd_pro_rgb_camera_frame"
+                  physics Physics {
+                    density -1
+                    mass 0.01
+                    centerOfMass [
+                      0 0 0
+                    ]
+                    inertiaMatrix [
+                      1.666667e-07 1.666667e-07 1.666667e-07
+                      0 0 0
+                    ]
+                  }
+                }
+                Solid {
+                  translation 0 0.0375 0
+                  children [
+                    Solid {
+                      rotation -0.5773502691896258 0.5773502691896258 -0.5773502691896258 2.094395
+                      name "oakd_pro_left_camera_optical_frame"
+                      physics Physics {
+                        density -1
+                        mass 0.01
+                        centerOfMass [
+                          0 0 0
+                        ]
+                        inertiaMatrix [
+                          1.666667e-07 1.666667e-07 1.666667e-07
+                          0 0 0
+                        ]
+                      }
+                    }
+                  ]
+                  name "oakd_pro_left_camera_frame"
+                  physics Physics {
+                    density -1
+                    mass 0.01
+                    centerOfMass [
+                      0 0 0
+                    ]
+                    inertiaMatrix [
+                      1.666667e-07 1.666667e-07 1.666667e-07
+                      0 0 0
+                    ]
+                  }
+                }
+                Solid {
+                  translation 0 -0.0375 0
+                  children [
+                    Solid {
+                      rotation -0.5773502691896258 0.5773502691896258 -0.5773502691896258 2.094395
+                      name "oakd_pro_right_camera_optical_frame"
+                      physics Physics {
+                        density -1
+                        mass 0.01
+                        centerOfMass [
+                          0 0 0
+                        ]
+                        inertiaMatrix [
+                          1.666667e-07 1.666667e-07 1.666667e-07
+                          0 0 0
+                        ]
+                      }
+                    }
+                  ]
+                  name "oakd_pro_right_camera_frame"
+                  physics Physics {
+                    density -1
+                    mass 0.01
+                    centerOfMass [
+                      0 0 0
+                    ]
+                    inertiaMatrix [
+                      1.666667e-07 1.666667e-07 1.666667e-07
+                      0 0 0
+                    ]
+                  }
+                }
+                Solid {
+                  rotation -0.5773502691896258 0.5773502691896258 -0.5773502691896258 2.094395
+                  name "oakd_pro_imu_frame"
+                  physics Physics {
+                    density -1
+                    mass 0.01
+                    centerOfMass [
+                      0 0 0
+                    ]
+                    inertiaMatrix [
+                      1.666667e-07 1.666667e-07 1.666667e-07
+                      0 0 0
+                    ]
+                  }
+                }
+              ]
+              name "oakd_pro_link"
+              boundingObject Pose {
+                children [
+                  Box {
+                    size 0.0225 0.097 0.03
+                  }
+                ]
+              }
+              physics Physics {
+                density -1
+                mass 0.061
+                centerOfMass [
+                  0 0 0
+                ]
+                inertiaMatrix [
+                  2.02475e-06 1.52732e-05 1.605536e-05
+                  0 0 0
+                ]
+              }
+            }
+          ]
+          name "oakd_pro_camera_bracket"
+          physics Physics {
+            density -1
+            mass 0.033
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              5.79181e-05 5.59785e-05 1.40955e-05
+              0 9.0679e-06 0
+            ]
+          }
+        }
+      ]
+      name "shell_link"
+      boundingObject Pose {
+        translation 0 0 0.0265
+        children [
+          Cylinder {
+            height 0.055
+            radius 0.14
+            subdivision 24
+          }
+        ]
+      }
+      physics Physics {
+        density -1
+        mass 0.39
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          0.002812954 0.001646664 0.004245401
+          -1.37675e-06 -5.790057e-05 5.64466e-06
+        ]
+      }
+    }
+    Solid {
+      translation 0.060053 0.087588 0.097885
+      children [
+        DEF weight_block_visual CadShape {
+          url [
+            "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/weight_block.dae"
+          ]
+        }
+      ]
+      name "front_left_bottom_weight_block"
+      physics Physics {
+        density -1
+        mass 0.061
+        centerOfMass [
+          0.1 0 0
+        ]
+        inertiaMatrix [
+          9.3482e-06 4.36382e-06 1.288852e-05
+          -3.37434e-06 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.060053 0.087588 0.106885
+      children [
+        USE weight_block_visual
+      ]
+      name "front_left_top_weight_block"
+      physics Physics {
+        density -1
+        mass 0.61
+        centerOfMass [
+          0.1 0 0
+        ]
+        inertiaMatrix [
+          9.3482e-06 4.36382e-06 1.288852e-05
+          -3.37434e-06 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.060053 -0.087588 0.097885
+      rotation 1 0 0 3.141593
+      children [
+        USE weight_block_visual
+      ]
+      name "front_right_bottom_weight_block"
+      physics Physics {
+        density -1
+        mass 0.061
+        centerOfMass [
+          0.1 0 0
+        ]
+        inertiaMatrix [
+          9.3482e-06 4.36382e-06 1.288852e-05
+          -3.37434e-06 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.060053 -0.087588 0.106885
+      rotation 1 0 0 3.141593
+      children [
+        USE weight_block_visual
+      ]
+      name "front_right_top_weight_block"
+      physics Physics {
+        density -1
+        mass 0.61
+        centerOfMass [
+          0.1 0 0
+        ]
+        inertiaMatrix [
+          9.3482e-06 4.36382e-06 1.288852e-05
+          -3.37434e-06 0 0
+        ]
+      }
+    }
+  ]
+  name "Turtlebot4"
+  boundingObject Pose {
+    translation 0 0 0.0492
+    rotation 0 0 1 1.570796
+    children [
+      Cylinder {
+        height 0.06
+        radius 0.16399999999999998
+      }
+    ]
+  }
+  physics Physics {
+    density -1
+    mass 2.3
+    centerOfMass [
+      0 0 0.0742
+    ]
+    inertiaMatrix [
+      0.0161552 0.0161552 0.0309304
+      0 0 0
+    ]
+  }
+  controller "<none>"
+  linearVelocity 9.75828226101982e-05 -0.00012977431347829883 1.0235198218165077e-05
+  angularVelocity -0.00032482960592045916 1.4697612494949202e-05 -0.0013369439439589097
+}
+Robot {
+  translation -0.579117 -1.99771 -0.0227676
+  rotation -0.16074455416066705 -0.9868197449059077 -0.01865420519689527 0.028570317038250588
+  children [
+    Pose {
+      translation 0 0 0.0392
+      rotation 0 0 1 1.570796
+      children [
+        DEF body_visual_visual CadShape {
+          url [
+            "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/body_visual.dae"
+          ]
+        }
+      ]
+    }
+    GPS {
+      name "p3d gps"
+    }
+    InertialUnit {
+      name "p3d inertial"
+    }
+    Gyro {
+      name "p3d gyro"
+    }
+    TouchSensor {
+      translation 1.2101860868210523e-06 6.252164785891523e-09 0.039180706738282056
+      rotation 0.012590870146033174 -0.9998610603817519 -0.010923823563399642 4.005994098590241e-11
+      children [
+        DEF bumper_visual_visual CadShape {
+          url [
+            "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/bumper_visual.dae"
+          ]
+        }
+      ]
+      name "bump_front_center"
+      boundingObject DEF CREATE_BUMPER_BOUNDING_OBJECT Group {
+        children [
+          Pose {
+            translation 0.17 0 0.0165
+            children [
+              DEF CREATE_BUMPER_BOX Box {
+                size 0.01 0.1 0.065
+              }
+            ]
+          }
+        ]
+      }
+      physics Physics {
+        density -1
+        mass 0.1
+        centerOfMass [
+          0.08 0 0.02
+        ]
+        inertiaMatrix [
+          0.001348375 0.0002521737 0.001544253
+          4.54352e-08 1.443485e-06 -6.721e-10
+        ]
+      }
+    }
+    TouchSensor {
+      translation 1.2101860868210523e-06 6.252164785891523e-09 0.03918070673828207
+      rotation 0.012590639792241651 -0.9998610718761729 -0.010923036951899234 4.005988161261099e-11
+      name "bump_front_center_left"
+      boundingObject DEF CREATE_BUMPER_BOUNDING_OBJECT Group {
+        children [
+          Pose {
+            translation 0.142 0.09 0.0165
+            rotation 0 0 1 0.6
+            children [
+              USE CREATE_BUMPER_BOX
+            ]
+          }
+        ]
+      }
+      physics Physics {
+        density -1
+        mass 0.1
+        centerOfMass [
+          0.08 0 0.02
+        ]
+        inertiaMatrix [
+          0.001348375 0.0002521737 0.001544253
+          4.54352e-08 1.443485e-06 -6.721e-10
+        ]
+      }
+    }
+    TouchSensor {
+      translation -2.4805179480322237e-05 2.697011475838451e-05 0.03918079934477114
+      rotation 0.3307366797142013 0.3223828363943715 -0.886951270076291 2.750727418131068e-06
+      name "bump_front_center_right"
+      boundingObject DEF CREATE_BUMPER_BOUNDING_OBJECT Group {
+        children [
+          Pose {
+            translation 0.142 -0.09 0.0165
+            rotation 0 0 1 -0.6
+            children [
+              USE CREATE_BUMPER_BOX
+            ]
+          }
+        ]
+      }
+      physics Physics {
+        density -1
+        mass 0.1
+        centerOfMass [
+          0.08 0 0.02
+        ]
+        inertiaMatrix [
+          0.001348375 0.0002521737 0.001544253
+          4.54352e-08 1.443485e-06 -6.721e-10
+        ]
+      }
+    }
+    TouchSensor {
+      translation -3.4496552578099776e-05 4.5639961324894784e-05 0.03918421037843589
+      rotation 0.14243532471900688 0.2979500823475602 -0.943895082464822 3.345560987747359e-06
+      name "bump_front_right"
+      boundingObject DEF CREATE_BUMPER_BOUNDING_OBJECT Group {
+        children [
+          Pose {
+            translation 0.07 -0.148 0.0165
+            rotation 0 0 1 -1.2
+            children [
+              USE CREATE_BUMPER_BOX
+            ]
+          }
+        ]
+      }
+      physics Physics {
+        density -1
+        mass 0.1
+        centerOfMass [
+          0.08 0 0.02
+        ]
+        inertiaMatrix [
+          0.001348375 0.0002521737 0.001544253
+          4.54352e-08 1.443485e-06 -6.721e-10
+        ]
+      }
+    }
+    TouchSensor {
+      translation -9.573147620803302e-08 -2.1692547758078717e-09 0.039182043044631035
+      rotation 0.6708622045136611 0.36824502239409773 0.6436920894628436 3.321972951990999e-07
+      name "bump_front_left"
+      boundingObject DEF CREATE_BUMPER_BOUNDING_OBJECT Group {
+        children [
+          Pose {
+            translation 0.07 0.148 0.0165
+            rotation 0 0 1 1.2
+            children [
+              USE CREATE_BUMPER_BOX
+            ]
+          }
+        ]
+      }
+      physics Physics {
+        density -1
+        mass 0.1
+        centerOfMass [
+          0.08 0 0.02
+        ]
+        inertiaMatrix [
+          0.001348375 0.0002521737 0.001544253
+          4.54352e-08 1.443485e-06 -6.721e-10
+        ]
+      }
+    }
+    SliderJoint {
+      jointParameters JointParameters {
+        position -0.00012254388321060973
+        axis 0 0 -1
+        dampingConstant 50
+        staticFriction 0.1
+      }
+      device [
+        LinearMotor {
+          name "wheel_drop_left_joint"
+          maxForce 10000
+        }
+        PositionSensor {
+          name "wheel_drop_left_joint_sensor"
+        }
+      ]
+      endPoint Solid {
+        translation 0 0.1165 0.04032254388321061
+        rotation -1 0 0 1.570796
+        children [
+          HingeJoint {
+            jointParameters HingeJointParameters {
+              position 165.45188470694234
+              axis 0 0 1
+            }
+            device [
+              RotationalMotor {
+                name "left_wheel_joint"
+                maxTorque 10000
+              }
+              PositionSensor {
+                name "left_wheel_joint_sensor"
+              }
+            ]
+            endPoint Solid {
+              rotation 0 0 1 2.089066720273089
+              children [
+                Shape {
+                  appearance DEF black PBRAppearance {
+                    baseColor 0.1 0.1 0.1
+                    roughness 1
+                    metalness 0
+                  }
+                  geometry Cylinder {
+                    height 0.015
+                    radius 0.035750000000000004
+                  }
+                }
+              ]
+              name "left_wheel"
+              boundingObject Cylinder {
+                height 0.015
+                radius 0.035750000000000004
+              }
+              physics Physics {
+                density -1
+                mass 0.2
+                centerOfMass [
+                  0 0 0
+                ]
+                inertiaMatrix [
+                  6.765313e-05 6.765313e-05 0.0001278063
+                  0 0 0
+                ]
+              }
+            }
+          }
+        ]
+        name "wheel_drop_left"
+        physics Physics {
+          density -1
+          mass 0.05
+          centerOfMass [
+            0 0 0
+          ]
+          inertiaMatrix [
+            2.083333e-05 2.083333e-05 2.083333e-05
+            0 0 0
+          ]
+        }
+      }
+    }
+    SliderJoint {
+      jointParameters JointParameters {
+        position -0.0001092328796865757
+        axis 0 0 -1
+        dampingConstant 50
+        staticFriction 0.1
+      }
+      device [
+        LinearMotor {
+          name "wheel_drop_right_joint"
+          maxForce 10000
+        }
+        PositionSensor {
+          name "wheel_drop_right_joint_sensor"
+        }
+      ]
+      endPoint Solid {
+        translation 0 -0.1165 0.040309232879686574
+        rotation -1 0 0 1.570796
+        children [
+          HingeJoint {
+            jointParameters HingeJointParameters {
+              position 165.45187024641803
+              axis 0 0 1
+            }
+            device [
+              RotationalMotor {
+                name "right_wheel_joint"
+                maxTorque 10000
+              }
+              PositionSensor {
+                name "right_wheel_joint_sensor"
+              }
+            ]
+            endPoint Solid {
+              rotation 0 0 1 2.089052259748777
+              children [
+                Shape {
+                  appearance USE black
+                  geometry Cylinder {
+                    height 0.015
+                    radius 0.035750000000000004
+                  }
+                }
+              ]
+              name "right_wheel"
+              boundingObject Cylinder {
+                height 0.015
+                radius 0.035750000000000004
+              }
+              physics Physics {
+                density -1
+                mass 0.2
+                centerOfMass [
+                  0 0 0
+                ]
+                inertiaMatrix [
+                  6.765313e-05 6.765313e-05 0.0001278063
+                  0 0 0
+                ]
+              }
+            }
+          }
+        ]
+        name "wheel_drop_right"
+        physics Physics {
+          density -1
+          mass 0.05
+          centerOfMass [
+            0 0 0
+          ]
+          inertiaMatrix [
+            2.083333e-05 2.083333e-05 2.083333e-05
+            0 0 0
+          ]
+        }
+      }
+    }
+    Solid {
+      translation 0.125 0 0.0122
+      rotation -1 0 0 1.570796
+      children [
+        Shape {
+          appearance USE black
+          geometry Sphere {
+            radius 0.01
+          }
+        }
+      ]
+      name "front_caster_link"
+      boundingObject Sphere {
+        radius 0.01
+      }
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          4e-07 4e-07 4e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.050613 0.043673 0.0844
+      name "imu_link"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.1015 0.087 0.0092
+      rotation 0 0 -1 0.785398
+      name "mouse"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.06 0.145 0.0192
+      rotation -0.6411750007854395 0.07078600008671286 0.7641230009360508 2.973271
+      children [
+        Lidar {
+          name "cliff_side_left"
+          horizontalResolution 1
+          fieldOfView 0.087266
+          numberOfLayers 1
+          near 0.0001
+          minRange 0.0001
+          maxRange 0.15
+          resolution 1
+        }
+      ]
+      name "cliff_side_left"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.06 -0.145 0.0192
+      rotation 0.6411750007854395 0.07078600008671286 -0.7641230009360508 2.973271
+      children [
+        Lidar {
+          name "cliff_side_right"
+          horizontalResolution 1
+          fieldOfView 0.087266
+          numberOfLayers 1
+          near 0.0001
+          minRange 0.0001
+          maxRange 0.15
+          resolution 1
+        }
+      ]
+      name "cliff_side_right"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.16 0.045 0.0192
+      rotation -0.45379972777719685 0.7082245751542645 0.5408176755773646 1.739558
+      children [
+        Lidar {
+          name "cliff_front_left"
+          horizontalResolution 1
+          fieldOfView 0.087266
+          numberOfLayers 1
+          near 0.0001
+          minRange 0.0001
+          maxRange 0.15
+          resolution 1
+        }
+      ]
+      name "cliff_front_left"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.16 -0.045 0.0192
+      rotation 0.45379972777719685 0.7082245751542645 -0.5408176755773646 1.739558
+      children [
+        Lidar {
+          name "cliff_front_right"
+          horizontalResolution 1
+          fieldOfView 0.087266
+          numberOfLayers 1
+          near 0.0001
+          minRange 0.0001
+          maxRange 0.15
+          resolution 1
+        }
+      ]
+      name "cliff_front_right"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.154 0 0.0572
+      children [
+        Lidar {
+          name "ir_intensity_front_center_left"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_front_center_left"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.1396 -0.0651 0.0572
+      rotation 0 0 -1 0.436
+      children [
+        Lidar {
+          name "ir_intensity_front_center_right"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_front_center_right"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.1396 0.0651 0.0572
+      rotation 0 0 1 0.436
+      children [
+        Lidar {
+          name "ir_intensity_front_left"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_front_left"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.099 -0.118 0.0572
+      rotation 0 0 -1 0.873
+      children [
+        Lidar {
+          name "ir_intensity_front_right"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_front_right"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.099 0.118 0.0572
+      rotation 0 0 1 0.873
+      children [
+        Lidar {
+          name "ir_intensity_left"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_left"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.0399 -0.1488 0.0572
+      rotation 0 0 -1 1.309
+      children [
+        Lidar {
+          name "ir_intensity_right"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_right"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.0399 0.1488 0.0572
+      rotation 0 0 1 1.309
+      children [
+        Lidar {
+          name "ir_intensity_side_left"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_side_left"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.153 0 0.0992
+      name "ir_omni"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0 0 0.0942
+      children [
+        Pose {
+          translation 0 0 0.0265
+          rotation 1 0 0 0
+          children [
+            Shape {
+              appearance Appearance {
+                material Material {
+                  diffuseColor 0.13 0.13 0.13
+                  emissiveColor 0.13 0.13 0.13
+                }
+              }
+              geometry Cylinder {
+                height 0.055
+                radius 0.14
+              }
+            }
+          ]
+        }
+        Solid {
+          translation 0.03063 0.11431 0.14757
+          children [
+            Pose {
+              rotation 0 1 0 1.570796
+              children [
+                DEF tower_standoff_visual CadShape {
+                  url [
+                    "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/tower_standoff.dae"
+                  ]
+                }
+              ]
+            }
+          ]
+          name "front_left_tower_standoff"
+          boundingObject Cylinder {
+            height 0.205
+            radius 0.006
+          }
+          physics Physics {
+            density -1
+            mass 0.26
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              1.9604e-07 5.262313e-05 5.262313e-05
+              0 0 0
+            ]
+          }
+        }
+        Solid {
+          translation 0.03063 -0.11431 0.14757
+          children [
+            Pose {
+              rotation 0 1 0 1.570796
+              children [
+                USE tower_standoff_visual
+              ]
+            }
+          ]
+          name "front_right_tower_standoff"
+          boundingObject Cylinder {
+            height 0.205
+            radius 0.006
+          }
+          physics Physics {
+            density -1
+            mass 0.26
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              1.9604e-07 5.262313e-05 5.262313e-05
+              0 0 0
+            ]
+          }
+        }
+        Solid {
+          translation -0.07607 0.09066 0.14757
+          children [
+            Pose {
+              rotation 0 1 0 1.570796
+              children [
+                USE tower_standoff_visual
+              ]
+            }
+          ]
+          name "rear_left_tower_standoff"
+          boundingObject Cylinder {
+            height 0.205
+            radius 0.006
+          }
+          physics Physics {
+            density -1
+            mass 0.26
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              1.9604e-07 5.262313e-05 5.262313e-05
+              0 0 0
+            ]
+          }
+        }
+        Solid {
+          translation -0.07607 -0.09066 0.14757
+          children [
+            Pose {
+              rotation 0 1 0 1.570796
+              children [
+                USE tower_standoff_visual
+              ]
+            }
+          ]
+          name "rear_right_tower_standoff"
+          boundingObject Cylinder {
+            height 0.205
+            radius 0.006
+          }
+          physics Physics {
+            density -1
+            mass 0.26
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              1.9604e-07 5.262313e-05 5.262313e-05
+              0 0 0
+            ]
+          }
+        }
+        Solid {
+          translation 0 0 0.25257
+          children [
+            DEF tower_sensor_plate_visual CadShape {
+              url [
+                "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/tower_sensor_plate.dae"
+              ]
+            }
+          ]
+          name "tower_sensor_plate"
+          boundingObject Pose {
+            translation 0 0 0.001
+            children [
+              Cylinder {
+                height 0.003
+                radius 0.137
+              }
+            ]
+          }
+          physics Physics {
+            density -1
+            mass 0.332
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              0.000929823 0.000830335 0.001759859
+              0 0 0
+            ]
+          }
+        }
+        Solid {
+          translation -0.04 0 0.098715
+          rotation 0 0 1 3.20981e-07
+          children [
+            DEF rplidar_visual CadShape {
+              url [
+                "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/rplidar.dae"
+              ]
+            }
+            Lidar {
+              name "rplidar"
+              horizontalResolution 640
+              fieldOfView 6.283185
+              numberOfLayers 1
+              near 0.12
+              minRange 0.15
+              maxRange 12
+            }
+          ]
+          name "rplidar_link"
+          boundingObject Pose {
+            translation 0 0.013 -0.019
+            children [
+              Box {
+                size 0.071 0.1 0.06
+              }
+            ]
+          }
+          physics Physics {
+            density -1
+            mass 0.17
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              0.0001926667 0.0001224142 0.0002130808
+              0 0 0
+            ]
+          }
+        }
+        Solid {
+          translation -0.118 0 0.05257
+          children [
+            DEF camera_bracket_visual CadShape {
+              url [
+                "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/camera_bracket.dae"
+              ]
+            }
+            Solid {
+              translation 0.0474 0 0.09176
+              children [
+                Shape {
+                  appearance Appearance {
+                    material Material {
+                      diffuseColor 0.13 0.13 0.13
+                      emissiveColor 0.13 0.13 0.13
+                    }
+                  }
+                  geometry Box {
+                    size 0.0225 0.097 0.03
+                  }
+                }
+                Solid {
+                  children [
+                    Camera {
+                      name "rgb_camera"
+                      fieldOfView 1.15192
+                      width 1280
+                      height 720
+                    }
+                    Solid {
+                      rotation -0.5773502691896258 0.5773502691896258 -0.5773502691896258 2.094395
+                      name "oakd_pro_rgb_camera_optical_frame"
+                      physics Physics {
+                        density -1
+                        mass 0.01
+                        centerOfMass [
+                          0 0 0
+                        ]
+                        inertiaMatrix [
+                          1.666667e-07 1.666667e-07 1.666667e-07
+                          0 0 0
+                        ]
+                      }
+                    }
+                  ]
+                  name "oakd_pro_rgb_camera_frame"
+                  physics Physics {
+                    density -1
+                    mass 0.01
+                    centerOfMass [
+                      0 0 0
+                    ]
+                    inertiaMatrix [
+                      1.666667e-07 1.666667e-07 1.666667e-07
+                      0 0 0
+                    ]
+                  }
+                }
+                Solid {
+                  translation 0 0.0375 0
+                  children [
+                    Solid {
+                      rotation -0.5773502691896258 0.5773502691896258 -0.5773502691896258 2.094395
+                      name "oakd_pro_left_camera_optical_frame"
+                      physics Physics {
+                        density -1
+                        mass 0.01
+                        centerOfMass [
+                          0 0 0
+                        ]
+                        inertiaMatrix [
+                          1.666667e-07 1.666667e-07 1.666667e-07
+                          0 0 0
+                        ]
+                      }
+                    }
+                  ]
+                  name "oakd_pro_left_camera_frame"
+                  physics Physics {
+                    density -1
+                    mass 0.01
+                    centerOfMass [
+                      0 0 0
+                    ]
+                    inertiaMatrix [
+                      1.666667e-07 1.666667e-07 1.666667e-07
+                      0 0 0
+                    ]
+                  }
+                }
+                Solid {
+                  translation 0 -0.0375 0
+                  children [
+                    Solid {
+                      rotation -0.5773502691896258 0.5773502691896258 -0.5773502691896258 2.094395
+                      name "oakd_pro_right_camera_optical_frame"
+                      physics Physics {
+                        density -1
+                        mass 0.01
+                        centerOfMass [
+                          0 0 0
+                        ]
+                        inertiaMatrix [
+                          1.666667e-07 1.666667e-07 1.666667e-07
+                          0 0 0
+                        ]
+                      }
+                    }
+                  ]
+                  name "oakd_pro_right_camera_frame"
+                  physics Physics {
+                    density -1
+                    mass 0.01
+                    centerOfMass [
+                      0 0 0
+                    ]
+                    inertiaMatrix [
+                      1.666667e-07 1.666667e-07 1.666667e-07
+                      0 0 0
+                    ]
+                  }
+                }
+                Solid {
+                  rotation -0.5773502691896258 0.5773502691896258 -0.5773502691896258 2.094395
+                  name "oakd_pro_imu_frame"
+                  physics Physics {
+                    density -1
+                    mass 0.01
+                    centerOfMass [
+                      0 0 0
+                    ]
+                    inertiaMatrix [
+                      1.666667e-07 1.666667e-07 1.666667e-07
+                      0 0 0
+                    ]
+                  }
+                }
+              ]
+              name "oakd_pro_link"
+              boundingObject Pose {
+                children [
+                  Box {
+                    size 0.0225 0.097 0.03
+                  }
+                ]
+              }
+              physics Physics {
+                density -1
+                mass 0.061
+                centerOfMass [
+                  0 0 0
+                ]
+                inertiaMatrix [
+                  2.02475e-06 1.52732e-05 1.605536e-05
+                  0 0 0
+                ]
+              }
+            }
+          ]
+          name "oakd_pro_camera_bracket"
+          physics Physics {
+            density -1
+            mass 0.033
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              5.79181e-05 5.59785e-05 1.40955e-05
+              0 9.0679e-06 0
+            ]
+          }
+        }
+      ]
+      name "shell_link"
+      boundingObject Pose {
+        translation 0 0 0.0265
+        children [
+          Cylinder {
+            height 0.055
+            radius 0.14
+            subdivision 24
+          }
+        ]
+      }
+      physics Physics {
+        density -1
+        mass 0.39
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          0.002812954 0.001646664 0.004245401
+          -1.37675e-06 -5.790057e-05 5.64466e-06
+        ]
+      }
+    }
+    Solid {
+      translation 0.060053 0.087588 0.097885
+      children [
+        DEF weight_block_visual CadShape {
+          url [
+            "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/weight_block.dae"
+          ]
+        }
+      ]
+      name "front_left_bottom_weight_block"
+      physics Physics {
+        density -1
+        mass 0.061
+        centerOfMass [
+          0.1 0 0
+        ]
+        inertiaMatrix [
+          9.3482e-06 4.36382e-06 1.288852e-05
+          -3.37434e-06 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.060053 0.087588 0.106885
+      children [
+        USE weight_block_visual
+      ]
+      name "front_left_top_weight_block"
+      physics Physics {
+        density -1
+        mass 0.61
+        centerOfMass [
+          0.1 0 0
+        ]
+        inertiaMatrix [
+          9.3482e-06 4.36382e-06 1.288852e-05
+          -3.37434e-06 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.060053 -0.087588 0.097885
+      rotation 1 0 0 3.141593
+      children [
+        USE weight_block_visual
+      ]
+      name "front_right_bottom_weight_block"
+      physics Physics {
+        density -1
+        mass 0.061
+        centerOfMass [
+          0.1 0 0
+        ]
+        inertiaMatrix [
+          9.3482e-06 4.36382e-06 1.288852e-05
+          -3.37434e-06 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.060053 -0.087588 0.106885
+      rotation 1 0 0 3.141593
+      children [
+        USE weight_block_visual
+      ]
+      name "front_right_top_weight_block"
+      physics Physics {
+        density -1
+        mass 0.61
+        centerOfMass [
+          0.1 0 0
+        ]
+        inertiaMatrix [
+          9.3482e-06 4.36382e-06 1.288852e-05
+          -3.37434e-06 0 0
+        ]
+      }
+    }
+  ]
+  name "Turtlebot4(1)"
+  boundingObject Pose {
+    translation 0 0 0.0492
+    rotation 0 0 1 1.570796
+    children [
+      Cylinder {
+        height 0.06
+        radius 0.16399999999999998
+      }
+    ]
+  }
+  physics Physics {
+    density -1
+    mass 2.3
+    centerOfMass [
+      0 0 0.0742
+    ]
+    inertiaMatrix [
+      0.0161552 0.0161552 0.0309304
+      0 0 0
+    ]
+  }
+  controller "region_controller"
+}
+Door {
+  hidden translation_5 0.00128396998535385 8.898368272386437e-05 -1.1102230246251565e-15
+  hidden rotation_5 0 0 -1 0.000597775538140415
+  translation 10.04 -4 3.27
+  rotation 0 0 1 3.141592
+  name "door(1)"
+  position -0.0005977755384495244
+  doorAppearance GlossyPaint {
+    baseColor 0.16 0.16 0.16
+  }
+  frameAppearance GlossyPaint {
+    baseColor 0.35 0.3503166247043564 0.35
+  }
+}
+OilBarrel {
+  translation 9.337425 2.8961435 0.44
+  rotation 0 0 1 2.87325
+  name "oil barrel(1)"
+}
+OilBarrel {
+  translation 8.4218847 2.1373536 0.44
+  rotation 0 0 1 2.87325
+  name "oil barrel(2)"
+}
+OilBarrel {
+  translation 8.2750954 3.0222101 0.44
+  rotation 0 0 1 -0.340335
+}
+Door {
+  hidden translation_5 0.0012839699853541275 8.898368272397539e-05 -1.1102230246251565e-15
+  hidden rotation_5 0 0 -1 0.000597775538140415
+  translation -10.05 0 0.02
+  position -0.0005977755384502
+  doorAppearance GlossyPaint {
+    baseColor 0.16 0.16 0.16
+  }
+  frameAppearance GlossyPaint {
+    baseColor 0.35 0.3503166247043564 0.35
+  }
+}
+Floor {
+  translation 0 -4.22 7
+  rotation 1 0 0 3.141592
+  size 20 16.4
+  tileSize 1 1
+  appearance PBRAppearance {
+    baseColorMap ImageTexture {
+      url [
+        "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/default/worlds/textures/asphalt.jpg"
+      ]
+    }
+    roughness 1
+    metalness 0
+  }
+}
+LJoint {
+  translation -7.571 3.19 0.712
+  rotation 0 0 1 -1.5708
+  name "L joint pipe(1)"
+}
+LJoint {
+  translation -7.571 3.277 2.422
+  rotation -0.577350278331609 0.577350264618634 0.577350264618634 2.094395086923155
+}
+Wrench {
+  translation 0.8606645837188143 -4.6966955578505525 -0.0010944138537755887
+  rotation 0.00015336014380359125 1.4479618407308056e-05 0.9999999881355034 -2.5656359192928866
+}
+WoodenPallet {
+  translation -3.05 -12.1 0.52
+  rotation 0.44721372362178063 0.44721372362178063 0.7745965212991105 -1.82348
+}
+CardboardBox {
+  translation 2.2324987 -11.807743 0.31
+  rotation 0 0 1 -1.5707963267948966
+}
+WoodenPalletStack {
+  translation -6.8424942 -11.754332 0
+  name "wooden pallet stack(1)"
+  palletNumber 6
+}
+WoodenPalletStack {
+  translation -5.2560137 -11.74814 0
+  palletNumber 20
+}
+WoodenBox {
+  translation 0.070787217 -11.12746 0.3
+  rotation -0.935113119114731 0.250562820924732 0.250562820924732 4.645351474266668
+  name "wooden box(1)"
+}
+WoodenBox {
+  translation 0.14546116 -11.909219 0.3
+  rotation 1 0 0 1.5707963267948966
+  name "wooden box(2)"
+}
+WoodenBox {
+  translation -1.1321262 -11.1489 0.3
+  rotation 0.862856210520177 0.357406743058074 0.357406743058073 1.71777151624413
+  name "wooden box(3)"
+}
+WoodenBox {
+  translation 1.5463886 -11.768592 0.3
+  rotation 1 0 0 1.5707963267948966
+  name "wooden box(4)"
+}
+WoodenBox {
+  translation -0.49883855 -11.765703 0.3
+  rotation 1 0 0 1.5707963267948966
+  name "wooden box(5)"
+}
+WoodenBox {
+  translation 0.95220994 -10.946614 0.3
+  rotation -0.677661491465059 0.519987933987584 0.519987933987584 4.332744312017075
+  name "wooden box(6)"
+}
+WoodenBox {
+  translation 0.321151 -5.73177 0.3
+  rotation -0.677661491465059 0.519987933987584 0.519987933987584 4.332744312017075
+  name "wooden box(10)"
+}
+WoodenBox {
+  translation 0.963012 -8.1274 0.3
+  rotation -0.677661491465059 0.519987933987584 0.519987933987584 4.332744312017075
+  name "wooden box(11)"
+}
+WoodenBox {
+  translation 4.35341 -7.21896 0.3
+  rotation -0.677661491465059 0.519987933987584 0.519987933987584 4.332744312017075
+  name "wooden box(12)"
+}
+WoodenBox {
+  translation 2.97903 -2.08977 0.3
+  rotation -0.677661491465059 0.519987933987584 0.519987933987584 4.332744312017075
+  name "wooden box(13)"
+}
+WoodenBox {
+  translation -0.788092 -3.09916 0.3
+  rotation -0.677661491465059 0.519987933987584 0.519987933987584 4.332744312017075
+  name "wooden box(14)"
+}
+WoodenBox {
+  translation -3.02093 -2.03048 0.3
+  rotation -1 -1.39102e-08 -1.39102e-08 -1.5707953071795862
+  name "wooden box(15)"
+}
+WoodenBox {
+  translation 0.91693757 -11.921006 0.3
+  rotation 1 0 0 1.5707963267948966
+  name "wooden box(7)"
+}
+WoodenBox {
+  translation 0.74212598 -12.012516 0.9
+  rotation 1 0 0 1.5707963267948966
+  name "wooden box(8)"
+}
+WoodenBox {
+  translation -0.5072975 -11.706525 1.52
+  rotation 1 0 0 1.5707963267948966
+  name "wooden box(9)"
+}
+WoodenBox {
+  translation -0.48872581 -11.691652 0.93
+  rotation 1 0 0 1.5707963267948966
+}
+LeverValve {
+  hidden position_0_0 -1.7505506391837771e-06
+  hidden translation_1 0 3.501101278365764e-08 -3.064909437355823e-14
+  hidden rotation_1 -1 0 0 1.7504900879369833e-06
+  translation -7.5791585 3 0.692
+  rotation 0 0 1 -1.5708
+}
+LargeValve {
+  hidden position_0_0 -15.707963147247096
+  hidden translation_1 -1.3877787807814457e-16 -1.1462025932829057e-09 -6.591949208711867e-17
+  hidden rotation_1 1 0 0 1.1920928955078128e-07
+  hidden linearVelocity_1 -1.7591148643760813e-12 2.7816994123596943e-15 -7.836015223652332e-14
+  hidden angularVelocity_1 -4.051465625373591e-15 -1.107310060976504e-09 3.2037861916875583e-15
+  translation -5.7149744 2.9726835 0.706
+  rotation 0 0 1 -1.5708
+}
+PipeSection {
+  translation -7.5740452 3 0.18
+  name "pipe section(1)"
+  height 1.2
+}
+PipeSection {
+  translation -5.2940471 3 0.7
+  rotation 0 1 0 1.5708
+  name "pipe section(2)"
+  height 0.9
+  radius 0.02
+}
+PipeSection {
+  translation -7.5720026 3.234 1.56
+  name "pipe section(3)"
+  height 1.6
+}
+PipeSection {
+  translation -4.8579962 3 0.35
+  name "pipe section(4)"
+  height 0.7
+  radius 0.02
+}
+PipeSection {
+  translation -6.6249962 3 0.70600102
+  name "pipe section(5)"
+  height 1.7
+}
+PipeSection {
+  translation -7.572 3.74 2.4659975
+  rotation 1 0 0 -1.5708
+  name "pipe section(6)"
+  height 0.8
+}
+PipeSection {
+  translation -5.714996 3.37 0.65600436
+  rotation 1 0 0 1.5708
+  height 0.8
+}
+SmallValve {
+  hidden position_0_0 -15.705999890467018
+  hidden translation_1 0.006000000000000003 1.1172364143144451e-09 -0.02039999999999994
+  hidden rotation_1 1 0 0 3.1416295095334585
+  hidden linearVelocity_1 -1.7206755148329028e-16 1.7569685192580386e-21 1.0116873414632563e-15
+  hidden angularVelocity_1 2.489830988632067e-15 -1.1620922546122887e-12 -3.1171977130676397e-15
+  translation -4.8638332 3 0.707
+  rotation 0 0 1 -1.5708
+}
+Wall {
+  translation 0 3.82 0
+  name "wall(1)"
+  size 20 0.2 7
+  appearance Roughcast {
+    textureTransform TextureTransform {
+      scale 5 1.75
+    }
+  }
+}
+Cabinet {
+  translation -0.46 3.84 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(1)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -2.19 3.84 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(2)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -0.47 -1.16 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(5)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 1.21 -1.16 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(6)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 2.9 -1.16 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(7)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 2.9 -3.16 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(8)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 1.16 -3.16 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(9)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -0.56 -3.16 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(10)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -2.26 -3.16 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(11)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -3.94 -3.16 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(12)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -6.49 -2.35 0
+  name "cabinet(13)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -6.49 -4.1 0
+  name "cabinet(18)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -6.49 -5.82 0
+  name "cabinet(19)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -6.49 -7.56 0
+  name "cabinet(20)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -4.73 -7.56 0
+  name "cabinet(21)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -4.73 -5.84 0
+  name "cabinet(22)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -3.73 -5.84 0
+  name "cabinet(23)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -3.73 -7.55 0
+  name "cabinet(24)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -2.73 -7.55 0
+  name "cabinet(25)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -2.73 -5.83 0
+  name "cabinet(26)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -1.73 -5.83 0
+  name "cabinet(27)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -1.73 -7.51 0
+  name "cabinet(28)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -0.73 -7.51 0
+  name "cabinet(29)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -0.73 -5.83 0
+  name "cabinet(30)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 2.28 -5.83 0
+  name "cabinet(31)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 2.28 -7.56 0
+  name "cabinet(32)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 4.89 -2.35 0
+  name "cabinet(14)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 4.89 -5.12 0
+  name "cabinet(15)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 4.89 -6.87 0
+  name "cabinet(16)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 4.89 -8.61 0
+  name "cabinet(17)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -2.19 -1.17 0
+  rotation 0 0 -1 1.5707963267948966
+  name "cabinet(4)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -3.91 -1.17 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(3)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  hidden position_6_0 6.398906209894857e-05
+  hidden translation_7 -3.183455837250197e-05 -1.0185315368893555e-09 0
+  hidden rotation_7 0 0 1 6.39890632435968e-05
+  hidden position_10_0 -6.398906209703625e-05
+  hidden translation_11 -3.1834558371550596e-05 1.0185315368893555e-09 0
+  hidden rotation_11 0 0 -1 6.39890632435968e-05
+  translation 1.49 3.84 0
+  rotation 0 0 1 -1.5707963267948966
+  columnsWidths [
+    1, 1
+  ]
+  layout [
+    "RightSidedDoor (1, 1, 1, 5, 1.5)"
+    "LeftSidedDoor (2, 1, 1, 5, 1.5)"
+  ]
+}
+Wall {
+  translation 0 -12.5 0
+  name "wall(2)"
+  size 20 0.2 7
+  appearance Roughcast {
+    textureTransform TextureTransform {
+      scale 5 1.75
+    }
+  }
+}
+Wall {
+  translation -10 -4.3 0
+  rotation 0 0 1 1.5708
+  name "wall(3)"
+  size 16.5 0.2 7
+  appearance Roughcast {
+    textureTransform TextureTransform {
+      scale 4.125 1.725
+    }
+  }
+}
+Wall {
+  translation 10 -4.3 0
+  rotation 0 0 1 -1.5708
+  size 16.5 0.2 7
+  appearance Roughcast {
+    textureTransform TextureTransform {
+      scale 4.125 1.725
+    }
+  }
+}
+EmergencyExitSign {
+  translation 9.82 -4.02 5.45
+  rotation 0.5773509358560258 -0.577349935856137 -0.577349935856137 2.09439
+}
+EmergencyExitSign {
+  translation -9.83 -0.01 2.3
+  rotation 0.5773489358550934 0.5773519358547601 0.5773499358549823 2.0944
+  name "emergency exit sign(1)"
+}
+Solid {
+  translation -9.87 -6.36 4.13
+  rotation 0.7071067811865476 0 0.7071067811865476 3.141592
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.8 0.8 0.8
+        baseColorMap ImageTexture {
+          url [
+            "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/default/worlds/textures/ladybug.png"
+          ]
+          filtering 5
+        }
+        transparency 0.6
+        roughness 0.5
+        metalness 0
+        textureTransform TextureTransform {
+          rotation 1.5708
+        }
+      }
+      geometry Plane {
+        size 5 5
+      }
+    }
+  ]
+  name "solid(3)"
+}
+Solid {
+  translation 9.25 -3.95 3.21
+  rotation 1 0 0 1.5707963267948966
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.8 0.8 0.8
+        baseColorMap ImageTexture {
+          url [
+            "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/default/worlds/textures/steel_floor.jpg"
+          ]
+        }
+        roughness 0.5
+        metalness 0
+        textureTransform TextureTransform {
+          scale 2 2
+        }
+      }
+      geometry Box {
+        size 1.5 0.12 2.6
+      }
+    }
+  ]
+}
+StraightStairsRail {
+  translation 8.52 -2.73 3.27
+  rotation 0 0 1 -1.5708
+  name "straight stairs rail(1)"
+  run 2.5
+  rise 0
+  newelHeight 0.89
+  balusterHeight 0.9
+  nBalusters 9
+  appearance PBRAppearance {
+    baseColor 0.8 0.8 0.8
+    roughness 0.5
+    metalness 0
+    textureTransform TextureTransform {
+      rotation 1.5708
+    }
+  }
+}
+StraightStairsRail {
+  translation 8.57 -5.23 3.27
+  run 1.3
+  rise 0
+  newelHeight 0.89
+  balusterHeight 0.9
+  nBalusters 5
+  appearance PBRAppearance {
+    baseColor 0.8 0.8 0.8
+    roughness 0.5
+    metalness 0
+    textureTransform TextureTransform {
+      rotation 1.5708
+    }
+  }
+}
+StraightStairs {
+  translation 9.201 0.17 0
+  rotation 0 0 1 -1.5708
+  stepSize 0.3 1.34 0.01
+  stepRise 0.297
+  nSteps 10
+  stepAppearance PBRAppearance {
+    baseColor 0.8 0.8 0.8
+    roughness 0.5
+    metalness 0
+    textureTransform TextureTransform {
+      rotation 1.5708
+      scale 3 1
+    }
+  }
+  stringerAppearance PBRAppearance {
+    baseColor 0.8 0.8 0.8
+    roughness 0.5
+    metalness 0
+    textureTransform TextureTransform {
+      rotation 1.5708
+      scale 3 3
+    }
+  }
+  leftRail []
+  rightRail [
+    StraightStairsRail {
+      run 3
+      rise 2.97
+      newelHeight 0.862
+      balusterHeight 0.83
+      nBalusters 12
+      appearance PBRAppearance {
+        baseColor 0.8 0.8 0.8
+        roughness 0.5
+        metalness 0
+        textureTransform TextureTransform {
+          rotation 1.5708
+        }
+      }
+    }
+  ]
+}
+DEF DYNAMIC_OBSTACLE Robot {
+  translation 6.1574123494211435 0.4620064962142445 0.6818712967896282
+  rotation -0.00012943264872868524 0.9999999916235947 3.676197736031502e-11 0.004664324814908278
+  children [
+    Shape {
+      appearance Appearance {
+        material Material {
+          diffuseColor 1 0 0
+        }
+      }
+      geometry Box {
+        size 0.5 0.5 1.8
+      }
+    }
+  ]
+  boundingObject Box {
+    size 0.5 0.5 1.8
+  }
+  physics Physics {
+  }
+  controller "dynamic_obstacle_supervisor"
+  supervisor TRUE
+  linearVelocity 0.12978091835280456 1.6799898674415574e-05 0.206702332170008
+  angularVelocity -1.8866156558128896e-05 0.14576041350776398 5.35844106628705e-12
+}

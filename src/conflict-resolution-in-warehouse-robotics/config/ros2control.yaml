@@ -1,0 +1,52 @@
+# config/ros2control.yaml
+controller_manager:
+  ros__parameters:
+    # Hz at which the controller manager runs
+    update_rate: 10
+    # Use simulation time
+    use_sim_time: true
+
+    # Declare the controllers that will be spawned
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+# Parameters for the joint state broadcaster
+joint_state_broadcaster:
+  ros__parameters: {}
+
+# Parameters for the diff drive controller
+diff_drive_controller:
+  ros__parameters:
+    # Wheel joints as named in URDF
+    left_wheel_names:  ["left_wheel_joint"]
+    right_wheel_names: ["right_wheel_joint"]
+
+    # Basic kinematics
+    wheel_separation: 0.233            # meters
+    wheel_radius: 0.035750000000000004 # meters
+
+    # The real separation between wheels is not resulting in a perfect odometry
+    # wheel_separation_multiplier: 1.06793648481
+
+    # Frame & topic conventions
+    base_frame_id: base_link
+    odom_frame_id: odom
+    enable_odom_tf: true
+    open_loop: false
+
+    # Controller behavior
+    cmd_vel_timeout: 0.5              # seconds
+    publish_rate: 10.0                # Hz
+    use_stamped_vel: false
+
+    # Limits
+    linear:
+      x:
+        has_velocity_limits: true
+        max_velocity: 0.2
+    angular:
+      z:
+        has_velocity_limits: true
+        max_velocity: 1.5

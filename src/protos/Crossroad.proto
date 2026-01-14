@@ -1,0 +1,327 @@
+#VRML_SIM R2025a utf8
+
+PROTO Crossroad [
+  field SFVec3f translation 0 0 0
+  field SFRotation rotation 0 0 1 0
+  field SFString name "crossroad"
+  field SFFloat roadWidth 1.5
+  field SFFloat roadLength 2.0
+  field SFFloat centerSize 1.5
+  field SFFloat wallHeight 0.5
+  field SFFloat wallThickness 0.05
+  field SFBool wallEnabled TRUE
+]
+{
+  # Floor
+  Solid {
+    translation IS translation
+    rotation IS rotation
+    children [
+      
+      # Center
+      Shape {
+        appearance Appearance {
+          material Material {
+            diffuseColor 0.2 0.2 0.2
+          }
+        }
+        geometry Box {
+          size %<= fields.centerSize.value >% %<= fields.centerSize.value >% 0.01
+        }
+      }
+      # North
+      Transform {
+        translation 0 %<= (fields.centerSize.value / 2 + fields.roadLength.value / 2) >% 0
+        children [
+          Shape {
+            appearance Appearance {
+              material Material {
+                diffuseColor 0.2 0.2 0.2
+              }
+            }
+            geometry Box {
+              size %<= fields.roadWidth.value >% %<= fields.roadLength.value >% 0.01
+            }
+          }
+        ]
+      }
+      # South
+      Transform {
+        translation 0 %<= -(fields.centerSize.value / 2 + fields.roadLength.value / 2) >% 0
+        children [
+          Shape {
+            appearance Appearance {
+              material Material {
+                diffuseColor 0.2 0.2 0.2
+              }
+            }
+            geometry Box {
+              size %<= fields.roadWidth.value >% %<= fields.roadLength.value >% 0.01
+            }
+          }
+        ]
+      }
+      # East
+      Transform {
+        translation %<= (fields.centerSize.value / 2 + fields.roadLength.value / 2) >% 0 0
+        children [
+          Shape {
+            appearance Appearance {
+              material Material {
+                diffuseColor 0.2 0.2 0.2
+              }
+            }
+            geometry Box {
+              size %<= fields.roadLength.value >% %<= fields.roadWidth.value >% 0.01
+            }
+          }
+        ]
+      }
+      # West
+      Transform {
+        translation %<= -(fields.centerSize.value / 2 + fields.roadLength.value / 2) >% 0 0
+        children [
+          Shape {
+            appearance Appearance {
+              material Material {
+                diffuseColor 0.2 0.2 0.2
+              }
+            }
+            geometry Box {
+              size %<= fields.roadLength.value >% %<= fields.roadWidth.value >% 0.01
+            }
+          }
+        ]
+      }
+
+      # Walls
+      %< if (fields.wallEnabled.value) { >%
+
+        # North Walls
+        # Transform {
+        #   translation 0 %<= (fields.centerSize.value / 2 + fields.roadLength.value + fields.wallThickness.value / 2) >% %<= fields.wallHeight.value / 2 >%
+        #   children [
+        #     Shape {
+        #       appearance Appearance {
+        #         material Material {
+        #           diffuseColor 0.5 0.5 0.5
+        #         }
+        #       }
+        #       geometry Box {
+        #         size %<= fields.roadWidth.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >%
+        #       }
+        #     }
+        #   ]
+        # }
+        Transform {
+          translation %<= fields.roadWidth.value / 2 + fields.wallThickness.value / 2 >% %<= (fields.centerSize.value / 2 + fields.roadLength.value / 2) >% %<= fields.wallHeight.value / 2 >%
+          children [
+            Shape {
+              appearance Appearance {
+                material Material { diffuseColor 0.5 0.5 0.5 }
+              }
+              geometry Box {
+                size %<= fields.wallThickness.value >% %<= fields.roadLength.value >% %<= fields.wallHeight.value >%
+              }
+            }
+          ]
+        }
+        Transform {
+          translation %<= -(fields.roadWidth.value / 2 + fields.wallThickness.value / 2) >% %<= (fields.centerSize.value / 2 + fields.roadLength.value / 2) >% %<= fields.wallHeight.value / 2 >%
+          children [
+            Shape {
+              appearance Appearance {
+                material Material { diffuseColor 0.5 0.5 0.5 }
+              }
+              geometry Box {
+                size %<= fields.wallThickness.value >% %<= fields.roadLength.value >% %<= fields.wallHeight.value >%
+              }
+            }
+          ]
+        }
+
+        # South Walls
+        # Transform {
+        #   translation 0 %<= -(fields.centerSize.value / 2 + fields.roadLength.value + fields.wallThickness.value / 2) >% %<= fields.wallHeight.value / 2 >%
+        #   children [
+        #     Shape {
+        #       appearance Appearance {
+        #         material Material {
+        #           diffuseColor 0.5 0.5 0.5
+        #         }
+        #       }
+        #       geometry Box {
+        #         size %<= fields.roadWidth.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >%
+        #       }
+        #     }
+        #   ]
+        # }
+        Transform {
+          translation %<= fields.roadWidth.value / 2 + fields.wallThickness.value / 2 >% %<= -(fields.centerSize.value / 2 + fields.roadLength.value / 2) >% %<= fields.wallHeight.value / 2 >%
+          children [
+            Shape {
+              appearance Appearance {
+                material Material { diffuseColor 0.5 0.5 0.5 }
+              }
+              geometry Box {
+                size %<= fields.wallThickness.value >% %<= fields.roadLength.value >% %<= fields.wallHeight.value >%
+              }
+            }
+          ]
+        }
+        Transform {
+          translation %<= -(fields.roadWidth.value / 2 + fields.wallThickness.value / 2) >% %<= -(fields.centerSize.value / 2 + fields.roadLength.value / 2) >% %<= fields.wallHeight.value / 2 >%
+          children [
+            Shape {
+              appearance Appearance {
+                material Material { diffuseColor 0.5 0.5 0.5 }
+              }
+              geometry Box {
+                size %<= fields.wallThickness.value >% %<= fields.roadLength.value >% %<= fields.wallHeight.value >%
+              }
+            }
+          ]
+        }
+
+        # East Walls
+        # Transform {
+        #   translation %<= (fields.centerSize.value / 2 + fields.roadLength.value + fields.wallThickness.value / 2) >% 0 %<= fields.wallHeight.value / 2 >%
+        #   children [
+        #     Shape {
+        #       appearance Appearance {
+        #         material Material {
+        #           diffuseColor 0.6 0.6 0.6
+        #         }
+        #       }
+        #       geometry Box {
+        #         size %<= fields.wallThickness.value >% %<= fields.roadWidth.value >% %<= fields.wallHeight.value >%
+        #       }
+        #     }
+        #   ]
+        # }
+        Transform {
+          translation %<= (fields.centerSize.value / 2 + fields.roadLength.value / 2 + fields.wallThickness.value / 2) >% %<= fields.roadWidth.value / 2 + fields.wallThickness.value / 2 >% %<= fields.wallHeight.value / 2 >%
+          children [
+            Shape {
+              appearance Appearance {
+                material Material {
+                  diffuseColor 0.5 0.5 0.5
+                }
+              }
+              geometry Box {
+                size %<= fields.roadLength.value - fields.wallThickness.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >%
+              }
+            }
+          ]
+        }
+        Transform {
+          translation %<= (fields.centerSize.value / 2 + fields.roadLength.value / 2 + fields.wallThickness.value / 2) >% %<= -(fields.roadWidth.value / 2 + fields.wallThickness.value / 2) >% %<= fields.wallHeight.value / 2 >%
+          children [
+            Shape {
+              appearance Appearance {
+                material Material {
+                  diffuseColor 0.5 0.5 0.5
+                }
+              }
+              geometry Box {
+                size %<= fields.roadLength.value - fields.wallThickness.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >%
+              }
+            }
+          ]
+        }
+
+        # West Walls
+        # Transform {
+        #   translation %<= -(fields.centerSize.value / 2 + fields.roadLength.value + fields.wallThickness.value / 2) >% 0 %<= fields.wallHeight.value / 2 >%
+        #   children [
+        #     Shape {
+        #       appearance Appearance {
+        #         material Material {
+        #           diffuseColor 0.6 0.6 0.6
+        #         }
+        #       }
+        #       geometry Box {
+        #         size %<= fields.wallThickness.value >% %<= fields.roadWidth.value >% %<= fields.wallHeight.value >%
+        #       }
+        #     }
+        #   ]
+        # }
+        Transform {
+          translation %<= -(fields.centerSize.value / 2 + fields.roadLength.value / 2 + fields.wallThickness.value / 2) >% %<= fields.roadWidth.value / 2 + fields.wallThickness.value / 2 >% %<= fields.wallHeight.value / 2 >%
+          children [
+            Shape {
+              appearance Appearance {
+                material Material {
+                  diffuseColor 0.5 0.5 0.5
+                }
+              }
+              geometry Box {
+                size %<= fields.roadLength.value - fields.wallThickness.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >%
+              }
+            }
+          ]
+        }
+        Transform {
+          translation %<= -(fields.centerSize.value / 2 + fields.roadLength.value / 2 + fields.wallThickness.value / 2) >% %<= -(fields.roadWidth.value / 2 + fields.wallThickness.value / 2) >% %<= fields.wallHeight.value / 2 >%
+          children [
+            Shape {
+              appearance Appearance {
+                material Material {
+                  diffuseColor 0.5 0.5 0.5
+                }
+              }
+              geometry Box {
+                size %<= fields.roadLength.value - fields.wallThickness.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >%
+              }
+            }
+          ]
+        }
+
+      %< } >%
+    ]
+    boundingObject Group {
+      children [
+        Transform {
+          translation 0 0 0
+          children [
+            Box {
+              size %<= fields.centerSize.value >% %<= fields.centerSize.value >% 0.01
+            }
+          ]
+        }
+        Transform {
+          translation 0 %<= (fields.centerSize.value / 2 + fields.roadLength.value / 2) >% 0
+          children [
+            Box {
+              size %<= fields.roadWidth.value >% %<= fields.roadLength.value >% 0.01
+            }
+          ]
+        }
+        Transform {
+          translation 0 %<= -(fields.centerSize.value / 2 + fields.roadLength.value / 2) >% 0
+          children [
+            Box {
+              size %<= fields.roadWidth.value >% %<= fields.roadLength.value >% 0.01
+            }
+          ]
+        }
+        Transform {
+          translation %<= (fields.centerSize.value / 2 + fields.roadLength.value / 2) >% 0 0
+          children [
+            Box {
+              size %<= fields.roadLength.value >% %<= fields.roadWidth.value >% 0.01
+            }
+          ]
+        }
+        Transform {
+          translation %<= -(fields.centerSize.value / 2 + fields.roadLength.value / 2) >% 0 0
+          children [
+            Box {
+              size %<= fields.roadLength.value >% %<= fields.roadWidth.value >% 0.01
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

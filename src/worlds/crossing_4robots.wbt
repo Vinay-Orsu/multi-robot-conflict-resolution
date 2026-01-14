@@ -1,0 +1,24 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+IMPORTABLE EXTERNPROTO "../protos/Turtlebot4.proto"
+IMPORTABLE EXTERNPROTO "../protos/SolidBox.proto"
+IMPORTABLE EXTERNPROTO "../protos/SolidTShape.proto"
+IMPORTABLE EXTERNPROTO "../protos/SolidCylinder.proto"
+IMPORTABLE EXTERNPROTO "../protos/Crossroad.proto"
+EXTERNPROTO "../protos/Supervisor.proto"
+
+WorldInfo {
+}
+Viewpoint {
+  fieldOfView 1
+  orientation 0 1 0 1.5483396446712547
+  position 0 0 15
+}
+TexturedBackground {
+}
+TexturedBackgroundLight {
+}
+DEF supervisor Supervisor {
+}

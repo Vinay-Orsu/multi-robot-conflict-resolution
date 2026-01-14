@@ -1,0 +1,87 @@
+#VRML_SIM R2025a utf8
+# documentation: A T-shaped solid composed of two Box geometries, merged into one Solid.
+# template language: javascript
+
+PROTO TShape [
+  field SFVec3f    translation           0 0 1
+  field SFRotation rotation              0 0 1 0
+  field SFString   name                  "t_shape"
+  field SFVec3f    topSize               0.4 0.1 0.1    # width, depth, height
+  field SFVec3f    stemSize              0.1 0.3 0.1    # width, depth, height
+  field SFString   contactMaterial       "default"
+  field SFNode     appearance            PBRAppearance { baseColorMap ImageTexture { url [ "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/default/worlds/textures/tagged_wall.jpg" ] } metalness 0 roughness 0.5 }  # Defines the appearance of the box.
+  field SFNode     physics               NULL
+  field SFBool     enableBoundingObject  TRUE
+  field SFBool     castShadows           TRUE
+  field MFColor    recognitionColors     [0 0 0]
+]
+{
+  %<
+    const top = fields.topSize.value;
+    const stem = fields.stemSize.value;
+    const topOffset = (top.y + stem.y) / 4.0;
+    const stemOffset = -topOffset;
+  >%
+
+  Solid {
+    translation IS translation
+    rotation IS rotation
+    children [
+
+      # Stem shape (now on top)
+      Transform {
+        translation 0 %<= stemOffset >% 0
+        children [
+          Shape {
+            appearance IS appearance
+            geometry Box {
+              size IS stemSize
+            }
+            castShadows IS castShadows
+          }
+        ]
+      }
+
+      # Top bar shape (now on bottom)
+      Transform {
+        translation 0 %<= topOffset >% 0
+        children [
+          Shape {
+            appearance IS appearance
+            geometry Box {
+              size IS topSize
+            }
+            castShadows IS castShadows
+          }
+        ]
+      }
+    ]
+    %< if (fields.enableBoundingObject.value) { >%
+    boundingObject Group {
+      children [
+        Transform {
+          translation 0 %<= stemOffset >% 0
+          children [
+            Box {
+              size IS stemSize
+            }
+          ]
+        }
+        Transform {
+          translation 0 %<= topOffset >% 0
+          children [
+            Box {
+              size IS topSize
+            }
+          ]
+        }
+      ]
+    }
+    %< } >%
+    physics IS physics
+    contactMaterial IS contactMaterial
+    recognitionColors IS recognitionColors
+    name IS name
+    model "t_shape"
+  }
+}

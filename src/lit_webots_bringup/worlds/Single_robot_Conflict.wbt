@@ -1,0 +1,214 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2022b/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2022b/projects/objects/apartment_structure/protos/Window.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2022b/projects/objects/apartment_structure/protos/Wall.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2022b/projects/appearances/protos/Roughcast.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2022b/projects/objects/apartment_structure/protos/Door.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2022b/projects/objects/paintings/protos/LandscapePainting.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/factory/containers/protos/WoodenBox.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/Floor.proto"
+EXTERNPROTO "../protos/Turtlebot4.proto"
+
+WorldInfo {
+  info [
+    "Simple TurtleBot4 simulation that can be controlled by a ROS."
+  ]
+  title "ROS2 simulation of the TurtleBot4 robot"
+  basicTimeStep 20
+}
+Viewpoint {
+  orientation 0.2794635457041241 0.2935584238412474 -0.9141791828817376 1.623953303732683
+  position -0.510646339809133 18.63019491319843 11.391947845270408
+  followType "Mounted Shot"
+}
+TexturedBackground {
+  texture "empty_office"
+  skybox FALSE
+}
+Window {
+  translation -0.87 -13.84 0
+  rotation 0 0 1 -1.5707953071795862
+  name "window(1)"
+  size 0.2 1 2.4
+}
+Wall {
+  translation 0.0799984 13.95 0
+  rotation 0 0 1 3.14159
+  name "wall(5)"
+  size 5 0.2 2.4
+  appearance Roughcast {
+    textureTransform TextureTransform {
+      scale 7 2.4
+    }
+  }
+}
+Wall {
+  translation -1.83 -13.83 0
+  name "wall(7)"
+  size 1 0.2 2.4
+  appearance Roughcast {
+    textureTransform TextureTransform {
+      scale 7 2.4
+    }
+  }
+}
+Wall {
+  translation 0.32 -5.31 1.55998
+  rotation 0.577349935856137 0.5773509358560258 -0.577349935856137 2.09439
+  name "wall(3)"
+  size 3 0.2 2.4
+  appearance Roughcast {
+    textureTransform TextureTransform {
+      scale 7 2.4
+    }
+  }
+}
+Wall {
+  translation 0.319948 4.8 1.55998
+  rotation 0.577349935856137 0.5773509358560258 -0.577349935856137 2.09439
+  name "wall(9)"
+  size 3 0.2 2.4
+  appearance Roughcast {
+    textureTransform TextureTransform {
+      scale 7 2.4
+    }
+  }
+}
+Wall {
+  translation -0.809985 -5.35 1.53998
+  rotation 0.577349935856137 0.5773509358560258 -0.577349935856137 2.09439
+  name "wall(4)"
+  size 3 0.2 2.4
+  appearance Roughcast {
+    textureTransform TextureTransform {
+      scale 7 2.4
+    }
+  }
+}
+Wall {
+  translation -0.810036 4.78 1.45998
+  rotation 0.577349935856137 0.5773509358560258 -0.577349935856137 2.09439
+  name "wall(8)"
+  size 3 0.2 2.4
+  appearance Roughcast {
+    textureTransform TextureTransform {
+      scale 7 2.4
+    }
+  }
+}
+Wall {
+  translation 1.02 -13.88 0
+  name "wall(10)"
+  size 3 0.2 2.4
+  appearance Roughcast {
+    textureTransform TextureTransform {
+      scale 7 2.4
+    }
+  }
+}
+Wall {
+  translation 2.62008 1.47827 -0.00204042
+  rotation -0.00022772198819084869 0 0.9999999740713477 1.57103
+  name "wall(6)"
+  size 31 0.2 2.4
+  appearance Roughcast {
+    textureTransform TextureTransform {
+      scale 7 2.4
+    }
+  }
+}
+Wall {
+  translation -2.37987 1.35821 -0.0015283
+  rotation 0 0.00022681898833087582 0.9999999742765728 -1.570565307179586
+  name "wall(2)"
+  size 31 0.2 2.4
+  appearance Roughcast {
+    textureTransform TextureTransform {
+      scale 7 2.4
+    }
+  }
+}
+Wall {
+  translation -1.36 -3.50147 -0.00144223
+  rotation 0 0.0002268199883307215 0.9999999742763461 -1.570565307179586
+  name "wall(1)"
+  size 3 0.2 2.4
+  appearance Roughcast {
+    textureTransform TextureTransform {
+      scale 7 2.4
+    }
+  }
+}
+Door {
+  translation -2.2 -1.49836 0.0016328
+  rotation -0.581329088895979 0.5726190875640585 -0.5780690883974646 0.000396075
+  position -1.507780337260718
+  wallAppearance Roughcast {
+    textureTransform TextureTransform {
+      scale 7 2.4
+    }
+  }
+  frameAppearance Roughcast {
+    textureTransform TextureTransform {
+      scale 1 2.4
+    }
+  }
+}
+LandscapePainting {
+  translation 0.857704 -13.358 1.20222
+  rotation -0.00014498499390527302 -0.00014496999390590354 -0.9999999789815259 -1.570515307179586
+}
+WoodenBox {
+  translation -0.29 -6.6 0.3
+}
+WoodenBox {
+  translation -0.380342 -2.98184 0.3
+  rotation 0 0 1 0.523599
+  name "wooden box(1)"
+}
+WoodenBox {
+  translation -0.472799 -0.593078 0.3
+  rotation 0 0 1 2.09439
+  name "wooden box(3)"
+}
+Turtlebot4 {
+  translation 0.1 0 0.1
+  rotation 0 0 1 -1.5707953071795862
+  name "Turtlebot4(2)"
+}
+Turtlebot4 {
+  translation -0.22 3.28 0.2
+  rotation 0 0 1 1.5708
+  name "Turtlebot4(3)"
+}
+Turtlebot4 {
+  translation -0.23294 4.5683 0.3
+  rotation 0 0 1 -1.5707953071795862
+  name "Turtlebot4(5)"
+}
+Turtlebot4 {
+  translation 2.25 -3.37 0.30000000000000004
+  rotation 0 0 1 1.01459e-06
+  name "Turtlebot4(4)"
+}
+Floor {
+  size 5 28
+}
+Turtlebot4 {
+  translation 0.1 -2.46 0
+  rotation 0 0 1 -1.5707953071795862
+}
+Turtlebot4 {
+  translation -0.24 -5.57 0.1
+  rotation 0 0 1 -1.5707953071795862
+  name "Turtlebot4(1)"
+}
+WoodenBox {
+  translation 0.3 -3.51 0.3
+  name "wooden box(2)"
+}
+WoodenBox {
+  translation 0.55 -0.89 0.3
+  name "wooden box(4)"
+}
