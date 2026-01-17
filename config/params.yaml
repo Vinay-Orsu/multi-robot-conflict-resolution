@@ -1,0 +1,34 @@
+# ---------------------------------- USER PARAMETERS --------------------------------------- #
+environment: warehouse # options: warehouse, crossing, corridor, t-junction
+nav: true  # options: false, true
+slam: false  # options: false, true
+rviz: false  # options: false, true
+n_robots: 2  # options int or None
+scenario_yaml: config/scenarios/warehouse_scenarios.yaml
+scenario_id: warehouse_2_headon  # options: warehouse_2_headon, warehouse_3_entry_cluster, warehouse_4_two_pairs, warehouse_6_density
+
+
+# --------------------------------- FIXED PARAMETERS --------------------------------------- #
+# Do not modify the parameters below unless you know what you are doing.
+# World
+world: supervised_world.wbt
+resolution: 0.05                  # meters/cell
+time_step: 100                    # milliseconds
+use_sim_time: true
+mode: realtime
+
+# Robot parameters
+robot_controller: turtlebot_controller  # options: turtlebot_controller, <extern>
+robot_radius: 0.175               # meters
+robot_wheel_radius: 0.03575       # meters
+robot_wheel_separation: 0.233     # meters
+max_linear_vel: 0.31              # meters/second
+max_angular_vel: 1.90             # radians/second
+max_wheel_vel: 6.28               # radians/second
+lidar_yaw_offset: 0.0             # radians
+
+# Publisher parameters
+goal_repeats: 20                  # number of times to repeat publishing goals
+initialpose_repeats: 10           # number of times to repeat publishing initialposes
+
+#

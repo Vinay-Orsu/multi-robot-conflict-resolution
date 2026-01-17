@@ -1,7 +1,1 @@
-build/
-install/
-log/
-*.zip
-*.pdf
-*.gv
-.vscode/
+__pycache__
