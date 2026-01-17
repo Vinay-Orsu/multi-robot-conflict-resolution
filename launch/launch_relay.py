@@ -30,10 +30,10 @@ def get_rviz_config_for_scenario(scenario_id: str) -> str:
     """
     scenario_id = (scenario_id or "").strip()
 
-    mapping_yaml = os.path.join(SHARE, 'config', 'rviz', 'scenario_rviz_map.yaml')
+    mapping_yaml = os.path.join(SHARE, 'config', 'maps', f'{CONFIG["environment"]}_map.yaml')
+    scenario_rviz = os.path.join(SHARE, 'config', 'rviz', 'scenarios', f'{CONFIG["scenario_id"]}.rviz')
     default_rviz = os.path.join(SHARE, 'config', 'rviz', 'default.rviz')
 
-    # If no mapping file exists, fallback to default
     if not os.path.exists(mapping_yaml):
         print(f"[RVIZ][WARN] Mapping file not found: {mapping_yaml}")
         print(f"[RVIZ][WARN] Using default RViz config: {default_rviz}")
@@ -50,19 +50,15 @@ def get_rviz_config_for_scenario(scenario_id: str) -> str:
         print(f"[RVIZ][WARN] Failed to read RViz mapping YAML: {e}")
         return default_rviz
 
-    # mapping values should be relative to share/<pkg>/config/rviz/
     rel = m.get(scenario_id, None)
     if rel is None:
         rel = m.get("default", None)
-
     if rel is None:
         return default_rviz
 
-    # Allow either "scenarios/foo.rviz" or "rviz/scenarios/foo.rviz"
     rel = str(rel).lstrip("/")
-
-    cand1 = os.path.join(SHARE, 'config', 'rviz', rel)    # if rel is "scenarios/.."
-    cand2 = os.path.join(SHARE, 'config', rel)           # if rel is "rviz/scenarios/.."
+    cand1 = os.path.join(SHARE, 'config', 'rviz', rel)
+    cand2 = os.path.join(SHARE, 'config', rel)
 
     if os.path.exists(cand1):
         return cand1
@@ -115,9 +111,34 @@ def generate_launch_description():
         ros2_supervisor=False
     )
 
-    tf_relays = []
-
+    # --- per-robot Nav2 ---
     turtlebots = [get_robot_launch_description(f'turtle{i}') for i in range(CONFIG['n_robots'])]
+
+    # --- LivePoint per robot ---
+    robot_names = [f"turtle{i}" for i in range(CONFIG['n_robots'])]
+
+    resolution_params = get_configurations('resolution')
+    resolution_params['neighbor_names'] = robot_names
+    resolution_params['use_sim_time'] = CONFIG['use_sim_time']
+    
+    resolution_nodes = []
+    for i, ns in enumerate(robot_names):
+        resolution_nodes.append(
+            Node(
+                package=PKG,
+                executable='resolution_node',
+                name='resolution_node',
+                namespace=ns,
+                output='screen',
+                parameters=[resolution_params],
+                # Optional: if your LivePointNode still reads env vars, keep these.
+                # If you remove env-var usage from the node, you can delete additional_env.
+                additional_env={
+                    'ROBOT_NAMESPACE': ns,
+                    'ROBOT_ID': str(i),
+                },
+            )
+        )
 
     # --- RVIZ per scenario ---
     scenario_id = str(CONFIG.get('scenario_id', '')).strip()
@@ -145,8 +166,8 @@ def generate_launch_description():
 
     return LaunchDescription([
         webots,
-        *tf_relays,
         *turtlebots,
+        *resolution_nodes,
         rviz,
         shutdown_handler,
     ])

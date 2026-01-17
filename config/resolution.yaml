@@ -1,0 +1,27 @@
+# Liveness
+enable_liveness: True
+
+# Dynamic Window parameters
+delta: 0.28
+alpha: 2.0
+v_min: 0.0
+v_max: 0.5
+w_min: -1.5
+w_max: 1.5
+
+# LivePoint parameters
+lambda_w: 0.2
+rho_safe: 1e4
+rho_live: 1e2
+
+# LIDAR parameters
+forward_arc_deg: 60.0
+max_points: 24
+rmax_use: 3.0
+
+# Conflict resolution parameters
+neighbor_radius: 1.5
+deadlock_angle_thresh: 0.35
+deadlock_speed_thresh: 0.12
+kappa: 0.10
+hold_dominant_neighbor_sec: 0.7

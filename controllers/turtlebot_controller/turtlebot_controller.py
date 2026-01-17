@@ -31,7 +31,7 @@ SHARE = get_package_share_directory(PKG)
 sys.path.append(os.path.join(SHARE))
 sys.path.append(os.path.join(SHARE, 'conflict-resolution-in-warehouse-robotics'))
 
-from utils import get_configurations, normalize_angle, finite
+from utils import get_configurations, normalize_angle, finite, quat_to_yaw
 CONFIG = get_configurations('params')
 
 MAX_SPEED = CONFIG['max_wheel_vel']     
@@ -46,8 +46,8 @@ class TurtlebotController(Robot, Node):
         Node.__init__(self, 'turtlebot_controller_ros', namespace=self.namespace)
         self.last_cmd_time = self.get_clock().now()
         self.cmd_timeout = Duration(seconds=0.5)
-        self.cmd_v = 0.0
-        self.cmd_w = 0.0
+        self.fil_v = 0.0
+        self.fil_w = 0.0
         # Use simulation time (so Nav2/SLAM sync to /clock)
         self.set_parameters([Parameter('use_sim_time', value=True)])
 
@@ -114,9 +114,18 @@ class TurtlebotController(Robot, Node):
             self.get_logger().warn("Encoders not available; falling back to integrating /cmd_vel for odometry.")
 
         # --- ROS I/O ---
-        self.cmd_v = 0.0
-        self.cmd_w = 0.0
-        self.cmd_sub   = self.create_subscription(Twist, 'cmd_vel', self._on_cmd, 10)
+        self.nom_v = 0.0
+        self.nom_w = 0.0
+        self.fil_v = 0.0
+        self.fil_w = 0.0
+
+        self.last_nom_time = self.get_clock().now()
+        self.last_filt_time = self.get_clock().now()
+
+        self.cmd_timeout = Duration(seconds=0.5)
+
+        self.nom_sub   = self.create_subscription(Twist, 'cmd_vel', self._on_cmd_nominal, 10)
+        self.filt_sub   = self.create_subscription(Twist, 'cmd_vel_filtered', self._on_cmd_filtered, 10)
         # Once AMCL receives an initial pose, it should start publishing map->odom. We'll stop seeding it then.
         self.initialpose_sub = self.create_subscription(
             PoseWithCovarianceStamped, 'initialpose', self._on_initialpose, 10
@@ -198,10 +207,15 @@ class TurtlebotController(Robot, Node):
         # self.last_path_sig_time = 0.0
 
     # ---------- ROS callback ----------
-    def _on_cmd(self, msg):
-        self.cmd_v = float(msg.linear.x)
-        self.cmd_w = float(msg.angular.z)
-        self.last_cmd_time = self.get_clock().now()
+    def _on_cmd_nominal(self, msg):
+        self.nom_v = float(msg.linear.x)
+        self.nom_w = float(msg.angular.z)
+        self.last_nom_time = self.get_clock().now()
+
+    def _on_cmd_filtered(self, msg):
+        self.fil_v = float(msg.linear.x)
+        self.fil_w = float(msg.angular.z)
+        self.last_filt_time = self.get_clock().now()
 
     def _on_initialpose(self, _msg: PoseWithCovarianceStamped):
         if not self._initial_pose_received:
@@ -352,22 +366,10 @@ class TurtlebotController(Robot, Node):
     def _on_map(self, msg: OccupancyGrid):
         self.map = msg
 
-    # ---------- helpers ----------
-    @staticmethod
-    def _wrap(a):
-        while a >  np.pi: a -= 2*np.pi
-        while a < -np.pi: a += 2*np.pi
-        return a
-
-    @staticmethod
-    def _quat_to_yaw(qx, qy, qz, qw):
-        # Planar yaw extraction (ignores roll/pitch; safe for Nav2 map->odom)
-        return np.atan2(2.0 * (qw * qz + qx * qy), 1.0 - 2.0 * (qy * qy + qz * qz))
-
     def _apply_transform_xy(self, x, y, transform: TransformStamped):
         t = transform.transform.translation
         r = transform.transform.rotation
-        yaw = self._quat_to_yaw(r.x, r.y, r.z, r.w)
+        yaw = quat_to_yaw(r.x, r.y, r.z, r.w)
         cos_y = np.cos(yaw)
         sin_y = np.sin(yaw)
         # Rotate then translate
@@ -528,7 +530,7 @@ class TurtlebotController(Robot, Node):
         t.header.frame_id = self.odom_frame
         t.child_frame_id  = self.base_frame
 
-        # yaw_corrected = self._wrap(self.yaw - np.pi)
+        # yaw_corrected = normalize_angle(self.yaw - np.pi)
         # cy = np.cos(yaw_corrected * 0.5)
         # sy = np.sin(yaw_corrected * 0.5)
 
@@ -547,8 +549,15 @@ class TurtlebotController(Robot, Node):
 
 
     
-    def _publish_odom_and_js(self, stamp, left_pos, right_pos):
-        # yaw_corrected = self._wrap(self.yaw - np.pi)
+    def _publish_odom_and_js(
+        self,
+        stamp,
+        left_pos,
+        right_pos,
+        cmd_v,
+        cmd_w
+    ) -> None:
+        # yaw_corrected = normalize_angle(self.yaw - np.pi)
         # cy = np.cos(yaw_corrected * 0.5)
         # sy = np.sin(yaw_corrected * 0.5)
 
@@ -565,8 +574,8 @@ class TurtlebotController(Robot, Node):
         od.pose.pose.orientation.y = 0.0
         od.pose.pose.orientation.z = sy
         od.pose.pose.orientation.w = cy
-        od.twist.twist.linear.x  = float(self.cmd_v)
-        od.twist.twist.angular.z = float(self.cmd_w)
+        od.twist.twist.linear.x  = float(cmd_v)
+        od.twist.twist.angular.z = float(cmd_w)
         self.odom_pub.publish(od)
 
         js = JointState()
@@ -580,7 +589,7 @@ class TurtlebotController(Robot, Node):
         Detect conflicts based on velocity (robot stalled or moving too slowly).
         Uses wheel angular speeds to compute linear/angular velocity estimates.
         """
-        if self.goal_reached or (abs(self.cmd_v) < 0.05 and abs(self.cmd_w) < 0.05):
+        if self.goal_reached or (abs(self.fil_v) < 0.05 and abs(self.fil_w) < 0.05):
             self.conflict_counter["velocity"] = 0
             return False
         v_left = w_left * WHEEL_RAD
@@ -632,7 +641,7 @@ class TurtlebotController(Robot, Node):
         if self.path_received_time and (time.time() - self.path_received_time) < self.path_progress_grace:
             return False
         # Only consider distance conflict when commanded to move forward
-        if abs(self.cmd_v) < 0.05:
+        if abs(self.fil_v) < 0.05:
             return False
         progress = previous_distance - current_distance
         if progress < self.progress_threshold:
@@ -676,7 +685,7 @@ class TurtlebotController(Robot, Node):
         Returns True while any outstanding mini-goal is delayed or blocked.
         """
         # Do not accumulate delays while already stopped/conflicted or not commanded to move.
-        if self.overall_conflict_active or abs(self.cmd_v) < 0.05:
+        if self.overall_conflict_active or abs(self.fil_v) < 0.05:
             return False
 
         conflict = False
@@ -725,11 +734,11 @@ class TurtlebotController(Robot, Node):
             return False, ""
         center_zone = [
             r for i, r in enumerate(ranges)
-            if abs(self._wrap(-self.fov / 2 + i * self.fov / self.nb + LIDAR_YAW_OFFSET)) < np.radians(1.0)
+            if abs(normalize_angle(-self.fov / 2 + i * self.fov / self.nb + LIDAR_YAW_OFFSET)) < np.radians(1.0)
         ]
         diagonal_zone = [
             r for i, r in enumerate(ranges)
-            if np.radians(1.0) <= abs(self._wrap(-self.fov / 2 + i * self.fov / self.nb + LIDAR_YAW_OFFSET)) < np.radians(10.0)
+            if np.radians(1.0) <= abs(normalize_angle(-self.fov / 2 + i * self.fov / self.nb + LIDAR_YAW_OFFSET)) < np.radians(10.0)
         ]
 
         center_blocked = sum(r < 0.4 for r in center_zone)
@@ -751,11 +760,23 @@ class TurtlebotController(Robot, Node):
             sim_time = self._sim_time_msg(sim_t)
             self._publish_clock(sim_time)
 
-            # 2) Kinematics: /cmd_vel -> wheel angular speeds (rad/s)
-            v_l = self.cmd_v - 0.5 * self.cmd_w * TRACK_WIDTH
-            v_r = self.cmd_v + 0.5 * self.cmd_w * TRACK_WIDTH
-            if (self.get_clock().now() - self.last_cmd_time) > self.cmd_timeout:
-                v_l = 0.0; v_r = 0.0
+            # 2) Kinematics: determine wheel speeds from commands
+            now = self.get_clock().now()
+            use_filtered = (now - self.last_filt_time) <= self.cmd_timeout
+            use_nominal = (now - self.last_nom_time) <= self.cmd_timeout
+
+            if use_filtered:
+                v_exec = self.fil_v
+                w_exec = self.fil_w
+            elif use_nominal:
+                v_exec = self.nom_v
+                w_exec = self.nom_w
+            else:
+                v_exec = 0.0
+                w_exec = 0.0
+
+            v_l = v_exec - 0.5 * w_exec * TRACK_WIDTH
+            v_r = v_exec + 0.5 * w_exec * TRACK_WIDTH
             w_l = max(-MAX_SPEED, min(MAX_SPEED, v_l / WHEEL_RAD))
             w_r = max(-MAX_SPEED, min(MAX_SPEED, v_r / WHEEL_RAD))
 
@@ -777,16 +798,16 @@ class TurtlebotController(Robot, Node):
                 # d_yaw = ROTATION_SCALE * (d_right - d_left) / TRACK_WIDTH
 
 
-                self.yaw = self._wrap(self.yaw + d_yaw)
+                self.yaw = normalize_angle(self.yaw + d_yaw)
                 self.x  += d_s * np.cos(self.yaw)
                 self.y  += d_s * np.sin(self.yaw)
 
                 left_pos, right_pos = lp, rp
             else:
                 # Fallback if no encoders
-                self.yaw = self._wrap(self.yaw + self.cmd_w * self.dt)
-                self.x   += self.cmd_v * np.cos(self.yaw) * self.dt
-                self.y   += self.cmd_v * np.sin(self.yaw) * self.dt
+                self.yaw = normalize_angle(self.yaw + self.fil_w * self.dt)
+                self.x   += self.fil_v * np.cos(self.yaw) * self.dt
+                self.y   += self.fil_v * np.sin(self.yaw) * self.dt
 
             # Final sanitize (no NaNs in TF/quaternions)
             if not np.isfinite(self.yaw): self.yaw = 0.0
@@ -794,13 +815,13 @@ class TurtlebotController(Robot, Node):
             if not np.isfinite(self.y):   self.y   = 0.0
             
             # if abs(self.x) < 0.01 and abs(self.y) < 0.01 and abs(self.yaw) < 0.01:
-            #     self.get_logger().warn("⚠️ Odometry appears to have reset to origin!")
+            #     self.get_logger().warn(" Odometry appears to have reset to origin!")
 
 
             # 6) TF + messages (publish transforms before scan so filters have data)
             self._publish_seed_map_to_odom(sim_time)
             self._publish_tf(sim_time)
-            self._publish_odom_and_js(sim_time, left_pos, right_pos)
+            self._publish_odom_and_js(sim_time, left_pos, right_pos, v_exec, w_exec)
 
             # 7) Publish scan after TF so message filters find transforms
             if sim_t >= self.tf_warmup_duration:

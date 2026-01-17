@@ -67,6 +67,25 @@ def normalize_angle(angle):
         angle += 2 * np.pi
     return angle
 
+def quat_to_yaw(qx, qy, qz, qw):
+    """
+    Convert a quaternion to a yaw angle.
+
+    Args:
+        qx (float): Quaternion x component.
+        qy (float): Quaternion y component.
+        qz (float): Quaternion z component.
+        qw (float): Quaternion w component.
+
+    Returns:
+        float: Yaw angle in radians.
+    """
+    # Yaw (z-axis rotation)
+    siny_cosp = 2.0 * (qw * qz + qx * qy)
+    cosy_cosp = 1.0 - 2.0 * (qy * qy + qz * qz)
+    yaw = np.arctan2(siny_cosp, cosy_cosp)
+    return yaw
+
 def world_to_grid(x, y, grid_resolution, grid_size) -> list:
     """
     Convert world coordinates to grid indices.

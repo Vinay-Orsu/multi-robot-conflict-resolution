@@ -28,7 +28,7 @@ max_wheel_vel: 6.28               # radians/second
 lidar_yaw_offset: 0.0             # radians
 
 # Publisher parameters
-goal_repeats: 20                  # number of times to repeat publishing goals
-initialpose_repeats: 10           # number of times to repeat publishing initialposes
+goal_repeats: 30                  # number of times to repeat publishing goals
+initialpose_repeats: 30           # number of times to repeat publishing initialposes
 
 #

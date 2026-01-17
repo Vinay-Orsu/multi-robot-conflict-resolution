@@ -1,10 +1,16 @@
 import sys, os
-sys.path.append(os.path.join('..', '..', 'conflict-resolution-in-warehouse-robotics'))
-import params
-
+from ament_index_python.packages import get_package_share_directory
 import numpy as np
-import subprocess
 from shapely.geometry import Polygon
+
+# Package information
+PKG = 'conflict-resolution-in-warehouse-robotics'
+SHARE = get_package_share_directory(PKG)
+sys.path.append(os.path.join(SHARE, 'conflict-resolution-in-warehouse-robotics'))
+
+# Local imports
+from utils import get_configurations
+CONFIG = get_configurations('params')
 
 class TurtlebotWebots:
     def __init__(self, id: int, initial_pose: tuple, controller: str = "<extern>"):
@@ -34,7 +40,7 @@ class TurtlebotWebots:
     
     def get_polygon(self) -> Polygon:
         x, y, _, _ = self.initial_pose
-        radius = params.robot_width
+        radius = CONFIG['robot_radius']
         circle = Polygon([(x + radius * np.cos(theta), y + radius * np.sin(theta)) for theta in np.linspace(0, 2 * np.pi, 100)])
         return circle
     
