@@ -2,7 +2,7 @@ import numpy as np
 from shapely.geometry import Polygon
 
 # Local imports
-from environments.env import Environment
+from conflict_resolution_in_warehouse_robotics.environments.env import Environment
 
 
 class Crossing(Environment):

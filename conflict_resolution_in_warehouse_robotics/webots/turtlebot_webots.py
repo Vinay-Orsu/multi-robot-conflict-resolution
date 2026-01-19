@@ -3,14 +3,11 @@ from ament_index_python.packages import get_package_share_directory
 import numpy as np
 from shapely.geometry import Polygon
 
-# Package information
-PKG = 'conflict-resolution-in-warehouse-robotics'
-SHARE = get_package_share_directory(PKG)
-sys.path.append(os.path.join(SHARE, 'conflict-resolution-in-warehouse-robotics'))
+# Local import
+from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config
 
-# Local imports
-from utils import get_configurations
-CONFIG = get_configurations('params')
+# Global config
+CONFIG = get_params_config()
 
 class TurtlebotWebots:
     def __init__(self, id: int, initial_pose: tuple, controller: str = "<extern>"):

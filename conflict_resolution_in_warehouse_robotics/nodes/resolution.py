@@ -15,14 +15,12 @@ from sensor_msgs.msg import LaserScan
 import cvxpy as cp
 from ament_index_python.packages import get_package_share_directory
 
-# Package information
-PKG = 'conflict-resolution-in-warehouse-robotics'
-SHARE = get_package_share_directory(PKG)
-sys.path.append(os.path.join(SHARE, 'conflict-resolution-in-warehouse-robotics'))
+# Local import
+from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config
+from conflict_resolution_in_warehouse_robotics.utils.math import get_configurations, yaw_from_quat, clamp
 
-# Local imports
-from utils import get_configurations, yaw_from_quat, clamp
-
+# Global config
+CONFIG = get_params_config()
 
 @dataclass
 class NeighborState:
@@ -49,8 +47,6 @@ class NeighborState:
 
 class ResolutionNode(Node):
     def __init__(self):
-        self.set_parameters([Parameter("use_sim_time", True)])
-
         # Namespace is injected via env var in the launch file for this draft
         ns = os.environ.get("ROBOT_NAMESPACE", "").strip("/")
         node_name = "resolution_node"
@@ -90,6 +86,9 @@ class ResolutionNode(Node):
         self.declare_parameter("deadlock_speed_thresh", 0.12)  # m/s
         self.declare_parameter("kappa", 0.10)            # m/s speed split
         self.declare_parameter("hold_dominant_neighbor_sec", 0.7)
+
+        # Use sim time
+        self.set_parameters([Parameter("use_sim_time", True)])
 
         # ---------- State ----------
         self.latest_scan: Optional[LaserScan] = None
@@ -382,9 +381,16 @@ class ResolutionNode(Node):
         self.pub_cmd.publish(cmd)
 
 
-    def _solve_qp(self, pts: np.ndarray,
-                  v_nom: float, w_nom: float,
-                  deadlock: bool, vj_speed: float, sigma: float, kappa: float):
+    def _solve_qp(
+            self, 
+            pts: np.ndarray,
+            v_nom: float, 
+            w_nom: float,
+            deadlock: bool, 
+            vj_speed: float, 
+            sigma: float, 
+            kappa: float
+        ) -> Tuple[float, float, float, float, str]:
         """
         Solve the quadratic program for velocity commands.
         

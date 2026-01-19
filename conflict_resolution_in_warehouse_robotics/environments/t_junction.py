@@ -2,7 +2,7 @@ import numpy as np
 from shapely.geometry import Polygon
 
 # Local imports
-from environments.env import Environment
+from conflict_resolution_in_warehouse_robotics.environments.env import Environment
 
 
 class TJunction(Environment):
@@ -10,7 +10,6 @@ class TJunction(Environment):
     Environment for T-junction scenarios.
     This environment is designed to simulate T-junction scenarios with multiple robots.
     """
-
     def __init__(self, supervisor, lane_width: float, lane_count: float, branch_length: float):
         super().__init__(supervisor)
         self.lane_width = lane_width

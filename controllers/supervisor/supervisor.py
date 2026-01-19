@@ -1,36 +1,25 @@
 from controller import Supervisor
 from shapely.geometry import Point
-from ament_index_python.packages import get_package_share_directory
 import numpy as np
 import sys
 import os
 import yaml
 import random
 import math
-
-# ROS2
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import PoseWithCovarianceStamped, PoseStamped
 from typing import Optional
 
-# Local imports
-PKG = 'conflict-resolution-in-warehouse-robotics'
-SHARE = get_package_share_directory(PKG)
+from conflict_resolution_in_warehouse_robotics.environments.crossing import Crossing
+from conflict_resolution_in_warehouse_robotics.environments.corridor import Corridor
+from conflict_resolution_in_warehouse_robotics.environments.t_junction import TJunction
+from conflict_resolution_in_warehouse_robotics.environments.warehouse import Warehouse
+from conflict_resolution_in_warehouse_robotics.webots.turtlebot_webots import TurtlebotWebots
+from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config, SHARE
+from conflict_resolution_in_warehouse_robotics.utils.types import SimObject
 
-# Ensure local package python modules are visible
-sys.path.append(os.path.join(SHARE))
-sys.path.append(os.path.join(SHARE, 'conflict-resolution-in-warehouse-robotics'))
-
-from environments.crossing import Crossing
-from environments.corridor import Corridor
-from environments.t_junction import TJunction
-from environments.warehouse import Warehouse
-
-from turtlebot_webots import TurtlebotWebots
-from utils import get_configurations, SimObject
-
-CONFIG = get_configurations('params')
+CONFIG = get_params_config()
 
 
 def yaw_to_quat(yaw: float):
@@ -70,10 +59,7 @@ class Controller(Supervisor):
     def __init__(self):
         super().__init__()
 
-        print("=== SUPERVISOR LOADED ===")
-        print("FILE:", __file__)
-        print("SHARE:", SHARE)
-        print("=========================")
+        print("Supervisor loaded: ", __file__)
 
         self.root_node = self.getRoot()
         self.children_field = self.root_node.getField('children')

@@ -1,7 +1,8 @@
-from environments.env import Environment
 from shapely.geometry import Polygon
 import numpy as np
 
+# Local imports
+from conflict_resolution_in_warehouse_robotics.environments.env import Environment
 
 class Corridor(Environment):
     """

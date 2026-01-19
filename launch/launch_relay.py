@@ -2,6 +2,7 @@
 
 import os, sys
 import launch
+import yaml
 from launch import LaunchDescription
 from launch.actions import IncludeLaunchDescription, GroupAction
 from launch.substitutions import PathJoinSubstitution
@@ -11,21 +12,21 @@ from ament_index_python.packages import get_package_share_directory
 from nav2_common.launch import ReplaceString
 from webots_ros2_driver.webots_launcher import WebotsLauncher
 
-# Package information
+# Local import
+from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config, get_configurations
+
+# Global config
+CONFIG = get_params_config()
+
 PKG = 'conflict-resolution-in-warehouse-robotics'
 SHARE = get_package_share_directory(PKG)
-
-sys.path.append(os.path.join(SHARE, 'conflict-resolution-in-warehouse-robotics'))
-
-from utils import get_configurations
-CONFIG = get_configurations('params')
 
 
 # ---------------- RViz scenario API (simple) ----------------
 def get_rviz_config_for_scenario(scenario_id: str) -> str:
     """
     Returns absolute RViz config path for a given scenario_id.
-    Uses config/rviz/scenario_rviz_map.yaml (installed in share).
+    Uses config/rviz/z_map.yaml (installed in share).
     Falls back to config/rviz/default.rviz.
     """
     scenario_id = (scenario_id or "").strip()
@@ -40,7 +41,6 @@ def get_rviz_config_for_scenario(scenario_id: str) -> str:
         return default_rviz
 
     try:
-        import yaml
         with open(mapping_yaml, 'r') as f:
             m = yaml.safe_load(f) or {}
         if not isinstance(m, dict):

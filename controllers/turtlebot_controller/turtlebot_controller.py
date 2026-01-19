@@ -23,16 +23,10 @@ from action_msgs.msg import GoalStatusArray, GoalStatus
 from rclpy.time import Time
 from builtin_interfaces.msg import Time as TimeMsg
 
-# Local imports
-PKG = 'conflict-resolution-in-warehouse-robotics'
-SHARE = get_package_share_directory(PKG)
+from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config
+from conflict_resolution_in_warehouse_robotics.utils.math import normalize_angle, finite, quat_to_yaw
 
-# Ensure local package python modules are visible
-sys.path.append(os.path.join(SHARE))
-sys.path.append(os.path.join(SHARE, 'conflict-resolution-in-warehouse-robotics'))
-
-from utils import get_configurations, normalize_angle, finite, quat_to_yaw
-CONFIG = get_configurations('params')
+CONFIG = get_params_config()
 
 MAX_SPEED = CONFIG['max_wheel_vel']     
 WHEEL_RAD = CONFIG['robot_wheel_radius']

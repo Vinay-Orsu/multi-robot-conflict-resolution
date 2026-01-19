@@ -1,4 +1,4 @@
-from setuptools import setup
+from setuptools import setup, find_packages
 from glob import glob
 import os
 
@@ -23,6 +23,7 @@ data_files = [
     ('share/' + package_name + '/config/rviz', glob('config/rviz/*.rviz')),
     ('share/' + package_name + '/config/rviz/scenarios', glob('config/rviz/scenarios/*.rviz')),
     ('share/' + package_name + '/config/scenarios', glob('config/scenarios/*.yaml')),
+    ('share/' + package_name + '/config/maps', collect_files('config/maps/')),
 
     # Launch files
     ('share/' + package_name + '/launch', glob('launch/*.py')),
@@ -30,16 +31,20 @@ data_files = [
     # Worlds
     ('share/' + package_name + '/worlds', glob('worlds/*.wbt')),
 
-    # Environments
-    ('share/' + package_name + '/environments', collect_files('environments')),
-
     # Controllers
     ('share/' + package_name + '/controllers/supervisor', collect_files('controllers/supervisor')),
     ('share/' + package_name + '/controllers/turtlebot_controller', collect_files('controllers/turtlebot_controller')),
 
     # Conflict resolution package
-    ('share/' + package_name + '/conflict-resolution-in-warehouse-robotics', collect_files('conflict-resolution-in-warehouse-robotics')),
-
+    # ('share/' + package_name + '/conflict_resolution_in_warehouse_robotics', collect_files('conflict_resolution_in_warehouse_robotics')),
+    # ('share/' + package_name + '/conflict_resolution_in_warehouse_robotics/nodes', collect_files('conflict_resolution_in_warehouse_robotics/nodes')),
+    # ('share/' + package_name + '/conflict_resolution_in_warehouse_robotics/utils', collect_files('conflict_resolution_in_warehouse_robotics/utils')),
+    # ('share/' + package_name + '/conflict_resolution_in_warehouse_robotics/webots', collect_files('conflict_resolution_in_warehouse_robotics/webots')),
+    # ('share/' + package_name + '/conflict_resolution_in_warehouse_robotics/controllers', collect_files('conflict_resolution_in_warehouse_robotics/controllers')),
+    # ('share/' + package_name + '/conflict_resolution_in_warehouse_robotics/controllers/supervisor', collect_files('conflict_resolution_in_warehouse_robotics/controllers/supervisor')),
+    # ('share/' + package_name + '/conflict_resolution_in_warehouse_robotics/controllers/turtlebot4', collect_files('conflict_resolution_in_warehouse_robotics/controllers/turtlebot4')),
+    # ('share/' + package_name + '/conflict_resolution_in_warehouse_robotics/environments', collect_files('conflict_resolution_in_warehouse_robotics/environments')),
+    
     # URDFs
     ('share/' + package_name + '/urdf', collect_files('urdf')),
 
@@ -52,7 +57,7 @@ data_files = [
 setup(
     name=package_name,
     version='0.0.0',
-    packages=[package_name],
+    packages=find_packages(exclude=['test']),
     data_files=data_files,
     install_requires=['setuptools'],
     zip_safe=True,
@@ -63,11 +68,11 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'conflict_robot_controller = conflict_resolution_in_warehouse_robotics.conflict_robot_controller:main',
-            'conflict_supervisor = conflict_resolution_in_warehouse_robotics.conflict_supervisor:main',
-            'turtle_tf_relay = conflict_resolution_in_warehouse_robotics.turtle_tf_relay:main',
-            'costmap_clear_on_initialpose = conflict_resolution_in_warehouse_robotics.costmap_clear_on_initialpose:main',
-            'resolution_node = conflict_resolution_in_warehouse_robotics.resolution:main',
+            'conflict_robot_controller = conflict_resolution_in_warehouse_robotics.nodes.conflict_robot_controller:main',
+            'conflict_supervisor = conflict_resolution_in_warehouse_robotics.nodes.conflict_supervisor:main',
+            'turtle_tf_relay = conflict_resolution_in_warehouse_robotics.nodes.turtle_tf_relay:main',
+            'costmap_clear_on_initialpose = conflict_resolution_in_warehouse_robotics.nodes.costmap_clear_on_initialpose:main',
+            'resolution_node = conflict_resolution_in_warehouse_robotics.nodes.resolution:main',
         ],
     },
 )
