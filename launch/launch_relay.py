@@ -96,11 +96,28 @@ def get_robot_launch_description(namespace: str) -> LaunchDescription:
         condition=launch.conditions.IfCondition('true' if CONFIG['nav'] else 'false')
     )
 
+    robot_names = [f"turtle{i}" for i in range(CONFIG['n_robots'])]
+    others = [name for name in robot_names if name != namespace]
+
+    resolution_params = get_configurations('resolution')
+    resolution_params['neighbor_names'] = others
+    resolution_params['use_sim_time'] = CONFIG['use_sim_time']
+    
+    resolution_node = Node(
+        package=PKG,
+        executable='resolution_node',
+        name='resolution_node',
+        namespace=namespace,
+        output='screen',
+        parameters=[resolution_params]
+    )
+
     return GroupAction(actions=[
         SetRemap(src='tf', dst='/tf'),
         SetRemap(src='tf_static', dst='/tf_static'),
         SetRemap(src='clock', dst='/clock'),
-        nav2
+        nav2,
+        resolution_node,
     ])
 
 
@@ -111,34 +128,8 @@ def generate_launch_description():
         ros2_supervisor=False
     )
 
-    # --- per-robot Nav2 ---
+    # --- per-robot Nodes ---
     turtlebots = [get_robot_launch_description(f'turtle{i}') for i in range(CONFIG['n_robots'])]
-
-    # --- LivePoint per robot ---
-    robot_names = [f"turtle{i}" for i in range(CONFIG['n_robots'])]
-
-    resolution_params = get_configurations('resolution')
-    resolution_params['neighbor_names'] = robot_names
-    resolution_params['use_sim_time'] = CONFIG['use_sim_time']
-    
-    resolution_nodes = []
-    for i, ns in enumerate(robot_names):
-        resolution_nodes.append(
-            Node(
-                package=PKG,
-                executable='resolution_node',
-                name='resolution_node',
-                namespace=ns,
-                output='screen',
-                parameters=[resolution_params],
-                # Optional: if your LivePointNode still reads env vars, keep these.
-                # If you remove env-var usage from the node, you can delete additional_env.
-                additional_env={
-                    'ROBOT_NAMESPACE': ns,
-                    'ROBOT_ID': str(i),
-                },
-            )
-        )
 
     # --- RVIZ per scenario ---
     scenario_id = str(CONFIG.get('scenario_id', '')).strip()
@@ -167,7 +158,6 @@ def generate_launch_description():
     return LaunchDescription([
         webots,
         *turtlebots,
-        *resolution_nodes,
         rviz,
         shutdown_handler,
     ])

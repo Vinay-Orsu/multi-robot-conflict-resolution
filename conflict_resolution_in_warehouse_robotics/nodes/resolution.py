@@ -8,16 +8,16 @@ import numpy as np
 
 import rclpy
 from rclpy.parameter import Parameter
+from rcl_interfaces.msg import ParameterDescriptor
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from sensor_msgs.msg import LaserScan
 import cvxpy as cp
-from ament_index_python.packages import get_package_share_directory
 
 # Local import
 from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config
-from conflict_resolution_in_warehouse_robotics.utils.math import get_configurations, yaw_from_quat, clamp
+from conflict_resolution_in_warehouse_robotics.utils.math import yaw_from_quat, clamp
 
 # Global config
 CONFIG = get_params_config()
@@ -47,18 +47,12 @@ class NeighborState:
 
 class ResolutionNode(Node):
     def __init__(self):
-        # Namespace is injected via env var in the launch file for this draft
-        ns = os.environ.get("ROBOT_NAMESPACE", "").strip("/")
         node_name = "resolution_node"
-        super().__init__(node_name, namespace=ns if ns else None)
+        super().__init__(node_name)
 
-        # Identify robot id if possible (used for deterministic tie-break).
-        rid_env = os.environ.get("ROBOT_ID", "")
-        try:
-            self.robot_id = int(rid_env)
-        except Exception:
-            # derive from namespace "turtleX" if present
-            self.robot_id = int(ns.replace("turtle", "")) if ns.startswith("turtle") and ns[6:].isdigit() else 0
+        ns = self.get_namespace().strip("/")
+        # Last element of ns as integer
+        self.robot_id = int(ns[-1]) if ns and ns[-1].isdigit() else 0
 
         # ---------- Parameters ----------
         self.declare_parameter("delta", 0.28)  # safety distance (m)
@@ -80,15 +74,12 @@ class ResolutionNode(Node):
 
         # Liveness (optional)
         self.declare_parameter("enable_liveness", True)
-        self.declare_parameter("neighbor_names", [])     # e.g., ["turtle0","turtle1"]
+        self.declare_parameter("neighbor_names", value=[""])
         self.declare_parameter("neighbor_radius", 1.5)   # consider neighbors within this distance (m)
         self.declare_parameter("deadlock_angle_thresh", 0.35)  # rad
         self.declare_parameter("deadlock_speed_thresh", 0.12)  # m/s
         self.declare_parameter("kappa", 0.10)            # m/s speed split
         self.declare_parameter("hold_dominant_neighbor_sec", 0.7)
-
-        # Use sim time
-        self.set_parameters([Parameter("use_sim_time", True)])
 
         # ---------- State ----------
         self.latest_scan: Optional[LaserScan] = None
@@ -111,7 +102,7 @@ class ResolutionNode(Node):
         if enable_liveness and neighbor_names:
             for name in neighbor_names:
                 # do not subscribe to self
-                if name.strip("/") == (ns if ns else name.strip("/")):
+                if name.strip("/") == (self.get_namespace().strip("/") if self.get_namespace() else name.strip("/")):
                     continue
                 topic = f"/{name}/odom"
                 self.create_subscription(Odometry, topic, lambda msg, n=name: self._on_neighbor_odom(n, msg), 10)
@@ -122,7 +113,7 @@ class ResolutionNode(Node):
 
         self.timer = self.create_timer(0.05, self._step)  # 20 Hz
         self.get_logger().info(
-            f"LivePointNode started in namespace='{ns}', robot_id={self.robot_id}"
+            f"Resolution Node started in namespace='{self.get_namespace()}', robot_id={self.robot_id}"
         )
 
     def _now_sec(self) -> float:
