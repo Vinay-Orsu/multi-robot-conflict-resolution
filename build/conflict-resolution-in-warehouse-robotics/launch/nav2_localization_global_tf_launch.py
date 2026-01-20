@@ -1,1 +1,0 @@
-/home/vinay/ws_common_2/launch/nav2_localization_global_tf_launch.py

@@ -1,1 +1,0 @@
-/home/vinay/ws_common_2/build/conflict-resolution-in-warehouse-robotics/launch/conflict_resolution_launch.py

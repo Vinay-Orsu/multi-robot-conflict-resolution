@@ -1,1 +1,0 @@
-/home/vinay/ws_common_2/controllers/turtlebot_controller/install/local_setup.sh
