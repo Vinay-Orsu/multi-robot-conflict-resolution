@@ -1,0 +1,29 @@
+[1.040s] Invoking command in '/home/vinay/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics': PYTHONPATH=/home/vinay/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/vinay/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/build --no-deps symlink_data --force
+[1.458s] running develop
+[1.772s] running egg_info
+[1.773s] writing conflict_resolution_in_warehouse_robotics.egg-info/PKG-INFO
+[1.773s] writing dependency_links to conflict_resolution_in_warehouse_robotics.egg-info/dependency_links.txt
+[1.773s] writing entry points to conflict_resolution_in_warehouse_robotics.egg-info/entry_points.txt
+[1.774s] writing requirements to conflict_resolution_in_warehouse_robotics.egg-info/requires.txt
+[1.774s] writing top-level names to conflict_resolution_in_warehouse_robotics.egg-info/top_level.txt
+[1.778s] reading manifest file 'conflict_resolution_in_warehouse_robotics.egg-info/SOURCES.txt'
+[1.780s] writing manifest file 'conflict_resolution_in_warehouse_robotics.egg-info/SOURCES.txt'
+[1.782s] running build_ext
+[1.783s] Creating /home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/python3.10/site-packages/conflict-resolution-in-warehouse-robotics.egg-link (link to .)
+[1.784s] Installing conflict_robot_controller script to /home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/conflict-resolution-in-warehouse-robotics
+[1.784s] Installing conflict_supervisor script to /home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/conflict-resolution-in-warehouse-robotics
+[1.784s] Installing costmap_clear_on_initialpose script to /home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/conflict-resolution-in-warehouse-robotics
+[1.784s] Installing turtle_tf_relay script to /home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/conflict-resolution-in-warehouse-robotics
+[1.785s] 
+[1.785s] Installed /home/vinay/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics
+[1.785s] running symlink_data
+[1.785s] symbolically linking /home/vinay/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/resource/conflict-resolution-in-warehouse-robotics -> /home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/share/ament_index/resource_index/packages
+[1.785s] symbolically linking /home/vinay/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/package.xml -> /home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics
+[1.786s] symbolically linking /home/vinay/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/config/warehouse_map.pgm -> /home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/config
+[1.786s] symbolically linking /home/vinay/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/config/warehouse_map.yaml -> /home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/config
+[1.786s] symbolically linking /home/vinay/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/config/params.yaml -> /home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/config
+[1.786s] symbolically linking /home/vinay/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/config/nav2.yaml -> /home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/config
+[1.786s] symbolically linking /home/vinay/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/config/slam.yaml -> /home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/config
+[1.786s] symbolically linking /home/vinay/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/config/nav2_namespaced.yaml -> /home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/config
+[1.787s] error: [Errno 2] No such file or directory: '/home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/config/nav2_namespaced copy.yaml'
+[1.835s] Invoked command in '/home/vinay/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics' returned '1': PYTHONPATH=/home/vinay/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/vinay/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/build --no-deps symlink_data --force

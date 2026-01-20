@@ -1,0 +1,95 @@
+[0.095s] DEBUG:colcon:Command line arguments: ['/usr/bin/colcon', 'build', '--symlink-install']
+[0.095s] DEBUG:colcon:Parsed command line arguments: Namespace(log_base=None, log_level=None, verb_name='build', build_base='build', install_base='install', merge_install=False, symlink_install=True, test_result_base=None, continue_on_error=False, executor='parallel', parallel_workers=16, event_handlers=None, ignore_user_meta=False, metas=['./colcon.meta'], base_paths=['.'], packages_ignore=None, packages_ignore_regex=None, paths=None, packages_up_to=None, packages_up_to_regex=None, packages_above=None, packages_above_and_dependencies=None, packages_above_depth=None, packages_select_by_dep=None, packages_skip_by_dep=None, packages_skip_up_to=None, packages_select_build_failed=False, packages_skip_build_finished=False, packages_select_test_failures=False, packages_skip_test_passed=False, packages_select=None, packages_skip=None, packages_select_regex=None, packages_skip_regex=None, packages_start=None, packages_end=None, allow_overriding=[], cmake_args=None, cmake_target=None, cmake_target_skip_unavailable=False, cmake_clean_cache=False, cmake_clean_first=False, cmake_force_configure=False, ament_cmake_args=None, catkin_cmake_args=None, catkin_skip_building_tests=False, mixin_files=None, mixin=None, verb_parser=<colcon_mixin.mixin.mixin_argument.MixinArgumentDecorator object at 0x772e4fe958a0>, verb_extension=<colcon_core.verb.build.BuildVerb object at 0x772e4fe953f0>, main=<bound method BuildVerb.main of <colcon_core.verb.build.BuildVerb object at 0x772e4fe953f0>>, mixin_verb=('build',))
+[0.265s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) check parameters
+[0.265s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) check parameters
+[0.265s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) check parameters
+[0.265s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) check parameters
+[0.265s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) discover
+[0.266s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) discover
+[0.266s] INFO:colcon.colcon_core.package_discovery:Crawling recursively for packages in '/home/vinay/ws_common_2'
+[0.266s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ignore', 'ignore_ament_install']
+[0.266s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore'
+[0.266s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore_ament_install'
+[0.266s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_pkg']
+[0.266s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_pkg'
+[0.266s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_meta']
+[0.266s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_meta'
+[0.266s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ros']
+[0.266s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ros'
+[0.291s] DEBUG:colcon.colcon_core.package_identification:Package '.' with type 'ros.ament_python' and name 'conflict-resolution-in-warehouse-robotics'
+[0.291s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) using defaults
+[0.291s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) discover
+[0.291s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) using defaults
+[0.291s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) discover
+[0.291s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) using defaults
+[0.308s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) check parameters
+[0.308s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) discover
+[0.310s] DEBUG:colcon.colcon_installed_package_information.package_discovery:Found 1 installed packages in /home/vinay/ws_common_2/install
+[0.310s] DEBUG:colcon.colcon_installed_package_information.package_discovery:Found 1 installed packages in /home/vinay/ws_common_2/src/install
+[0.312s] DEBUG:colcon.colcon_installed_package_information.package_discovery:Found 437 installed packages in /opt/ros/humble
+[0.313s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) using defaults
+[0.358s] Level 5:colcon.colcon_core.verb:set package 'conflict-resolution-in-warehouse-robotics' build argument 'cmake_args' from command line to 'None'
+[0.358s] Level 5:colcon.colcon_core.verb:set package 'conflict-resolution-in-warehouse-robotics' build argument 'cmake_target' from command line to 'None'
+[0.358s] Level 5:colcon.colcon_core.verb:set package 'conflict-resolution-in-warehouse-robotics' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.358s] Level 5:colcon.colcon_core.verb:set package 'conflict-resolution-in-warehouse-robotics' build argument 'cmake_clean_cache' from command line to 'False'
+[0.358s] Level 5:colcon.colcon_core.verb:set package 'conflict-resolution-in-warehouse-robotics' build argument 'cmake_clean_first' from command line to 'False'
+[0.358s] Level 5:colcon.colcon_core.verb:set package 'conflict-resolution-in-warehouse-robotics' build argument 'cmake_force_configure' from command line to 'False'
+[0.358s] Level 5:colcon.colcon_core.verb:set package 'conflict-resolution-in-warehouse-robotics' build argument 'ament_cmake_args' from command line to 'None'
+[0.358s] Level 5:colcon.colcon_core.verb:set package 'conflict-resolution-in-warehouse-robotics' build argument 'catkin_cmake_args' from command line to 'None'
+[0.358s] Level 5:colcon.colcon_core.verb:set package 'conflict-resolution-in-warehouse-robotics' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.358s] DEBUG:colcon.colcon_core.verb:Building package 'conflict-resolution-in-warehouse-robotics' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/vinay/ws_common_2/build/conflict-resolution-in-warehouse-robotics', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics', 'merge_install': False, 'path': '/home/vinay/ws_common_2', 'symlink_install': True, 'test_result_base': None}
+[0.358s] INFO:colcon.colcon_core.executor:Executing jobs using 'parallel' executor
+[0.359s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete
+[0.359s] INFO:colcon.colcon_ros.task.ament_python.build:Building ROS package in '/home/vinay/ws_common_2' with build type 'ament_python'
+[0.359s] Level 1:colcon.colcon_core.shell:create_environment_hook('conflict-resolution-in-warehouse-robotics', 'ament_prefix_path')
+[0.362s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_core.shell.bat': Not used on non-Windows systems
+[0.362s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/hook/ament_prefix_path.ps1'
+[0.362s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/hook/ament_prefix_path.dsv'
+[0.363s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/hook/ament_prefix_path.sh'
+[0.363s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.363s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.643s] INFO:colcon.colcon_core.task.python.build:Building Python package in '/home/vinay/ws_common_2'
+[0.643s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.643s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[1.021s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/vinay/ws_common_2/build/conflict-resolution-in-warehouse-robotics': PYTHONPATH=/home/vinay/ws_common_2/build/conflict-resolution-in-warehouse-robotics/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/vinay/ws_common_2/build/conflict-resolution-in-warehouse-robotics/build --no-deps symlink_data
+[1.532s] Level 1:colcon.colcon_core.shell:create_environment_hook('conflict-resolution-in-warehouse-robotics', 'pythonpath_develop')
+[1.533s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/vinay/ws_common_2/build/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/hook/pythonpath_develop.ps1'
+[1.533s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/vinay/ws_common_2/build/conflict-resolution-in-warehouse-robotics' returned '0': PYTHONPATH=/home/vinay/ws_common_2/build/conflict-resolution-in-warehouse-robotics/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/vinay/ws_common_2/build/conflict-resolution-in-warehouse-robotics/build --no-deps symlink_data
+[1.534s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/vinay/ws_common_2/build/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/hook/pythonpath_develop.dsv'
+[1.535s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/vinay/ws_common_2/build/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/hook/pythonpath_develop.sh'
+[1.540s] Level 1:colcon.colcon_core.environment:checking '/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics' for CMake module files
+[1.542s] Level 1:colcon.colcon_core.environment:checking '/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics' for CMake config files
+[1.545s] Level 1:colcon.colcon_core.environment:checking '/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics/lib'
+[1.546s] Level 1:colcon.colcon_core.environment:checking '/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics/bin'
+[1.546s] Level 1:colcon.colcon_core.environment:checking '/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics/lib/pkgconfig/conflict-resolution-in-warehouse-robotics.pc'
+[1.546s] Level 1:colcon.colcon_core.environment:checking '/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics/lib/python3.10/site-packages'
+[1.547s] Level 1:colcon.colcon_core.shell:create_environment_hook('conflict-resolution-in-warehouse-robotics', 'pythonpath')
+[1.547s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/hook/pythonpath.ps1'
+[1.548s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/hook/pythonpath.dsv'
+[1.549s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/hook/pythonpath.sh'
+[1.551s] Level 1:colcon.colcon_core.environment:checking '/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics/bin'
+[1.551s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(conflict-resolution-in-warehouse-robotics)
+[1.552s] INFO:colcon.colcon_core.shell:Creating package script '/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/package.ps1'
+[1.554s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/package.dsv'
+[1.555s] INFO:colcon.colcon_core.shell:Creating package script '/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/package.sh'
+[1.557s] INFO:colcon.colcon_core.shell:Creating package script '/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/package.bash'
+[1.558s] INFO:colcon.colcon_core.shell:Creating package script '/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/package.zsh'
+[1.559s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/vinay/ws_common_2/install/conflict-resolution-in-warehouse-robotics/share/colcon-core/packages/conflict-resolution-in-warehouse-robotics)
+[1.560s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:closing loop
+[1.561s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:loop closed
+[1.561s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete finished with '0'
+[1.561s] DEBUG:colcon.colcon_core.event_reactor:joining thread
+[1.572s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.terminal_notifier': Not used on non-Darwin systems
+[1.572s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.win32': Not used on non-Windows systems
+[1.572s] INFO:colcon.colcon_notification.desktop_notification:Sending desktop notification using 'notify2'
+[1.596s] DEBUG:colcon.colcon_core.event_reactor:joined thread
+[1.597s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/vinay/ws_common_2/install/local_setup.ps1'
+[1.599s] INFO:colcon.colcon_core.shell:Creating prefix util module '/home/vinay/ws_common_2/install/_local_setup_util_ps1.py'
+[1.602s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/vinay/ws_common_2/install/setup.ps1'
+[1.605s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/vinay/ws_common_2/install/local_setup.sh'
+[1.606s] INFO:colcon.colcon_core.shell:Creating prefix util module '/home/vinay/ws_common_2/install/_local_setup_util_sh.py'
+[1.608s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/vinay/ws_common_2/install/setup.sh'
+[1.610s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/vinay/ws_common_2/install/local_setup.bash'
+[1.611s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/vinay/ws_common_2/install/setup.bash'
+[1.613s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/vinay/ws_common_2/install/local_setup.zsh'
+[1.615s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/vinay/ws_common_2/install/setup.zsh'

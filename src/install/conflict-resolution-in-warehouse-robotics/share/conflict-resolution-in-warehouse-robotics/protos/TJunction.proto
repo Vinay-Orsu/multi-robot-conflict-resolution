@@ -1,0 +1,239 @@
+#VRML_SIM R2025a utf8
+
+PROTO TJunction [
+  field SFVec3f    translation         0 0 0
+  field SFRotation rotation            0 0 1 0
+  field SFString   name                "t_junction"
+
+  # Core geometry
+  field SFFloat    laneWidth           1.5
+  field SFInt32    laneCount           2
+  
+  field SFFloat    branchLength        6.0   # length of the arms
+  field SFFloat    roadThickness       0.02
+
+  # Markings (lane dividers + end caps)
+  field SFBool     markingsEnabled     TRUE
+  field SFFloat    markingWidth        0.06
+  field SFFloat    dashLength          0.4
+  field SFFloat    dashGap             0.4
+
+  # Side walls (optional)
+  field SFBool     wallEnabled         TRUE
+  field SFFloat    wallHeight          0.5
+  field SFFloat    wallThickness       0.05
+]
+{
+  Solid {
+    translation IS translation
+    rotation IS rotation
+    name IS name
+
+    children [
+      # --- Road slabs: center + three arms (T shape opening to +X, +Y, -Y) ---
+
+      # Center square
+      Shape {
+        appearance Appearance { material Material { diffuseColor 0.2 0.2 0.2 } }
+        geometry Box {
+          size %<= fields.laneWidth.value * fields.laneCount.value >% %<= fields.laneWidth.value * fields.laneCount.value >% %<= fields.roadThickness.value >%
+        }
+      }
+
+      # North arm (+Y)
+      Transform {
+        translation 0 %<= (fields.laneWidth.value * fields.laneCount.value) / 2 + fields.branchLength.value / 2 >% 0
+        children [
+          Shape {
+            appearance Appearance { material Material { diffuseColor 0.2 0.2 0.2 } }
+            geometry Box {
+              size %<= fields.laneWidth.value * fields.laneCount.value >% %<= fields.branchLength.value >% %<= fields.roadThickness.value >%
+            }
+          }
+        ]
+      }
+
+      # South arm (-Y)
+      Transform {
+        translation 0 %<= -((fields.laneWidth.value * fields.laneCount.value) / 2 + fields.branchLength.value / 2) >% 0
+        children [
+          Shape {
+            appearance Appearance { material Material { diffuseColor 0.2 0.2 0.2 } }
+            geometry Box {
+              size %<= fields.laneWidth.value * fields.laneCount.value >% %<= fields.branchLength.value >% %<= fields.roadThickness.value >%
+            }
+          }
+        ]
+      }
+
+      # East arm (+X)
+      Transform {
+        translation %<= (fields.laneWidth.value * fields.laneCount.value) / 2 + fields.branchLength.value / 2 >% 0 0
+        children [
+          Shape {
+            appearance Appearance { material Material { diffuseColor 0.2 0.2 0.2 } }
+            geometry Box {
+              size %<= fields.branchLength.value >% %<= fields.laneWidth.value * fields.laneCount.value >% %<= fields.roadThickness.value >%
+            }
+          }
+        ]
+      }
+
+      # --- Side walls (track outer edges; leave center open) ---
+      %< if (fields.wallEnabled.value) { >%
+
+        # North walls (run along +Y arm edges)
+        Transform {
+          translation %<= (fields.laneWidth.value * fields.laneCount.value) / 2 + fields.wallThickness.value / 2 >% %<= (fields.laneWidth.value * fields.laneCount.value) / 2 + fields.branchLength.value / 2 >% %<= fields.wallHeight.value / 2 >%
+          children [
+            Shape {
+              appearance Appearance { material Material { diffuseColor 0.5 0.5 0.5 } }
+              geometry Box {
+                size %<= fields.wallThickness.value >% %<= fields.branchLength.value >% %<= fields.wallHeight.value >%
+              }
+            }
+          ]
+        }
+        Transform {
+          translation %<= -((fields.laneWidth.value * fields.laneCount.value) / 2 + fields.wallThickness.value / 2) >% %<= (fields.laneWidth.value * fields.laneCount.value) / 2 + fields.branchLength.value / 2 >% %<= fields.wallHeight.value / 2 >%
+          children [
+            Shape {
+              appearance Appearance { material Material { diffuseColor 0.5 0.5 0.5 } }
+              geometry Box {
+                size %<= fields.wallThickness.value >% %<= fields.branchLength.value >% %<= fields.wallHeight.value >%
+              }
+            }
+          ]
+        }
+
+        # South walls (run along -Y arm edges)
+        Transform {
+          translation %<= (fields.laneWidth.value * fields.laneCount.value) / 2 + fields.wallThickness.value / 2 >% %<= -((fields.laneWidth.value * fields.laneCount.value) / 2 + fields.branchLength.value / 2) >% %<= fields.wallHeight.value / 2 >%
+          children [
+            Shape {
+              appearance Appearance { material Material { diffuseColor 0.5 0.5 0.5 } }
+              geometry Box {
+                size %<= fields.wallThickness.value >% %<= fields.branchLength.value >% %<= fields.wallHeight.value >%
+              }
+            }
+          ]
+        }
+        Transform {
+          translation %<= -((fields.laneWidth.value * fields.laneCount.value) / 2 + fields.wallThickness.value / 2) >% %<= -((fields.laneWidth.value * fields.laneCount.value) / 2 + fields.branchLength.value / 2) >% %<= fields.wallHeight.value / 2 >%
+          children [
+            Shape {
+              appearance Appearance { material Material { diffuseColor 0.5 0.5 0.5 } }
+              geometry Box {
+                size %<= fields.wallThickness.value >% %<= fields.branchLength.value >% %<= fields.wallHeight.value >%
+              }
+            }
+          ]
+        }
+
+        # East walls (run along +X arm edges, leave center opening)
+        Transform {
+          translation %<= (fields.laneWidth.value * fields.laneCount.value) / 2 + fields.branchLength.value / 2 >% %<= (fields.laneWidth.value * fields.laneCount.value) / 2 + fields.wallThickness.value / 2 >% %<= fields.wallHeight.value / 2 >%
+          children [
+            Shape {
+              appearance Appearance { material Material { diffuseColor 0.5 0.5 0.5 } }
+              geometry Box {
+                size %<= fields.branchLength.value - fields.wallThickness.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >%
+              }
+            }
+          ]
+        }
+        Transform {
+          translation %<= (fields.laneWidth.value * fields.laneCount.value) / 2 + fields.branchLength.value / 2 >% %<= -((fields.laneWidth.value * fields.laneCount.value) / 2 + fields.wallThickness.value / 2) >% %<= fields.wallHeight.value / 2 >%
+          children [
+            Shape {
+              appearance Appearance { material Material { diffuseColor 0.5 0.5 0.5 } }
+              geometry Box {
+                size %<= fields.branchLength.value - fields.wallThickness.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >%
+              }
+            }
+          ]
+        }
+
+        # Center wall on closed side
+        Transform {
+          translation %<= -((fields.laneWidth.value * fields.laneCount.value) / 2 + fields.wallThickness.value / 2) >% 0 %<= fields.wallHeight.value / 2 >%
+          children [
+            Shape {
+              appearance Appearance {
+                material Material { diffuseColor 0.5 0.5 0.5 }
+              }
+              geometry Box {
+                # thickness in X, spans only the center width in Y
+                size %<= fields.wallThickness.value >% %<= fields.laneWidth.value * fields.laneCount.value >% %<= fields.wallHeight.value >%
+              }
+            }
+          ]
+        }
+        Transform {
+          translation %<= -((fields.laneWidth.value * fields.laneCount.value) / 2 + fields.wallThickness.value / 2) >% 0 %<= fields.wallHeight.value / 2 >%
+          children [
+            Box {
+              size %<= fields.wallThickness.value >% %<= fields.laneWidth.value * fields.laneCount.value >% %<= fields.wallHeight.value >%
+            }
+          ]
+        }
+      %< } >%
+    ]
+
+    # --- Bounding object (center + three arms) ---
+    boundingObject Group {
+      children [
+        # Center
+        Box {
+          size %<= fields.laneWidth.value * fields.laneCount.value >% %<= fields.laneWidth.value * fields.laneCount.value >% %<= fields.roadThickness.value >%
+        }
+        # North
+        Transform {
+          translation 0 %<= (fields.laneWidth.value * fields.laneCount.value) / 2 + fields.branchLength.value / 2 >% 0
+          children [ Box { size %<= fields.laneWidth.value * fields.laneCount.value >% %<= fields.branchLength.value >% %<= fields.roadThickness.value >% } ]
+        }
+        # South
+        Transform {
+          translation 0 %<= -((fields.laneWidth.value * fields.laneCount.value) / 2 + fields.branchLength.value / 2) >% 0
+          children [ Box { size %<= fields.laneWidth.value * fields.laneCount.value >% %<= fields.branchLength.value >% %<= fields.roadThickness.value >% } ]
+        }
+        # East
+        Transform {
+          translation %<= (fields.laneWidth.value * fields.laneCount.value) / 2 + fields.branchLength.value / 2 >% 0 0
+          children [ Box { size %<= fields.branchLength.value >% %<= fields.laneWidth.value * fields.laneCount.value >% %<= fields.roadThickness.value >% } ]
+        }
+
+        # Optional wall bounds
+        %< if (fields.wallEnabled.value) { >%
+          # North walls
+          Transform {
+            translation %<= (fields.laneWidth.value * fields.laneCount.value) / 2 + fields.wallThickness.value / 2 >% %<= (fields.laneWidth.value * fields.laneCount.value) / 2 + fields.branchLength.value / 2 >% %<= fields.wallHeight.value / 2 >%
+            children [ Box { size %<= fields.wallThickness.value >% %<= fields.branchLength.value >% %<= fields.wallHeight.value >% } ]
+          }
+          Transform {
+            translation %<= -((fields.laneWidth.value * fields.laneCount.value) / 2 + fields.wallThickness.value / 2) >% %<= (fields.laneWidth.value * fields.laneCount.value) / 2 + fields.branchLength.value / 2 >% %<= fields.wallHeight.value / 2 >%
+            children [ Box { size %<= fields.wallThickness.value >% %<= fields.branchLength.value >% %<= fields.wallHeight.value >% } ]
+          }
+          # South walls
+          Transform {
+            translation %<= (fields.laneWidth.value * fields.laneCount.value) / 2 + fields.wallThickness.value / 2 >% %<= -((fields.laneWidth.value * fields.laneCount.value) / 2 + fields.branchLength.value / 2) >% %<= fields.wallHeight.value / 2 >%
+            children [ Box { size %<= fields.wallThickness.value >% %<= fields.branchLength.value >% %<= fields.wallHeight.value >% } ]
+          }
+          Transform {
+            translation %<= -((fields.laneWidth.value * fields.laneCount.value) / 2 + fields.wallThickness.value / 2) >% %<= -((fields.laneWidth.value * fields.laneCount.value) / 2 + fields.branchLength.value / 2) >% %<= fields.wallHeight.value / 2 >%
+            children [ Box { size %<= fields.wallThickness.value >% %<= fields.branchLength.value >% %<= fields.wallHeight.value >% } ]
+          }
+          # East walls
+          Transform {
+            translation %<= (fields.laneWidth.value * fields.laneCount.value) / 2 + fields.branchLength.value / 2 >% %<= (fields.laneWidth.value * fields.laneCount.value) / 2 + fields.wallThickness.value / 2 >% %<= fields.wallHeight.value / 2 >%
+            children [ Box { size %<= fields.branchLength.value - fields.wallThickness.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >% } ]
+          }
+          Transform {
+            translation %<= (fields.laneWidth.value * fields.laneCount.value) / 2 + fields.branchLength.value / 2 >% %<= -((fields.laneWidth.value * fields.laneCount.value) / 2 + fields.wallThickness.value / 2) >% %<= fields.wallHeight.value / 2 >%
+            children [ Box { size %<= fields.branchLength.value - fields.wallThickness.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >% } ]
+          }
+        %< } >%
+      ]
+    }
+  }
+}

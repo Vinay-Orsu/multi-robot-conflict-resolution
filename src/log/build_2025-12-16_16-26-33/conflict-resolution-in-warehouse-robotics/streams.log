@@ -1,0 +1,35 @@
+[1.553s] Invoking command in '/home/utn/ozil43oh/LiT/ws_common_2/src/conflict-resolution-in-warehouse-robotics': PYTHONPATH=/home/utn/ozil43oh/LiT/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/prefix_override:/home/utn/ozil43oh/.local/lib/python3.10/site-packages/colcon_core/task/python/colcon_distutils_commands:/home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../build/conflict-resolution-in-warehouse-robotics build --build-base /home/utn/ozil43oh/LiT/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/build install --record /home/utn/ozil43oh/LiT/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/install.log --single-version-externally-managed install_data
+[2.052s] running egg_info
+[2.054s] writing ../build/conflict-resolution-in-warehouse-robotics/conflict_resolution_in_warehouse_robotics.egg-info/PKG-INFO
+[2.061s] writing dependency_links to ../build/conflict-resolution-in-warehouse-robotics/conflict_resolution_in_warehouse_robotics.egg-info/dependency_links.txt
+[2.068s] writing entry points to ../build/conflict-resolution-in-warehouse-robotics/conflict_resolution_in_warehouse_robotics.egg-info/entry_points.txt
+[2.073s] writing requirements to ../build/conflict-resolution-in-warehouse-robotics/conflict_resolution_in_warehouse_robotics.egg-info/requires.txt
+[2.078s] writing top-level names to ../build/conflict-resolution-in-warehouse-robotics/conflict_resolution_in_warehouse_robotics.egg-info/top_level.txt
+[2.145s] reading manifest file '../build/conflict-resolution-in-warehouse-robotics/conflict_resolution_in_warehouse_robotics.egg-info/SOURCES.txt'
+[2.151s] adding license file 'LICENSE'
+[2.152s] writing manifest file '../build/conflict-resolution-in-warehouse-robotics/conflict_resolution_in_warehouse_robotics.egg-info/SOURCES.txt'
+[2.157s] running build
+[2.157s] running build_py
+[2.164s] copying conflict-resolution-in-warehouse-robotics/turtle_tf_relay.py -> /home/utn/ozil43oh/LiT/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/build/lib/conflict-resolution-in-warehouse-robotics
+[2.180s] running install
+[2.181s] running install_lib
+[2.189s] copying /home/utn/ozil43oh/LiT/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/build/lib/conflict-resolution-in-warehouse-robotics/turtle_tf_relay.py -> /home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/python3.10/site-packages/conflict-resolution-in-warehouse-robotics
+[2.212s] byte-compiling /home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/python3.10/site-packages/conflict-resolution-in-warehouse-robotics/turtle_tf_relay.py to turtle_tf_relay.cpython-310.pyc
+[2.231s] running install_data
+[2.234s] copying config/params.yaml -> /home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/config
+[2.257s] copying config/nav2_namespaced.yaml -> /home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/config
+[2.286s] copying launch/launch_relay.py -> /home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/launch
+[2.313s] copying controllers/turtlebot_controller/turtlebot_controller.py -> /home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/controllers/turtlebot_controller
+[2.337s] copying controllers/turtlebot_controller/turtlebot_controller_copy.py -> /home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/controllers/turtlebot_controller
+[2.357s] copying controllers/turtlebot_controller/turtlebot_controller_namespace.py -> /home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/controllers/turtlebot_controller
+[2.375s] copying controllers/turtlebot_controller/turtlebot_controller_wip_detection.py -> /home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/controllers/turtlebot_controller
+[2.396s] copying conflict-resolution-in-warehouse-robotics/turtle_tf_relay.py -> /home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/share/conflict-resolution-in-warehouse-robotics/conflict-resolution-in-warehouse-robotics
+[2.451s] running install_egg_info
+[2.453s] removing '/home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/python3.10/site-packages/conflict_resolution_in_warehouse_robotics-0.0.0-py3.10.egg-info' (and everything under it)
+[2.468s] Copying ../build/conflict-resolution-in-warehouse-robotics/conflict_resolution_in_warehouse_robotics.egg-info to /home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/python3.10/site-packages/conflict_resolution_in_warehouse_robotics-0.0.0-py3.10.egg-info
+[2.602s] running install_scripts
+[2.615s] Installing conflict_robot_controller script to /home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/conflict-resolution-in-warehouse-robotics
+[2.630s] Installing conflict_supervisor script to /home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/conflict-resolution-in-warehouse-robotics
+[2.647s] Installing turtle_tf_relay script to /home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/conflict-resolution-in-warehouse-robotics
+[2.664s] writing list of installed files to '/home/utn/ozil43oh/LiT/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/install.log'
+[2.686s] Invoked command in '/home/utn/ozil43oh/LiT/ws_common_2/src/conflict-resolution-in-warehouse-robotics' returned '0': PYTHONPATH=/home/utn/ozil43oh/LiT/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/prefix_override:/home/utn/ozil43oh/.local/lib/python3.10/site-packages/colcon_core/task/python/colcon_distutils_commands:/home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../build/conflict-resolution-in-warehouse-robotics build --build-base /home/utn/ozil43oh/LiT/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/build install --record /home/utn/ozil43oh/LiT/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/install.log --single-version-externally-managed install_data

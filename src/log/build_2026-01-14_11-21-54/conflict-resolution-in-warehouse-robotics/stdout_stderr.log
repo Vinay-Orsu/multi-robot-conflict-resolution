@@ -1,0 +1,19 @@
+running develop
+running egg_info
+writing conflict_resolution_in_warehouse_robotics.egg-info/PKG-INFO
+writing dependency_links to conflict_resolution_in_warehouse_robotics.egg-info/dependency_links.txt
+writing entry points to conflict_resolution_in_warehouse_robotics.egg-info/entry_points.txt
+writing requirements to conflict_resolution_in_warehouse_robotics.egg-info/requires.txt
+writing top-level names to conflict_resolution_in_warehouse_robotics.egg-info/top_level.txt
+reading manifest file 'conflict_resolution_in_warehouse_robotics.egg-info/SOURCES.txt'
+writing manifest file 'conflict_resolution_in_warehouse_robotics.egg-info/SOURCES.txt'
+running build_ext
+Creating /home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/python3.10/site-packages/conflict-resolution-in-warehouse-robotics.egg-link (link to .)
+Installing conflict_robot_controller script to /home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/conflict-resolution-in-warehouse-robotics
+Installing conflict_supervisor script to /home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/conflict-resolution-in-warehouse-robotics
+Installing costmap_clear_on_initialpose script to /home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/conflict-resolution-in-warehouse-robotics
+Installing turtle_tf_relay script to /home/vinay/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/conflict-resolution-in-warehouse-robotics
+
+Installed /home/vinay/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics
+running symlink_data
+error: can't copy '/home/vinay/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/config/nav2_namespaced copy.yaml': doesn't exist or not a regular file

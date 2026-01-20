@@ -1,0 +1,99 @@
+[0.000000] (-) TimerEvent: {}
+[0.000271] (-) JobUnselected: {'identifier': 'costmap_queue'}
+[0.000287] (-) JobUnselected: {'identifier': 'dwb_core'}
+[0.000299] (-) JobUnselected: {'identifier': 'dwb_critics'}
+[0.000308] (-) JobUnselected: {'identifier': 'dwb_msgs'}
+[0.000316] (-) JobUnselected: {'identifier': 'dwb_plugins'}
+[0.000325] (-) JobUnselected: {'identifier': 'lit_bringup'}
+[0.000333] (-) JobUnselected: {'identifier': 'lit_webots_bringup'}
+[0.000342] (-) JobUnselected: {'identifier': 'nav2_amcl'}
+[0.000350] (-) JobUnselected: {'identifier': 'nav2_behavior_tree'}
+[0.000359] (-) JobUnselected: {'identifier': 'nav2_behaviors'}
+[0.000367] (-) JobUnselected: {'identifier': 'nav2_bringup'}
+[0.000375] (-) JobUnselected: {'identifier': 'nav2_bt_navigator'}
+[0.000383] (-) JobUnselected: {'identifier': 'nav2_collision_monitor'}
+[0.000392] (-) JobUnselected: {'identifier': 'nav2_common'}
+[0.000400] (-) JobUnselected: {'identifier': 'nav2_constrained_smoother'}
+[0.000409] (-) JobUnselected: {'identifier': 'nav2_controller'}
+[0.000417] (-) JobUnselected: {'identifier': 'nav2_core'}
+[0.000425] (-) JobUnselected: {'identifier': 'nav2_costmap_2d'}
+[0.000433] (-) JobUnselected: {'identifier': 'nav2_dwb_controller'}
+[0.000441] (-) JobUnselected: {'identifier': 'nav2_graceful_controller'}
+[0.000449] (-) JobUnselected: {'identifier': 'nav2_lifecycle_manager'}
+[0.000457] (-) JobUnselected: {'identifier': 'nav2_map_server'}
+[0.000465] (-) JobUnselected: {'identifier': 'nav2_mppi_controller'}
+[0.000473] (-) JobUnselected: {'identifier': 'nav2_msgs'}
+[0.000481] (-) JobUnselected: {'identifier': 'nav2_navfn_planner'}
+[0.000490] (-) JobUnselected: {'identifier': 'nav2_planner'}
+[0.000498] (-) JobUnselected: {'identifier': 'nav2_regulated_pure_pursuit_controller'}
+[0.000506] (-) JobUnselected: {'identifier': 'nav2_rotation_shim_controller'}
+[0.000516] (-) JobUnselected: {'identifier': 'nav2_route'}
+[0.000524] (-) JobUnselected: {'identifier': 'nav2_rviz_plugins'}
+[0.000532] (-) JobUnselected: {'identifier': 'nav2_simple_commander'}
+[0.000540] (-) JobUnselected: {'identifier': 'nav2_smac_planner'}
+[0.000548] (-) JobUnselected: {'identifier': 'nav2_smoother'}
+[0.000557] (-) JobUnselected: {'identifier': 'nav2_system_tests'}
+[0.000565] (-) JobUnselected: {'identifier': 'nav2_theta_star_planner'}
+[0.000573] (-) JobUnselected: {'identifier': 'nav2_util'}
+[0.000581] (-) JobUnselected: {'identifier': 'nav2_velocity_smoother'}
+[0.000589] (-) JobUnselected: {'identifier': 'nav2_voxel_grid'}
+[0.000598] (-) JobUnselected: {'identifier': 'nav2_waypoint_follower'}
+[0.000606] (-) JobUnselected: {'identifier': 'nav_2d_msgs'}
+[0.000615] (-) JobUnselected: {'identifier': 'nav_2d_utils'}
+[0.000623] (-) JobUnselected: {'identifier': 'navigation2'}
+[0.000634] (conflict-resolution-in-warehouse-robotics) JobQueued: {'identifier': 'conflict-resolution-in-warehouse-robotics', 'dependencies': OrderedDict()}
+[0.000646] (conflict-resolution-in-warehouse-robotics) JobStarted: {'identifier': 'conflict-resolution-in-warehouse-robotics'}
+[0.098739] (-) TimerEvent: {}
+[0.198902] (-) TimerEvent: {}
+[0.299037] (-) TimerEvent: {}
+[0.399188] (-) TimerEvent: {}
+[0.499348] (-) TimerEvent: {}
+[0.599495] (-) TimerEvent: {}
+[0.699647] (-) TimerEvent: {}
+[0.799805] (-) TimerEvent: {}
+[0.899967] (-) TimerEvent: {}
+[1.000114] (-) TimerEvent: {}
+[1.100265] (-) TimerEvent: {}
+[1.200407] (-) TimerEvent: {}
+[1.300549] (-) TimerEvent: {}
+[1.400697] (-) TimerEvent: {}
+[1.500851] (-) TimerEvent: {}
+[1.600993] (-) TimerEvent: {}
+[1.701309] (-) TimerEvent: {}
+[1.745302] (conflict-resolution-in-warehouse-robotics) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'egg_info', '--egg-base', '../build/conflict-resolution-in-warehouse-robotics', 'build', '--build-base', '/home/utn/ozil43oh/LiT/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/build', 'install', '--record', '/home/utn/ozil43oh/LiT/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/install.log', '--single-version-externally-managed', 'install_data'], 'cwd': '/home/utn/ozil43oh/LiT/ws_common_2/src/conflict-resolution-in-warehouse-robotics', 'env': {'LANGUAGE': 'en_US:', 'USER': 'ozil43oh', 'LC_TIME': 'de_DE.UTF-8', 'XDG_SESSION_TYPE': 'x11', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/usr/lib/x86_64-linux-gnu/gazebo-11/plugins:/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/x86_64-linux-gnu:/opt/ros/humble/lib', 'HOME': '/home/utn/ozil43oh', 'OLDPWD': '/home/utn/ozil43oh', 'DESKTOP_SESSION': 'ubuntu', 'GRB_LICENSE_FILE': '/etc/gurobi/gurobi.lic', 'ROS_PYTHON_VERSION': '3', 'GNOME_SHELL_SESSION_MODE': 'ubuntu', 'GTK_MODULES': 'gail:atk-bridge', 'LC_MONETARY': 'de_DE.UTF-8', 'SYSTEMD_EXEC_PID': '5305', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/10295/bus', 'COLORTERM': 'truecolor', 'IM_CONFIG_PHASE': '1', 'COLCON_PREFIX_PATH': '/home/utn/ozil43oh/LiT/ws_common_2/src/install:/home/utn/ozil43oh/LiT/ws_common_2/install', 'ROS_DISTRO': 'humble', 'GTK_IM_MODULE': 'ibus', 'LOGNAME': 'ozil43oh', '_': '/home/utn/ozil43oh/.local/bin/colcon', 'ROS_VERSION': '2', 'XDG_SESSION_CLASS': 'user', 'USERNAME': 'ozil43oh', 'TERM': 'xterm-256color', 'GNOME_DESKTOP_SESSION_ID': 'this-is-deprecated', 'ROS_LOCALHOST_ONLY': '0', 'WINDOWPATH': '2', 'PATH': '/home/utn/ozil43oh/.local/bin:/var/tmp/ozil43_temp/miniconda/bin:/home/utn/ozil43oh/bin:/home/utn/ozil43oh/bin:/opt/ros/humble/bin:/opt/gurobi/linux64/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin', 'SESSION_MANAGER': 'local/pool01-p-11.lnx.utn.de:@/tmp/.ICE-unix/5286,unix/pool01-p-11.lnx.utn.de:/tmp/.ICE-unix/5286', 'XDG_MENU_PREFIX': 'gnome-', 'LC_ADDRESS': 'de_DE.UTF-8', 'GNOME_TERMINAL_SCREEN': '/org/gnome/Terminal/screen/93846eb2_dfc9_4610_b4e9_368742bb2275', 'XDG_RUNTIME_DIR': '/run/user/10295', 'DISPLAY': ':1', 'LANG': 'C.UTF-8', 'XDG_CURRENT_DESKTOP': 'ubuntu:GNOME', 'LC_TELEPHONE': 'de_DE.UTF-8', 'XMODIFIERS': '@im=ibus', 'XDG_SESSION_DESKTOP': 'ubuntu', 'XAUTHORITY': '/run/user/10295/gdm/Xauthority', 'GNOME_TERMINAL_SERVICE': ':1.96', 'SSH_AGENT_LAUNCHER': 'gnome-keyring', 'SSH_AUTH_SOCK': '/run/user/10295/keyring/ssh', 'AMENT_PREFIX_PATH': '/home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics:/home/utn/ozil43oh/LiT/ws_common_2/install/lit_webots_bringup:/home/utn/ozil43oh/LiT/ws_common_2/install/conflict-resolution-in-warehouse-robotics:/opt/ros/humble', 'SHELL': '/usr/bin/bash', 'LC_NAME': 'de_DE.UTF-8', 'QT_ACCESSIBILITY': '1', 'GDMSESSION': 'ubuntu', 'LC_MEASUREMENT': 'de_DE.UTF-8', 'GPG_AGENT_INFO': '/run/user/10295/gnupg/S.gpg-agent:0:1', 'LC_IDENTIFICATION': 'de_DE.UTF-8', 'QT_IM_MODULE': 'ibus', 'PWD': '/home/utn/ozil43oh/LiT/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics', 'XDG_CONFIG_DIRS': '/etc/xdg/xdg-ubuntu:/etc/xdg', 'GUROBI_HOME': '/opt/gurobi/linux64', 'XDG_DATA_DIRS': '/usr/share/ubuntu:/usr/share/gnome:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop', 'PYTHONPATH': '/home/utn/ozil43oh/LiT/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/prefix_override:/home/utn/ozil43oh/.local/lib/python3.10/site-packages/colcon_core/task/python/colcon_distutils_commands:/home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/python3.10/site-packages:/home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/python3.10/site-packages:/home/utn/ozil43oh/LiT/ws_common_2/install/lit_webots_bringup/lib/python3.10/site-packages:/home/utn/ozil43oh/LiT/ws_common_2/install/conflict-resolution-in-warehouse-robotics/lib/python3.10/site-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages', 'LC_NUMERIC': 'de_DE.UTF-8', 'LC_PAPER': 'de_DE.UTF-8', 'COLCON': '1', 'LS_OPTIONS': '-N --color=tty -T 0', 'VTE_VERSION': '6800'}, 'shell': False}
+[1.801403] (-) TimerEvent: {}
+[1.901617] (-) TimerEvent: {}
+[2.001849] (-) TimerEvent: {}
+[2.102088] (-) TimerEvent: {}
+[2.202322] (-) TimerEvent: {}
+[2.302552] (-) TimerEvent: {}
+[2.402763] (-) TimerEvent: {}
+[2.449483] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b'running egg_info\n'}
+[2.451081] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b'writing ../build/conflict-resolution-in-warehouse-robotics/conflict_resolution_in_warehouse_robotics.egg-info/PKG-INFO\n'}
+[2.458994] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b'writing dependency_links to ../build/conflict-resolution-in-warehouse-robotics/conflict_resolution_in_warehouse_robotics.egg-info/dependency_links.txt\n'}
+[2.465903] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b'writing entry points to ../build/conflict-resolution-in-warehouse-robotics/conflict_resolution_in_warehouse_robotics.egg-info/entry_points.txt\n'}
+[2.472480] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b'writing requirements to ../build/conflict-resolution-in-warehouse-robotics/conflict_resolution_in_warehouse_robotics.egg-info/requires.txt\n'}
+[2.477424] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b'writing top-level names to ../build/conflict-resolution-in-warehouse-robotics/conflict_resolution_in_warehouse_robotics.egg-info/top_level.txt\n'}
+[2.502840] (-) TimerEvent: {}
+[2.530271] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b"reading manifest file '../build/conflict-resolution-in-warehouse-robotics/conflict_resolution_in_warehouse_robotics.egg-info/SOURCES.txt'\n"}
+[2.534669] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b"adding license file 'LICENSE'\n"}
+[2.535748] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b"writing manifest file '../build/conflict-resolution-in-warehouse-robotics/conflict_resolution_in_warehouse_robotics.egg-info/SOURCES.txt'\n"}
+[2.539712] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b'running build\n'}
+[2.540481] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b'running build_py\n'}
+[2.547221] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b'running install\n'}
+[2.547456] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b'running install_lib\n'}
+[2.558254] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b'running install_data\n'}
+[2.602917] (-) TimerEvent: {}
+[2.624580] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b'running install_egg_info\n'}
+[2.626143] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b"removing '/home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/python3.10/site-packages/conflict_resolution_in_warehouse_robotics-0.0.0-py3.10.egg-info' (and everything under it)\n"}
+[2.639822] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b'Copying ../build/conflict-resolution-in-warehouse-robotics/conflict_resolution_in_warehouse_robotics.egg-info to /home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/python3.10/site-packages/conflict_resolution_in_warehouse_robotics-0.0.0-py3.10.egg-info\n'}
+[2.702990] (-) TimerEvent: {}
+[2.712053] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b'running install_scripts\n'}
+[2.733987] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b'Installing conflict_robot_controller script to /home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/conflict-resolution-in-warehouse-robotics\n'}
+[2.740056] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b'Installing conflict_supervisor script to /home/utn/ozil43oh/LiT/ws_common_2/src/install/conflict-resolution-in-warehouse-robotics/lib/conflict-resolution-in-warehouse-robotics\n'}
+[2.747057] (conflict-resolution-in-warehouse-robotics) StdoutLine: {'line': b"writing list of installed files to '/home/utn/ozil43oh/LiT/ws_common_2/src/build/conflict-resolution-in-warehouse-robotics/install.log'\n"}
+[2.769231] (conflict-resolution-in-warehouse-robotics) CommandEnded: {'returncode': 0}
+[2.803071] (-) TimerEvent: {}
+[2.903235] (-) TimerEvent: {}
+[2.923510] (conflict-resolution-in-warehouse-robotics) JobEnded: {'identifier': 'conflict-resolution-in-warehouse-robotics', 'rc': 0}
+[2.934313] (-) EventReactorShutdown: {}

@@ -1,0 +1,10 @@
+digraph G {
+"map" -> "Turtlebot4/odom"[label=" Broadcaster: default_authority\nAverage rate: 50.202\nBuffer length: 4.94\nMost recent transform: 67.8\nOldest transform: 62.86\n"];
+"Turtlebot4/base_link" -> "Turtlebot4/scan"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"Turtlebot4/odom" -> "Turtlebot4/base_link"[label=" Broadcaster: default_authority\nAverage rate: 50.202\nBuffer length: 4.94\nMost recent transform: 67.8\nOldest transform: 62.86\n"];
+"map" -> "Turtlebot4/map"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+edge [style=invis];
+ subgraph cluster_legend { style=bold; color=black; label ="view_frames Result";
+"Recorded at time: 1768771575.9947689"[ shape=plaintext ] ;
+}->"map";
+}

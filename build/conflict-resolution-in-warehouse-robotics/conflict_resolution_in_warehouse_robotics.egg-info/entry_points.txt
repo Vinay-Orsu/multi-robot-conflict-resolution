@@ -1,0 +1,7 @@
+[console_scripts]
+conflict_robot_controller = conflict_resolution_in_warehouse_robotics.nodes.conflict_robot_controller:main
+conflict_supervisor = conflict_resolution_in_warehouse_robotics.nodes.conflict_supervisor:main
+costmap_clear_on_initialpose = conflict_resolution_in_warehouse_robotics.nodes.costmap_clear_on_initialpose:main
+resolution_node = conflict_resolution_in_warehouse_robotics.nodes.resolution:main
+turtle_tf_relay = conflict_resolution_in_warehouse_robotics.nodes.turtle_tf_relay:main
+

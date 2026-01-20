@@ -1,0 +1,19 @@
+name: t_junction_3_way_conflict
+world: 3_way_entry.wbt
+environment: t_junction
+
+robots:
+  Turtlebot0:
+    spawn: [0.0, -2.0, 1.5708]        # coming from bottom (stem)
+    goal:  [0.0,  2.0, 1.5708]
+    amcl_init: [0.0, -2.0, 1.5708]
+
+  Turtlebot1:
+    spawn: [-2.0, 0.0, 0.0]           # coming from left arm
+    goal:  [ 2.0, 0.0, 0.0]
+    amcl_init: [-2.0, 0.0, 0.0]
+
+  Turtlebot2:
+    spawn: [ 2.0, 0.0, 3.1416]        # coming from right arm
+    goal:  [-2.0, 0.0, 3.1416]
+    amcl_init: [2.0, 0.0, 3.1416]

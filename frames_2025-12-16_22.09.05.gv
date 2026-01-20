@@ -1,0 +1,10 @@
+digraph G {
+"turtle0/odom" -> "turtle0/base_link"[label=" Broadcaster: default_authority\nAverage rate: 50.204\nBuffer length: 4.9\nMost recent transform: 138.04\nOldest transform: 133.14\n"];
+"map" -> "turtle0/odom"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"map" -> "turtle0/map"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"turtle0/base_link" -> "turtle0/scan"[label=" Broadcaster: default_authority\nAverage rate: 50.204\nBuffer length: 4.9\nMost recent transform: 138.04\nOldest transform: 133.14\n"];
+edge [style=invis];
+ subgraph cluster_legend { style=bold; color=black; label ="view_frames Result";
+"Recorded at time: 1765919345.104808"[ shape=plaintext ] ;
+}->"map";
+}

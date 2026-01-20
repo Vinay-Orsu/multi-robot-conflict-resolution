@@ -1,0 +1,2429 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/floors/protos/Floor.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/appearances/protos/ThreadMetalPlate.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/apartment_structure/protos/Door.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/appearances/protos/GlossyPaint.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/factory/pipes/protos/LJoint.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/factory/tools/protos/Wrench.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/factory/pipes/protos/PipeSection.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/apartment_structure/protos/Wall.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/appearances/protos/Roughcast.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/cabinet/protos/Cabinet.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/hospital/protos/EmergencyExitSign.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/stairs/protos/StraightStairsRail.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/stairs/protos/StraightStairs.proto"
+
+WorldInfo {
+  coordinateSystem "ENU"
+}
+Viewpoint {
+  orientation 0.18508424761876635 -0.9387571523754293 -0.2906524215405236 4.748083347428133
+  position -1.2793950812087025 -3.921951344156864 14.970368595434495
+}
+TexturedBackground {
+  texture "empty_office"
+}
+PointLight {
+  attenuation 0 0 1
+  intensity 10.8
+  location -4 6 5
+  castShadows TRUE
+}
+PointLight {
+  attenuation 0 0 1
+  intensity 9.6
+  location 5 6 5
+}
+Floor {
+  translation 0 -4.3 0
+  name "floor(1)"
+  size 20 16.4
+  tileSize 1 1
+  appearance ThreadMetalPlate {
+  }
+}
+Robot {
+  translation 1.6024257968536813 -2.0771603445348155 -0.006613356046977603
+  rotation 0.006665668097233908 7.257964377147766e-06 0.999977784161298 -3.1331520419355052
+  children [
+    Pose {
+      translation 0 0 0.0392
+      rotation 0 0 1 1.570796
+      children [
+        DEF body_visual_visual CadShape {
+          url [
+            "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/body_visual.dae"
+          ]
+        }
+      ]
+    }
+    GPS {
+      name "p3d gps"
+    }
+    InertialUnit {
+      name "p3d inertial"
+    }
+    Gyro {
+      name "p3d gyro"
+    }
+    TouchSensor {
+      translation -8.18201217889225e-08 2.574527258047965e-10 0.039193722133298685
+      rotation -0.03116887278253977 0.1673609982628576 -0.9854028605752703 1.0261508111464077e-15
+      children [
+        DEF bumper_visual_visual CadShape {
+          url [
+            "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/bumper_visual.dae"
+          ]
+        }
+      ]
+      name "bump_front_center"
+      boundingObject DEF CREATE_BUMPER_BOUNDING_OBJECT Group {
+        children [
+          Pose {
+            translation 0.17 0 0.0165
+            children [
+              DEF CREATE_BUMPER_BOX Box {
+                size 0.01 0.1 0.065
+              }
+            ]
+          }
+        ]
+      }
+      physics Physics {
+        density -1
+        mass 0.1
+        centerOfMass [
+          0.08 0 0.02
+        ]
+        inertiaMatrix [
+          0.001348375 0.0002521737 0.001544253
+          4.54352e-08 1.443485e-06 -6.721e-10
+        ]
+      }
+      linearVelocity -1.679514612973981e-14 -1.7828924819968966e-14 1.4530598946294048e-14
+      angularVelocity 1.0964440075195363e-13 -2.0287253103902368e-13 -1.2477630828541998e-13
+    }
+    TouchSensor {
+      translation -8.18201217889225e-08 2.574527258047965e-10 0.0391937221332987
+      rotation -0.013956566043537955 0.15065090642471574 -0.9884885020361561 1.0248221735000896e-15
+      name "bump_front_center_left"
+      boundingObject DEF CREATE_BUMPER_BOUNDING_OBJECT Group {
+        children [
+          Pose {
+            translation 0.142 0.09 0.0165
+            rotation 0 0 1 0.6
+            children [
+              USE CREATE_BUMPER_BOX
+            ]
+          }
+        ]
+      }
+      physics Physics {
+        density -1
+        mass 0.1
+        centerOfMass [
+          0.08 0 0.02
+        ]
+        inertiaMatrix [
+          0.001348375 0.0002521737 0.001544253
+          4.54352e-08 1.443485e-06 -6.721e-10
+        ]
+      }
+      linearVelocity -1.6839555050725206e-14 -1.782448392787029e-14 1.4495071809506044e-14
+      angularVelocity 1.1022210972408211e-13 -2.030588751322585e-13 -1.248037108413284e-13
+    }
+    TouchSensor {
+      translation -8.182012201096711e-08 2.574527258047965e-10 0.039193722133298685
+      rotation -0.06189597800345051 0.1655133549510303 -0.9842632865447388 1.0271249754802267e-15
+      name "bump_front_center_right"
+      boundingObject DEF CREATE_BUMPER_BOUNDING_OBJECT Group {
+        children [
+          Pose {
+            translation 0.142 -0.09 0.0165
+            rotation 0 0 1 -0.6
+            children [
+              USE CREATE_BUMPER_BOX
+            ]
+          }
+        ]
+      }
+      physics Physics {
+        density -1
+        mass 0.1
+        centerOfMass [
+          0.08 0 0.02
+        ]
+        inertiaMatrix [
+          0.001348375 0.0002521737 0.001544253
+          4.54352e-08 1.443485e-06 -6.721e-10
+        ]
+      }
+      linearVelocity -1.681735059023234e-14 -1.7824483927870406e-14 1.4495071809506044e-14
+      angularVelocity 1.1005585628887689e-13 -2.0283268404504022e-13 -1.2479459189137845e-13
+    }
+    TouchSensor {
+      translation -8.182012201096711e-08 2.574527258047965e-10 0.039193722133298685
+      rotation -0.05792838402876658 0.14383769458161244 -0.9879043576891757 1.025124157383972e-15
+      name "bump_front_right"
+      boundingObject DEF CREATE_BUMPER_BOUNDING_OBJECT Group {
+        children [
+          Pose {
+            translation 0.07 -0.148 0.0165
+            rotation 0 0 1 -1.2
+            children [
+              USE CREATE_BUMPER_BOX
+            ]
+          }
+        ]
+      }
+      physics Physics {
+        density -1
+        mass 0.1
+        centerOfMass [
+          0.08 0 0.02
+        ]
+        inertiaMatrix [
+          0.001348375 0.0002521737 0.001544253
+          4.54352e-08 1.443485e-06 -6.721e-10
+        ]
+      }
+      linearVelocity -1.680846880603575e-14 -1.7793397683181813e-14 1.4424017535930036e-14
+      angularVelocity 1.1005549242204857e-13 -2.0277765832112351e-13 -1.2481256346900694e-13
+    }
+    TouchSensor {
+      translation -8.182012201096711e-08 2.574527258047965e-10 0.0391937221332987
+      rotation -0.1064377944462852 0.17769208465928793 -0.9783130986360382 1.034827684115023e-15
+      name "bump_front_left"
+      boundingObject DEF CREATE_BUMPER_BOUNDING_OBJECT Group {
+        children [
+          Pose {
+            translation 0.07 0.148 0.0165
+            rotation 0 0 1 1.2
+            children [
+              USE CREATE_BUMPER_BOX
+            ]
+          }
+        ]
+      }
+      physics Physics {
+        density -1
+        mass 0.1
+        centerOfMass [
+          0.08 0 0.02
+        ]
+        inertiaMatrix [
+          0.001348375 0.0002521737 0.001544253
+          4.54352e-08 1.443485e-06 -6.721e-10
+        ]
+      }
+      linearVelocity -1.682623237442748e-14 -1.7820043035772196e-14 1.4637180356658064e-14
+      angularVelocity 1.1014048917840922e-13 -2.0316589454511584e-13 -1.247856787135468e-13
+    }
+    SliderJoint {
+      jointParameters JointParameters {
+        position -9.116489099899261e-05
+        axis 0 0 -1
+        dampingConstant 50
+        staticFriction 0.1
+      }
+      device [
+        LinearMotor {
+          name "wheel_drop_left_joint"
+          maxForce 10000
+        }
+        PositionSensor {
+          name "wheel_drop_left_joint_sensor"
+        }
+      ]
+      endPoint Solid {
+        translation 0 0.1165 0.04031394051987979
+        rotation -1 0 0 1.570796
+        children [
+          HingeJoint {
+            jointParameters HingeJointParameters {
+              position -3.507288531065656e-09
+              axis 0 0 1
+            }
+            device [
+              RotationalMotor {
+                name "left_wheel_joint"
+                maxTorque 10000
+              }
+              PositionSensor {
+                name "left_wheel_joint_sensor"
+              }
+            ]
+            endPoint Solid {
+              children [
+                Shape {
+                  appearance DEF black PBRAppearance {
+                    baseColor 0.1 0.1 0.1
+                    roughness 1
+                    metalness 0
+                  }
+                  geometry Cylinder {
+                    height 0.015
+                    radius 0.035750000000000004
+                  }
+                }
+              ]
+              name "left_wheel"
+              boundingObject Cylinder {
+                height 0.015
+                radius 0.035750000000000004
+              }
+              physics Physics {
+                density -1
+                mass 0.2
+                centerOfMass [
+                  0 0 0
+                ]
+                inertiaMatrix [
+                  6.765313e-05 6.765313e-05 0.0001278063
+                  0 0 0
+                ]
+              }
+              linearVelocity -1.5527812393897177e-14 -1.54191744071987e-14 -2.131702183932006e-16
+              angularVelocity 5.32629197659785e-13 -4.1391176180904333e-13 -1.2171847447164968e-13
+            }
+          }
+        ]
+        name "wheel_drop_left"
+        physics Physics {
+          density -1
+          mass 0.05
+          centerOfMass [
+            0 0 0
+          ]
+          inertiaMatrix [
+            2.083333e-05 2.083333e-05 2.083333e-05
+            0 0 0
+          ]
+        }
+        linearVelocity -1.8369675259798367e-14 -4.579750860362026e-15 -5.329070518200751e-16
+        angularVelocity -5.597157309299617e-14 -3.9432547124149734e-13 -1.2132340517382677e-13
+      }
+    }
+    SliderJoint {
+      jointParameters JointParameters {
+        position -9.07157986299508e-05
+        axis 0 0 -1
+        dampingConstant 50
+        staticFriction 0.1
+      }
+      device [
+        LinearMotor {
+          name "wheel_drop_right_joint"
+          maxForce 10000
+        }
+        PositionSensor {
+          name "wheel_drop_right_joint_sensor"
+        }
+      ]
+      endPoint Solid {
+        translation 0 -0.1165 0.0403133792465509
+        rotation -1 0 0 1.570796
+        children [
+          HingeJoint {
+            jointParameters HingeJointParameters {
+              position -3.6376480782506986e-09
+              axis 0 0 1
+            }
+            device [
+              RotationalMotor {
+                name "right_wheel_joint"
+                maxTorque 10000
+              }
+              PositionSensor {
+                name "right_wheel_joint_sensor"
+              }
+            ]
+            endPoint Solid {
+              children [
+                Shape {
+                  appearance USE black
+                  geometry Cylinder {
+                    height 0.015
+                    radius 0.035750000000000004
+                  }
+                }
+              ]
+              name "right_wheel"
+              boundingObject Cylinder {
+                height 0.015
+                radius 0.035750000000000004
+              }
+              physics Physics {
+                density -1
+                mass 0.2
+                centerOfMass [
+                  0 0 0
+                ]
+                inertiaMatrix [
+                  6.765313e-05 6.765313e-05 0.0001278063
+                  0 0 0
+                ]
+              }
+              linearVelocity -9.994561550789856e-15 -2.393381702841926e-14 -4.476427794520483e-15
+              angularVelocity 6.670250651307064e-13 -3.7418266201037577e-13 -1.4294690082960325e-13
+            }
+          }
+        ]
+        name "wheel_drop_right"
+        physics Physics {
+          density -1
+          mass 0.05
+          centerOfMass [
+            0 0 0
+          ]
+          inertiaMatrix [
+            2.083333e-05 2.083333e-05 2.083333e-05
+            0 0 0
+          ]
+        }
+        linearVelocity -4.68019111947286e-15 -2.267752114384983e-14 -5.080380560684716e-15
+        angularVelocity 4.485889083206891e-13 -3.8350089197915206e-13 -1.3112014893634992e-13
+      }
+    }
+    Solid {
+      translation 0.125 0 0.0122
+      rotation -1 0 0 1.570796
+      children [
+        Shape {
+          appearance USE black
+          geometry Sphere {
+            radius 0.01
+          }
+        }
+      ]
+      name "front_caster_link"
+      boundingObject Sphere {
+        radius 0.01
+      }
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          4e-07 4e-07 4e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.050613 0.043673 0.0844
+      name "imu_link"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.1015 0.087 0.0092
+      rotation 0 0 -1 0.785398
+      name "mouse"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.06 0.145 0.0192
+      rotation -0.6411750007854395 0.07078600008671286 0.7641230009360508 2.973271
+      children [
+        Lidar {
+          name "cliff_side_left"
+          horizontalResolution 1
+          fieldOfView 0.087266
+          numberOfLayers 1
+          near 0.0001
+          minRange 0.0001
+          maxRange 0.15
+          resolution 1
+        }
+      ]
+      name "cliff_side_left"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.06 -0.145 0.0192
+      rotation 0.6411750007854395 0.07078600008671286 -0.7641230009360508 2.973271
+      children [
+        Lidar {
+          name "cliff_side_right"
+          horizontalResolution 1
+          fieldOfView 0.087266
+          numberOfLayers 1
+          near 0.0001
+          minRange 0.0001
+          maxRange 0.15
+          resolution 1
+        }
+      ]
+      name "cliff_side_right"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.16 0.045 0.0192
+      rotation -0.45379972777719685 0.7082245751542645 0.5408176755773646 1.739558
+      children [
+        Lidar {
+          name "cliff_front_left"
+          horizontalResolution 1
+          fieldOfView 0.087266
+          numberOfLayers 1
+          near 0.0001
+          minRange 0.0001
+          maxRange 0.15
+          resolution 1
+        }
+      ]
+      name "cliff_front_left"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.16 -0.045 0.0192
+      rotation 0.45379972777719685 0.7082245751542645 -0.5408176755773646 1.739558
+      children [
+        Lidar {
+          name "cliff_front_right"
+          horizontalResolution 1
+          fieldOfView 0.087266
+          numberOfLayers 1
+          near 0.0001
+          minRange 0.0001
+          maxRange 0.15
+          resolution 1
+        }
+      ]
+      name "cliff_front_right"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.154 0 0.0572
+      children [
+        Lidar {
+          name "ir_intensity_front_center_left"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_front_center_left"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.1396 -0.0651 0.0572
+      rotation 0 0 -1 0.436
+      children [
+        Lidar {
+          name "ir_intensity_front_center_right"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_front_center_right"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.1396 0.0651 0.0572
+      rotation 0 0 1 0.436
+      children [
+        Lidar {
+          name "ir_intensity_front_left"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_front_left"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.099 -0.118 0.0572
+      rotation 0 0 -1 0.873
+      children [
+        Lidar {
+          name "ir_intensity_front_right"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_front_right"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.099 0.118 0.0572
+      rotation 0 0 1 0.873
+      children [
+        Lidar {
+          name "ir_intensity_left"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_left"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.0399 -0.1488 0.0572
+      rotation 0 0 -1 1.309
+      children [
+        Lidar {
+          name "ir_intensity_right"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_right"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.0399 0.1488 0.0572
+      rotation 0 0 1 1.309
+      children [
+        Lidar {
+          name "ir_intensity_side_left"
+          horizontalResolution 5
+          fieldOfView 0.174533
+          verticalFieldOfView 0.174533
+          numberOfLayers 5
+          minRange 0.025
+          maxRange 0.2
+          resolution 1
+        }
+      ]
+      name "ir_intensity_side_left"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.153 0 0.0992
+      name "ir_omni"
+      physics Physics {
+        density -1
+        mass 0.01
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          1.666667e-07 1.666667e-07 1.666667e-07
+          0 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0 0 0.0942
+      children [
+        Pose {
+          translation 0 0 0.0265
+          rotation 1 0 0 0
+          children [
+            Shape {
+              appearance Appearance {
+                material Material {
+                  diffuseColor 0.13 0.13 0.13
+                  emissiveColor 0.13 0.13 0.13
+                }
+              }
+              geometry Cylinder {
+                height 0.055
+                radius 0.14
+              }
+            }
+          ]
+        }
+        Solid {
+          translation 0.03063 0.11431 0.14757
+          children [
+            Pose {
+              rotation 0 1 0 1.570796
+              children [
+                DEF tower_standoff_visual CadShape {
+                  url [
+                    "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/tower_standoff.dae"
+                  ]
+                }
+              ]
+            }
+          ]
+          name "front_left_tower_standoff"
+          boundingObject Cylinder {
+            height 0.205
+            radius 0.006
+          }
+          physics Physics {
+            density -1
+            mass 0.26
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              1.9604e-07 5.262313e-05 5.262313e-05
+              0 0 0
+            ]
+          }
+        }
+        Solid {
+          translation 0.03063 -0.11431 0.14757
+          children [
+            Pose {
+              rotation 0 1 0 1.570796
+              children [
+                USE tower_standoff_visual
+              ]
+            }
+          ]
+          name "front_right_tower_standoff"
+          boundingObject Cylinder {
+            height 0.205
+            radius 0.006
+          }
+          physics Physics {
+            density -1
+            mass 0.26
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              1.9604e-07 5.262313e-05 5.262313e-05
+              0 0 0
+            ]
+          }
+        }
+        Solid {
+          translation -0.07607 0.09066 0.14757
+          children [
+            Pose {
+              rotation 0 1 0 1.570796
+              children [
+                USE tower_standoff_visual
+              ]
+            }
+          ]
+          name "rear_left_tower_standoff"
+          boundingObject Cylinder {
+            height 0.205
+            radius 0.006
+          }
+          physics Physics {
+            density -1
+            mass 0.26
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              1.9604e-07 5.262313e-05 5.262313e-05
+              0 0 0
+            ]
+          }
+        }
+        Solid {
+          translation -0.07607 -0.09066 0.14757
+          children [
+            Pose {
+              rotation 0 1 0 1.570796
+              children [
+                USE tower_standoff_visual
+              ]
+            }
+          ]
+          name "rear_right_tower_standoff"
+          boundingObject Cylinder {
+            height 0.205
+            radius 0.006
+          }
+          physics Physics {
+            density -1
+            mass 0.26
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              1.9604e-07 5.262313e-05 5.262313e-05
+              0 0 0
+            ]
+          }
+        }
+        Solid {
+          translation 0 0 0.25257
+          children [
+            DEF tower_sensor_plate_visual CadShape {
+              url [
+                "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/tower_sensor_plate.dae"
+              ]
+            }
+          ]
+          name "tower_sensor_plate"
+          boundingObject Pose {
+            translation 0 0 0.001
+            children [
+              Cylinder {
+                height 0.003
+                radius 0.137
+              }
+            ]
+          }
+          physics Physics {
+            density -1
+            mass 0.332
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              0.000929823 0.000830335 0.001759859
+              0 0 0
+            ]
+          }
+        }
+        Solid {
+          translation -0.04 0 0.098715
+          rotation -0.27037304649146043 0.2710730466118276 0.9238061588512541 6.84338e-06
+          children [
+            DEF rplidar_visual CadShape {
+              url [
+                "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/rplidar.dae"
+              ]
+            }
+            Lidar {
+              name "rplidar"
+              horizontalResolution 640
+              fieldOfView 6.283185
+              numberOfLayers 1
+              near 0.12
+              minRange 0.15
+              maxRange 12
+            }
+          ]
+          name "rplidar_link"
+          boundingObject Pose {
+            translation 0 0.013 -0.019
+            children [
+              Box {
+                size 0.071 0.1 0.06
+              }
+            ]
+          }
+          physics Physics {
+            density -1
+            mass 0.17
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              0.0001926667 0.0001224142 0.0002130808
+              0 0 0
+            ]
+          }
+        }
+        Solid {
+          translation -0.118 0 0.05257
+          children [
+            DEF camera_bracket_visual CadShape {
+              url [
+                "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/camera_bracket.dae"
+              ]
+            }
+            Solid {
+              translation 0.0474 0 0.09176
+              children [
+                Shape {
+                  appearance Appearance {
+                    material Material {
+                      diffuseColor 0.13 0.13 0.13
+                      emissiveColor 0.13 0.13 0.13
+                    }
+                  }
+                  geometry Box {
+                    size 0.0225 0.097 0.03
+                  }
+                }
+                Solid {
+                  children [
+                    Camera {
+                      name "rgb_camera"
+                      fieldOfView 1.15192
+                      width 1280
+                      height 720
+                    }
+                    Solid {
+                      rotation -0.5773502691896258 0.5773502691896258 -0.5773502691896258 2.094395
+                      name "oakd_pro_rgb_camera_optical_frame"
+                      physics Physics {
+                        density -1
+                        mass 0.01
+                        centerOfMass [
+                          0 0 0
+                        ]
+                        inertiaMatrix [
+                          1.666667e-07 1.666667e-07 1.666667e-07
+                          0 0 0
+                        ]
+                      }
+                    }
+                  ]
+                  name "oakd_pro_rgb_camera_frame"
+                  physics Physics {
+                    density -1
+                    mass 0.01
+                    centerOfMass [
+                      0 0 0
+                    ]
+                    inertiaMatrix [
+                      1.666667e-07 1.666667e-07 1.666667e-07
+                      0 0 0
+                    ]
+                  }
+                }
+                Solid {
+                  translation 0 0.0375 0
+                  children [
+                    Solid {
+                      rotation -0.5773502691896258 0.5773502691896258 -0.5773502691896258 2.094395
+                      name "oakd_pro_left_camera_optical_frame"
+                      physics Physics {
+                        density -1
+                        mass 0.01
+                        centerOfMass [
+                          0 0 0
+                        ]
+                        inertiaMatrix [
+                          1.666667e-07 1.666667e-07 1.666667e-07
+                          0 0 0
+                        ]
+                      }
+                    }
+                  ]
+                  name "oakd_pro_left_camera_frame"
+                  physics Physics {
+                    density -1
+                    mass 0.01
+                    centerOfMass [
+                      0 0 0
+                    ]
+                    inertiaMatrix [
+                      1.666667e-07 1.666667e-07 1.666667e-07
+                      0 0 0
+                    ]
+                  }
+                }
+                Solid {
+                  translation 0 -0.0375 0
+                  children [
+                    Solid {
+                      rotation -0.5773502691896258 0.5773502691896258 -0.5773502691896258 2.094395
+                      name "oakd_pro_right_camera_optical_frame"
+                      physics Physics {
+                        density -1
+                        mass 0.01
+                        centerOfMass [
+                          0 0 0
+                        ]
+                        inertiaMatrix [
+                          1.666667e-07 1.666667e-07 1.666667e-07
+                          0 0 0
+                        ]
+                      }
+                    }
+                  ]
+                  name "oakd_pro_right_camera_frame"
+                  physics Physics {
+                    density -1
+                    mass 0.01
+                    centerOfMass [
+                      0 0 0
+                    ]
+                    inertiaMatrix [
+                      1.666667e-07 1.666667e-07 1.666667e-07
+                      0 0 0
+                    ]
+                  }
+                }
+                Solid {
+                  rotation -0.5773502691896258 0.5773502691896258 -0.5773502691896258 2.094395
+                  name "oakd_pro_imu_frame"
+                  physics Physics {
+                    density -1
+                    mass 0.01
+                    centerOfMass [
+                      0 0 0
+                    ]
+                    inertiaMatrix [
+                      1.666667e-07 1.666667e-07 1.666667e-07
+                      0 0 0
+                    ]
+                  }
+                }
+              ]
+              name "oakd_pro_link"
+              boundingObject Pose {
+                children [
+                  Box {
+                    size 0.0225 0.097 0.03
+                  }
+                ]
+              }
+              physics Physics {
+                density -1
+                mass 0.061
+                centerOfMass [
+                  0 0 0
+                ]
+                inertiaMatrix [
+                  2.02475e-06 1.52732e-05 1.605536e-05
+                  0 0 0
+                ]
+              }
+            }
+          ]
+          name "oakd_pro_camera_bracket"
+          physics Physics {
+            density -1
+            mass 0.033
+            centerOfMass [
+              0 0 0
+            ]
+            inertiaMatrix [
+              5.79181e-05 5.59785e-05 1.40955e-05
+              0 9.0679e-06 0
+            ]
+          }
+        }
+      ]
+      name "shell_link"
+      boundingObject Pose {
+        translation 0 0 0.0265
+        children [
+          Cylinder {
+            height 0.055
+            radius 0.14
+            subdivision 24
+          }
+        ]
+      }
+      physics Physics {
+        density -1
+        mass 0.39
+        centerOfMass [
+          0 0 0
+        ]
+        inertiaMatrix [
+          0.002812954 0.001646664 0.004245401
+          -1.37675e-06 -5.790057e-05 5.64466e-06
+        ]
+      }
+    }
+    Solid {
+      translation 0.060053 0.087588 0.097885
+      children [
+        DEF weight_block_visual CadShape {
+          url [
+            "/home/utn/ozil43oh/Documents/LIT_Conflict_1/protos/meshes/weight_block.dae"
+          ]
+        }
+      ]
+      name "front_left_bottom_weight_block"
+      physics Physics {
+        density -1
+        mass 0.061
+        centerOfMass [
+          0.1 0 0
+        ]
+        inertiaMatrix [
+          9.3482e-06 4.36382e-06 1.288852e-05
+          -3.37434e-06 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.060053 0.087588 0.106885
+      children [
+        USE weight_block_visual
+      ]
+      name "front_left_top_weight_block"
+      physics Physics {
+        density -1
+        mass 0.61
+        centerOfMass [
+          0.1 0 0
+        ]
+        inertiaMatrix [
+          9.3482e-06 4.36382e-06 1.288852e-05
+          -3.37434e-06 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.060053 -0.087588 0.097885
+      rotation 1 0 0 3.141593
+      children [
+        USE weight_block_visual
+      ]
+      name "front_right_bottom_weight_block"
+      physics Physics {
+        density -1
+        mass 0.061
+        centerOfMass [
+          0.1 0 0
+        ]
+        inertiaMatrix [
+          9.3482e-06 4.36382e-06 1.288852e-05
+          -3.37434e-06 0 0
+        ]
+      }
+    }
+    Solid {
+      translation 0.060053 -0.087588 0.106885
+      rotation 1 0 0 3.141593
+      children [
+        USE weight_block_visual
+      ]
+      name "front_right_top_weight_block"
+      physics Physics {
+        density -1
+        mass 0.61
+        centerOfMass [
+          0.1 0 0
+        ]
+        inertiaMatrix [
+          9.3482e-06 4.36382e-06 1.288852e-05
+          -3.37434e-06 0 0
+        ]
+      }
+    }
+  ]
+  name "Turtlebot4"
+  boundingObject Pose {
+    translation 0 0 0.0492
+    rotation 0 0 1 1.570796
+    children [
+      Cylinder {
+        height 0.06
+        radius 0.16399999999999998
+      }
+    ]
+  }
+  physics Physics {
+    density -1
+    mass 2.3
+    centerOfMass [
+      0 0 0.0742
+    ]
+    inertiaMatrix [
+      0.0161552 0.0161552 0.0309304
+      0 0 0
+    ]
+  }
+  controller "turtlebot_controller"
+  linearVelocity -3.177031409117206e-14 -3.415915931988205e-14 2.456006412736001e-14
+  angularVelocity 1.1025554676060551e-13 -2.0301548698425857e-13 -1.2478489464637691e-13
+}
+Door {
+  hidden translation_5 0.0012841776876535427 8.904869925424608e-05 5.551115123125783e-16
+  hidden rotation_5 0 0 -1 0.0005982127267276147
+  translation 10.04 -4 3.27
+  rotation 0 0 1 3.141592
+  name "door(1)"
+  position -0.001996815359255972
+  doorAppearance GlossyPaint {
+    baseColor 0.16 0.16 0.16
+  }
+  frameAppearance GlossyPaint {
+    baseColor 0.35 0.3503166247043564 0.35
+  }
+}
+Door {
+  hidden translation_5 0.0012841776876536537 8.90486992543571e-05 5.551115123125783e-16
+  hidden rotation_5 0 0 -1 0.0005982127267276147
+  translation -10.05 0 0.02
+  position -0.001996815359256521
+  doorAppearance GlossyPaint {
+    baseColor 0.16 0.16 0.16
+  }
+  frameAppearance GlossyPaint {
+    baseColor 0.35 0.3503166247043564 0.35
+  }
+}
+Floor {
+  translation 0 -4.22 7
+  rotation 1 0 0 3.141592
+  size 20 16.4
+  tileSize 1 1
+  appearance PBRAppearance {
+    baseColorMap ImageTexture {
+      url [
+        "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/default/worlds/textures/asphalt.jpg"
+      ]
+    }
+    roughness 1
+    metalness 0
+  }
+}
+LJoint {
+  translation -7.571 3.277 2.422
+  rotation -0.577350278331609 0.577350264618634 0.577350264618634 2.094395086923155
+}
+Wrench {
+  translation 0.8656917248597793 -5.150434232594803 -0.0010944138656016132
+  rotation 0.00015972570195410562 4.690603820325497e-05 0.9999999861437618 -2.182637699447363
+}
+PipeSection {
+  translation -7.572 3.74 2.4659975
+  rotation 1 0 0 -1.5708
+  name "pipe section(6)"
+  height 0.8
+}
+Wall {
+  translation 0 3.82 0
+  name "wall(1)"
+  size 20 0.2 7
+  appearance Roughcast {
+    textureTransform TextureTransform {
+      scale 5 1.75
+    }
+  }
+}
+Cabinet {
+  translation -0.46 3.84 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(1)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -0.46 3.31 0
+  rotation 0 0 1 1.5708
+  name "cabinet(65)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -2.17 3.31 0
+  rotation 0 0 1 1.5708
+  name "cabinet(66)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -2.19 3.84 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(2)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -0.47 -1.16 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(5)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -0.47 -1.68 0
+  rotation 0 0 1 1.5708
+  name "cabinet(33)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 1.2 -1.68 0
+  rotation 0 0 1 1.5708
+  name "cabinet(37)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 2.9 -1.68 0
+  rotation 0 0 1 1.5708
+  name "cabinet(38)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -2.16 -1.68 0
+  rotation 0 0 1 1.5708
+  name "cabinet(34)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -3.89 -1.68 0
+  rotation 0 0 1 1.5708
+  name "cabinet(39)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 1.21 -1.16 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(6)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 2.9 -1.16 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(7)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 2.9 -3.16 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(8)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 1.16 -3.16 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(9)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -0.56 -3.16 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(10)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -2.26 -3.16 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(11)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -3.94 -3.16 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(12)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -3.94 -3.66 0
+  rotation 0 0 1 1.5708
+  name "cabinet(40)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -2.23 -3.66 0
+  rotation 0 0 1 1.5708
+  name "cabinet(41)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -0.53 -3.66 0
+  rotation 0 0 1 1.5708
+  name "cabinet(42)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 1.17 -3.66 0
+  rotation 0 0 1 1.5708
+  name "cabinet(43)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 2.88 -3.66 0
+  rotation 0 0 1 1.5708
+  name "cabinet(44)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -6.49 -2.35 0
+  name "cabinet(13)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -5.98 -2.35 0
+  rotation 0 0 1 3.14159
+  name "cabinet(45)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -5.98 -4.1 0
+  rotation 0 0 1 3.14159
+  name "cabinet(46)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -5.98 -5.82 0
+  rotation 0 0 1 3.14159
+  name "cabinet(47)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -5.98 -7.56 0
+  rotation 0 0 1 3.14159
+  name "cabinet(48)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -6.49 -4.1 0
+  name "cabinet(18)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -6.49 -5.82 0
+  name "cabinet(19)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -6.49 -7.56 0
+  name "cabinet(20)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -4.73 -7.56 0
+  name "cabinet(21)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -4.73 -5.84 0
+  name "cabinet(22)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -3.73 -5.84 0
+  name "cabinet(23)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -3.73 -7.55 0
+  name "cabinet(24)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -2.73 -7.55 0
+  name "cabinet(25)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -2.23 -7.55 0
+  rotation 0 0 1 3.14159
+  name "cabinet(35)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -2.23 -5.83 0
+  rotation 0 0 1 3.14159
+  name "cabinet(36)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -2.73 -5.83 0
+  name "cabinet(26)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -1.73 -5.83 0
+  name "cabinet(27)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -1.73 -7.51 0
+  name "cabinet(28)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -0.73 -7.51 0
+  name "cabinet(29)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -0.73 -5.83 0
+  name "cabinet(30)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -0.23 -5.83 0
+  rotation 0 0 1 3.14159
+  name "cabinet(49)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -1.23 -5.83 0
+  rotation 0 0 1 3.14159
+  name "cabinet(51)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -1.23 -7.53 0
+  rotation 0 0 1 3.14159
+  name "cabinet(52)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -2.23 -7.53 0
+  rotation 0 0 1 3.14159
+  name "cabinet(53)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -2.23 -5.83 0
+  rotation 0 0 1 3.14159
+  name "cabinet(54)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -3.23 -5.83 0
+  rotation 0 0 1 3.14159
+  name "cabinet(55)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -3.23 -7.53 0
+  rotation 0 0 1 3.14159
+  name "cabinet(56)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -4.23 -7.53 0
+  rotation 0 0 1 3.14159
+  name "cabinet(57)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -4.23 -5.83 0
+  rotation 0 0 1 3.14159
+  name "cabinet(58)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -0.23 -7.55 0
+  rotation 0 0 1 3.14159
+  name "cabinet(50)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 2.78 -7.55 0
+  rotation 0 0 1 3.14159
+  name "cabinet(59)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 5.39 -8.59 0
+  rotation 0 0 1 3.14159
+  name "cabinet(61)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 5.39 -6.86 0
+  rotation 0 0 1 3.14159
+  name "cabinet(62)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 5.39 -5.15 0
+  rotation 0 0 1 3.14159
+  name "cabinet(63)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 5.39 -2.34 0
+  rotation 0 0 1 3.14159
+  name "cabinet(64)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 2.78 -5.85 0
+  rotation 0 0 1 3.14159
+  name "cabinet(60)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 2.28 -5.83 0
+  name "cabinet(31)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 2.28 -7.56 0
+  name "cabinet(32)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 4.89 -2.35 0
+  name "cabinet(14)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 4.89 -5.12 0
+  name "cabinet(15)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 4.89 -6.87 0
+  name "cabinet(16)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation 4.89 -8.61 0
+  name "cabinet(17)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -2.19 -1.17 0
+  rotation 0 0 -1 1.5707963267948966
+  name "cabinet(4)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  translation -3.91 -1.17 0
+  rotation 0 0 1 -1.5707963267948966
+  name "cabinet(3)"
+  columnsWidths [
+    1.3, 0.17, 0.17
+  ]
+  layout [
+    "Shelf (1, 5, 3, 0)"
+    "Shelf (1, 4, 3, 0)"
+    "Shelf (1, 3, 3, 0)"
+    "Shelf (1, 2, 3, 0)"
+  ]
+}
+Cabinet {
+  hidden position_6_0 4.802741882554858e-05
+  hidden translation_7 -3.185818779918292e-05 -1.0200445488273147e-09 0
+  hidden rotation_7 0 0 1 6.40365643397095e-05
+  hidden position_10_0 -4.802741882325989e-05
+  hidden translation_11 -3.185818779765568e-05 1.0200445488273147e-09 0
+  hidden rotation_11 0 0 -1 6.40365643397095e-05
+  translation 1.49 3.84 0
+  rotation 0 0 1 -1.5707963267948966
+  columnsWidths [
+    1, 1
+  ]
+  layout [
+    "RightSidedDoor (1, 1, 1, 5, 1.5)"
+    "LeftSidedDoor (2, 1, 1, 5, 1.5)"
+  ]
+}
+Wall {
+  translation 0 -12.5 0
+  name "wall(2)"
+  size 20 0.2 7
+  appearance Roughcast {
+    textureTransform TextureTransform {
+      scale 5 1.75
+    }
+  }
+}
+Wall {
+  translation -10 -4.3 0
+  rotation 0 0 1 1.5708
+  name "wall(3)"
+  size 16.5 0.2 7
+  appearance Roughcast {
+    textureTransform TextureTransform {
+      scale 4.125 1.725
+    }
+  }
+}
+Wall {
+  translation 10 -4.3 0
+  rotation 0 0 1 -1.5708
+  size 16.5 0.2 7
+  appearance Roughcast {
+    textureTransform TextureTransform {
+      scale 4.125 1.725
+    }
+  }
+}
+EmergencyExitSign {
+  translation 9.82 -4.02 5.45
+  rotation 0.5773509358560258 -0.577349935856137 -0.577349935856137 2.09439
+}
+EmergencyExitSign {
+  translation -9.83 -0.01 2.3
+  rotation 0.5773489358550934 0.5773519358547601 0.5773499358549823 2.0944
+  name "emergency exit sign(1)"
+}
+Solid {
+  translation -9.87 -6.36 4.13
+  rotation 0.7071067811865476 0 0.7071067811865476 3.141592
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.8 0.8 0.8
+        baseColorMap ImageTexture {
+          url [
+            "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/default/worlds/textures/ladybug.png"
+          ]
+          filtering 5
+        }
+        transparency 0.6
+        roughness 0.5
+        metalness 0
+        textureTransform TextureTransform {
+          rotation 1.5708
+        }
+      }
+      geometry Plane {
+        size 5 5
+      }
+    }
+  ]
+  name "solid(3)"
+}
+Solid {
+  translation 9.25 -3.95 3.21
+  rotation 1 0 0 1.5707963267948966
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.8 0.8 0.8
+        baseColorMap ImageTexture {
+          url [
+            "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/default/worlds/textures/steel_floor.jpg"
+          ]
+        }
+        roughness 0.5
+        metalness 0
+        textureTransform TextureTransform {
+          scale 2 2
+        }
+      }
+      geometry Box {
+        size 1.5 0.12 2.6
+      }
+    }
+  ]
+}
+StraightStairsRail {
+  translation 8.52 -2.73 3.27
+  rotation 0 0 1 -1.5708
+  name "straight stairs rail(1)"
+  run 2.5
+  rise 0
+  newelHeight 0.89
+  balusterHeight 0.9
+  nBalusters 9
+  appearance PBRAppearance {
+    baseColor 0.8 0.8 0.8
+    roughness 0.5
+    metalness 0
+    textureTransform TextureTransform {
+      rotation 1.5708
+    }
+  }
+}
+StraightStairsRail {
+  translation 8.57 -5.23 3.27
+  run 1.3
+  rise 0
+  newelHeight 0.89
+  balusterHeight 0.9
+  nBalusters 5
+  appearance PBRAppearance {
+    baseColor 0.8 0.8 0.8
+    roughness 0.5
+    metalness 0
+    textureTransform TextureTransform {
+      rotation 1.5708
+    }
+  }
+}
+StraightStairs {
+  translation 9.201 0.17 0
+  rotation 0 0 1 -1.5708
+  stepSize 0.3 1.34 0.01
+  stepRise 0.297
+  nSteps 10
+  stepAppearance PBRAppearance {
+    baseColor 0.8 0.8 0.8
+    roughness 0.5
+    metalness 0
+    textureTransform TextureTransform {
+      rotation 1.5708
+      scale 3 1
+    }
+  }
+  stringerAppearance PBRAppearance {
+    baseColor 0.8 0.8 0.8
+    roughness 0.5
+    metalness 0
+    textureTransform TextureTransform {
+      rotation 1.5708
+      scale 3 3
+    }
+  }
+  leftRail []
+  rightRail [
+    StraightStairsRail {
+      run 3
+      rise 2.97
+      newelHeight 0.862
+      balusterHeight 0.83
+      nBalusters 12
+      appearance PBRAppearance {
+        baseColor 0.8 0.8 0.8
+        roughness 0.5
+        metalness 0
+        textureTransform TextureTransform {
+          rotation 1.5708
+        }
+      }
+    }
+  ]
+}
