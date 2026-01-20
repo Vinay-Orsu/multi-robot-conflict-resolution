@@ -1,0 +1,26 @@
+name: crossing_4_way_conflicts
+world: 4_way_conflicts.wbt
+environment: crossing
+
+scenarios:
+  crossing_4_way_conflicts:
+    robots:
+      - id: 0
+        spawn: [-1.99, -1.07, 0.02]
+        amcl_init: [1.26, -2.00, 1.57]
+        goals: [-0.51, 0.01, -2.92]
+
+      - id: 1
+        spawn: [2.65, -1.09, 3.14159]
+        amcl_init: [1.27, 2.12, -1.56]
+        goals: [0.033, -0.018, -3.008]
+
+      - id: 2
+        spawn: [5.98016e-05, -3.68595, 1.5709]
+        amcl_init: [3.518, -0.286, 3.13]
+        goals: [1.21, 0.961, 1.57]
+
+      - id: 3
+        spawn: [6.1941e-05, 0.209977, -1.5708]
+        amcl_init: [-0.0412, -0.0606, -0.0914]
+        goals: [3.54, -0.093, -0.0090]

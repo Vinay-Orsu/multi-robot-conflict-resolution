@@ -1,0 +1,21 @@
+name: t_junction_3_way_conflict
+world: 3_way_entry.wbt
+environment: t_junction
+
+scenarios:
+  t_junction_3_way_conflict:
+    robots:
+      - id: 0
+        spawn: [1.43, -1.05, 3.14]        # coming from bottom (stem)
+        amcl_init: [1.35, 1.94, -1.59]
+        goals: [1.35, -2.042, -1.57]
+
+      - id: 1
+        spawn: [-0.048, 0.35, -1.57]           # coming from left arm
+        amcl_init: [0.024, 0.36, -0.0471]
+        goals: [1.32, 2.64, 1.63]
+
+      - id: 2
+        spawn: [-1.54, -1.09, 0.014]          # coming from right arm
+        amcl_init: [1.22, -1.35, 1.58]
+        goals: [-1.27, 0.35, -3.05]
