@@ -22,18 +22,57 @@ PKG = 'conflict-resolution-in-warehouse-robotics'
 SHARE = get_package_share_directory(PKG)
 
 
+# ---------------- Map resolver (NEW) ----------------
+def resolve_map_yaml() -> str:
+    """
+    Prefer CONFIG['map'] if provided (relative to package share),
+    otherwise fallback to config/<environment>_map.yaml.
+    """
+    m = str(CONFIG.get("map", "")).strip()
+    if m:
+        m = m.lstrip("/")
+
+        # 1) relative to share (recommended: "config/maps/xyz.yaml")
+        cand1 = os.path.join(SHARE, m)
+        if os.path.exists(cand1):
+            return cand1
+
+        # 2) allow passing just the filename (e.g. "warehouse_map.yaml")
+        cand2 = os.path.join(SHARE, "config", "maps", os.path.basename(m))
+        if os.path.exists(cand2):
+            return cand2
+
+        print(f"[MAP][WARN] CONFIG['map'] set but not found: {cand1} (or {cand2})")
+
+    # fallback (old behavior)
+    return os.path.join(SHARE, "config", f"{CONFIG['environment']}_map.yaml")
+
+
 # ---------------- RViz scenario API (simple) ----------------
 def get_rviz_config_for_scenario(scenario_id: str) -> str:
     """
     Returns absolute RViz config path for a given scenario_id.
-    Uses config/rviz/z_map.yaml (installed in share).
+    Tries:
+      1) config/rviz/scenario_rviz_map.yaml  (recommended)
+      2) (legacy) config/maps/<environment>_map.yaml (only if it exists and is a dict)
     Falls back to config/rviz/default.rviz.
     """
     scenario_id = (scenario_id or "").strip()
 
-    mapping_yaml = os.path.join(SHARE, 'config', 'maps', f'{CONFIG["environment"]}_map.yaml')
     scenario_rviz = os.path.join(SHARE, 'config', 'rviz', 'scenarios', f'{CONFIG["scenario_id"]}.rviz')
     default_rviz = os.path.join(SHARE, 'config', 'rviz', 'default.rviz')
+
+    # If a scenario-specific RViz file exists directly, use it
+    if os.path.exists(scenario_rviz):
+        return scenario_rviz
+
+    # Preferred: explicit RViz mapping file
+    mapping_yaml_preferred = os.path.join(SHARE, 'config', 'rviz', 'scenario_rviz_map.yaml')
+
+    # Legacy fallback (your old code used this path)
+    mapping_yaml_legacy = os.path.join(SHARE, 'config', 'maps', f'{CONFIG["environment"]}_map.yaml')
+
+    mapping_yaml = mapping_yaml_preferred if os.path.exists(mapping_yaml_preferred) else mapping_yaml_legacy
 
     if not os.path.exists(mapping_yaml):
         print(f"[RVIZ][WARN] Mapping file not found: {mapping_yaml}")
@@ -44,7 +83,7 @@ def get_rviz_config_for_scenario(scenario_id: str) -> str:
         with open(mapping_yaml, 'r') as f:
             m = yaml.safe_load(f) or {}
         if not isinstance(m, dict):
-            print(f"[RVIZ][WARN] scenario_rviz_map.yaml is not a dict. Using default.")
+            print(f"[RVIZ][WARN] RViz mapping YAML is not a dict. Using default.")
             return default_rviz
     except Exception as e:
         print(f"[RVIZ][WARN] Failed to read RViz mapping YAML: {e}")
@@ -71,13 +110,15 @@ def get_rviz_config_for_scenario(scenario_id: str) -> str:
 
 
 def get_robot_launch_description(namespace: str) -> LaunchDescription:
-    """SLAM + Nav2 for single robot; Nav2 consumes global /tf topics (no relays)."""
+    """Nav2 for single robot; Nav2 consumes global /tf topics (no relays)."""
+
+    map_yaml = resolve_map_yaml()
 
     nav2_params = ReplaceString(
         source_file=os.path.join(SHARE, 'config', 'nav2_namespaced.yaml'),
         replacements={
             "namespace": namespace,
-            "MAP_PLACEHOLDER": os.path.join(SHARE, 'config', f"{CONFIG['environment']}_map.yaml")
+            "MAP_PLACEHOLDER": map_yaml,
         }
     )
 
@@ -90,34 +131,17 @@ def get_robot_launch_description(namespace: str) -> LaunchDescription:
             'use_sim_time': str(CONFIG['use_sim_time']),
             'params_file': nav2_params,
             'autostart': 'True',
-            'map': os.path.join(SHARE, 'config', f"{CONFIG['environment']}_map.yaml"),
+            'map': map_yaml,                 # <-- UPDATED
             'use_composition': 'False',
         }.items(),
         condition=launch.conditions.IfCondition('true' if CONFIG['nav'] else 'false')
-    )
-
-    robot_names = [f"turtle{i}" for i in range(CONFIG['n_robots'])]
-    others = [name for name in robot_names if name != namespace]
-
-    resolution_params = get_configurations('resolution')
-    resolution_params['neighbor_names'] = others
-    resolution_params['use_sim_time'] = CONFIG['use_sim_time']
-    
-    resolution_node = Node(
-        package=PKG,
-        executable='resolution_node',
-        name='resolution_node',
-        namespace=namespace,
-        output='screen',
-        parameters=[resolution_params]
     )
 
     return GroupAction(actions=[
         SetRemap(src='tf', dst='/tf'),
         SetRemap(src='tf_static', dst='/tf_static'),
         SetRemap(src='clock', dst='/clock'),
-        nav2,
-        resolution_node,
+        nav2
     ])
 
 
@@ -128,15 +152,41 @@ def generate_launch_description():
         ros2_supervisor=False
     )
 
-    # --- per-robot Nodes ---
-    turtlebots = [get_robot_launch_description(f'turtle{i}') for i in range(CONFIG['n_robots'])]
+    # --- per-robot Nav2 ---
+    n_robots = int(CONFIG['n_robots'])
+    turtlebots = [get_robot_launch_description(f'turtle{i}') for i in range(n_robots)]
+
+    # --- Resolution node per robot ---
+    robot_names = [f"turtle{i}" for i in range(n_robots)]
+
+    resolution_params = get_configurations('resolution')
+    resolution_params['neighbor_names'] = robot_names
+    resolution_params['use_sim_time'] = CONFIG['use_sim_time']
+
+    resolution_nodes = []
+    for i, ns in enumerate(robot_names):
+        resolution_nodes.append(
+            Node(
+                package=PKG,
+                executable='resolution_node',
+                name='resolution_node',
+                namespace=ns,
+                output='screen',
+                parameters=[resolution_params],
+                additional_env={
+                    'ROBOT_NAMESPACE': ns,
+                    'ROBOT_ID': str(i),
+                },
+            )
+        )
 
     # --- RVIZ per scenario ---
     scenario_id = str(CONFIG.get('scenario_id', '')).strip()
     rviz_cfg = get_rviz_config_for_scenario(scenario_id)
 
-    print(f"[RVIZ] scenario_id = '{scenario_id}'")
-    print(f"[RVIZ] using config  = '{rviz_cfg}'")
+    print(f"[MAP] using map yaml = '{resolve_map_yaml()}'")
+    print(f"[RVIZ] scenario_id    = '{scenario_id}'")
+    print(f"[RVIZ] using config   = '{rviz_cfg}'")
 
     rviz = Node(
         package='rviz2',
@@ -158,6 +208,7 @@ def generate_launch_description():
     return LaunchDescription([
         webots,
         *turtlebots,
+        *resolution_nodes,
         rviz,
         shutdown_handler,
     ])
