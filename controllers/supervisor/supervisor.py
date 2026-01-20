@@ -32,7 +32,7 @@ def _normalize_goals(goals_field):
     """
     Accept either:
       goals: [x,y,yaw]
-      
+
       goals: [[x,y,yaw], [x,y,yaw], ...]
     Returns: list of [x,y,yaw]
     """
@@ -119,7 +119,123 @@ class Controller(Supervisor):
     def initialize_viewpoint(self) -> None:
         pass
 
+    # ---------------- Environment loading ----------------
+    def _remove_env_group(self) -> None:
+        """Remove previously imported environment (DEF ENV) if present."""
+        env = self.getFromDef("ENV")
+        if env is not None:
+            env.remove()
+
+    @staticmethod
+    def _read_text_file(path: str) -> str:
+        with open(path, "r", encoding="utf-8") as f:
+            return f.read()
+
+    @staticmethod
+    def _skip_brace_block(lines, start_idx: int) -> int:
+        """Skip a VRML node block starting at start_idx (brace-balanced)."""
+        brace = lines[start_idx].count("{") - lines[start_idx].count("}")
+        i = start_idx + 1
+        while i < len(lines) and brace > 0:
+            brace += lines[i].count("{") - lines[i].count("}")
+            i += 1
+        return i
+
+    def _extract_environment_nodes_from_wbt(self, wbt_path: str) -> str:
+        """
+        Extract environment nodes from a .wbt file so they can be imported into
+        the currently running core world (supervised_world.wbt).
+
+        We drop world-level nodes (WorldInfo/Viewpoint/Background) and any
+        robots/supervisors from the scenario world.
+
+        NOTE: The core world must declare IMPORTABLE EXTERNPROTO for any PROTOs
+        referenced by these nodes (e.g., Wall, Floor, etc.).
+        """
+        raw = self._read_text_file(wbt_path)
+        lines = raw.splitlines(True)  # keep newlines
+
+        # Node types to ignore completely (brace-balanced)
+        ignore_node_starts = {
+            "WorldInfo",
+            "Viewpoint",
+            "TexturedBackground",
+            "TexturedBackgroundLight",
+            "Background",
+            "DirectionalLight",
+        }
+
+        # Any of these robot/supervisor node types will be skipped (brace-balanced)
+        skip_entities = {
+            "Turtlebot4",
+            "Supervisor",
+            "Robot",
+        }
+
+        out = []
+        i = 0
+        while i < len(lines):
+            s = lines[i].lstrip()
+
+            # Skip headers and PROTO declarations
+            if s.startswith("#VRML_SIM") or s.startswith("EXTERNPROTO") or s.startswith("IMPORTABLE EXTERNPROTO"):
+                i += 1
+                continue
+
+            # Skip whole blocks for world-level nodes
+            for t in ignore_node_starts:
+                if s.startswith(t):
+                    i = self._skip_brace_block(lines, i)
+                    break
+            else:
+                # Skip any robots/supervisor blocks
+                for t in skip_entities:
+                    if s.startswith(t):
+                        i = self._skip_brace_block(lines, i)
+                        break
+                else:
+                    # Keep the line
+                    out.append(lines[i])
+                    i += 1
+                continue
+            continue
+
+        return "".join(out).strip()
+
+    def _load_scene_world_into_core_world(self, scene_world_filename: str) -> None:
+        """Import a scenario .wbt's environment nodes into the core world."""
+        scene_world_filename = str(scene_world_filename).strip()
+        if not scene_world_filename:
+            return
+
+        # Resolve the .wbt from the package share "worlds" folder
+        wbt_path = os.path.join(SHARE, "worlds", scene_world_filename)
+        if not os.path.exists(wbt_path):
+            raise FileNotFoundError(f"scene_world not found: {wbt_path}")
+
+        nodes_str = self._extract_environment_nodes_from_wbt(wbt_path)
+        if not nodes_str:
+            raise RuntimeError(f"No importable environment nodes extracted from: {wbt_path}")
+
+        self._remove_env_group()
+
+        # Import as a single removable group
+        self.children_field.importMFNodeFromString(
+            -1,
+            f"DEF ENV Group {{ children [\n{nodes_str}\n] }}"
+        )
+
+        print(f"[INFO] Mounted scene_world into supervised_world: {scene_world_filename}")
+
     def initialize_environment(self, environment) -> None:
+        # If a scenario world is provided, mount its environment geometry into
+        # the core world (supervised_world.wbt) and skip procedural env creation.
+        scene_world = str(CONFIG.get("scene_world", "")).strip()
+        if scene_world:
+            self.env = None
+            self._load_scene_world_into_core_world(scene_world)
+            return
+
         environment = str(environment).strip().lower()
 
         if environment == "crossing":
@@ -173,8 +289,13 @@ class Controller(Supervisor):
             self._scenario_robot_init(scenario_dict)
 
         elif n_robots is not None:
+            if self.env is None:
+                raise RuntimeError(
+                    "n_robots is set but no scenario_yaml/scenario_id provided while 'scene_world' is enabled. "
+                    "Random spawning requires a procedural environment (env.get_spawn_area()). "
+                    "Please set scenario_yaml + scenario_id (recommended) or disable scene_world."
+                )
             self._random_robot_init(n_robots)
-        
 
     def _random_robot_init(self, n_robots: int):
         print("[WARN] scenario_yaml is not set. Using RANDOM spawns (debug only).")
