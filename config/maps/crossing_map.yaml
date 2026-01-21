@@ -1,7 +1,7 @@
-image: 4_way_conflict_map.pgm
+image: crossing_map.pgm
 mode: trinary
 resolution: 0.05
-origin: [-6.44, -5.39, 0]
+origin: [-0.683, -4.95, 0]
 negate: 0
 occupied_thresh: 0.65
 free_thresh: 0.25
