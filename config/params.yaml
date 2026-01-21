@@ -1,5 +1,5 @@
 # ---------------------------------- USER PARAMETERS --------------------------------------- #
-scenario_id: warehouse_2_headon
+scenario_id: corridor_2   # id of the scenario to load from config/scenarios/scenarios.yaml
 random_spawn: false               # ignore scenario and spawn robots randomly
 nav: true                        # use map + nav2
 slam: false
