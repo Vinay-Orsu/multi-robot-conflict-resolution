@@ -5,7 +5,6 @@ import sys
 import os
 import yaml
 import random
-import math
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import PoseWithCovarianceStamped, PoseStamped
@@ -16,17 +15,11 @@ from conflict_resolution_in_warehouse_robotics.environments.corridor import Corr
 from conflict_resolution_in_warehouse_robotics.environments.t_junction import TJunction
 from conflict_resolution_in_warehouse_robotics.environments.warehouse import Warehouse
 from conflict_resolution_in_warehouse_robotics.webots.turtlebot_webots import TurtlebotWebots
-from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config, SHARE
+from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config, load_yaml_config, SHARE
+from conflict_resolution_in_warehouse_robotics.utils.math import yaw_to_quat
 from conflict_resolution_in_warehouse_robotics.utils.types import SimObject
 
 CONFIG = get_params_config()
-
-
-def yaw_to_quat(yaw: float):
-    """Convert yaw (rad) to quaternion (x,y,z,w) with roll=pitch=0."""
-    half = 0.5 * yaw
-    return (0.0, 0.0, math.sin(half), math.cos(half))
-
 
 def _normalize_goals(goals_field):
     """
@@ -64,19 +57,23 @@ class Controller(Supervisor):
         self.root_node = self.getRoot()
         self.children_field = self.root_node.getField('children')
 
+        # ---- Scenario / Environment ----
+        self.scenario_id = CONFIG.get('scenario_id', '').strip()
+        scenario_path = os.path.join(SHARE, CONFIG['scenarios_dir'], 'scenarios.yaml')
+        self.scenario = load_yaml_config(scenario_path, key=self.scenario_id)
+        self.environment = self.scenario.get('environment', 'warehouse')
+
+        # Scenario data
+        self.sim_init_poses = {}    # robot_id -> (x, y, yaw)
+        self.amcl_init_poses = {}   # robot_id -> (x, y, yaw)
+        self.goal_poses = {}        # robot_id -> (x, y, yaw)
+
         self.robots = []
-        self.n_robots = CONFIG.get('n_robots', None)
+        self.n_robots = len(self.scenario.get('robots', []))
         self.robot_controller_name = CONFIG.get('robot_controller', 'turtlebot_controller')
         self.robot_radius = float(CONFIG.get('robot_radius', 0.175))
 
-        # Webots spawn poses (world coords)
-        self.webots_spawn_pose = {}  # robot_id -> (x, y, yaw)
-
-        # AMCL init poses (RViz/map coords)
-        self.amcl_init_pose = {}     # robot_id -> (x, y, yaw)
-
-        # Goals (RViz/map coords)
-        self.goal_poses = {}         # robot_id -> list[[x,y,yaw], ...]
+        self._generate_scene()
 
         # ---- ROS2 init ----
         rclpy.init(args=None)
@@ -98,11 +95,6 @@ class Controller(Supervisor):
         self._goal_repeats = int(CONFIG.get("goal_repeats", 3))  # default 3 # TODO increase?
         self._goal_sent_count = 0
 
-        self.scenario = CONFIG.get('scenario_id', '').strip()
-        self.generate_scene(
-            environment=CONFIG.get('environment', 'warehouse'),
-        )
-
         # one timestep so Webots nodes exist
         self.step(int(CONFIG.get('time_step', 64)))
 
@@ -110,200 +102,47 @@ class Controller(Supervisor):
         self._init_initialpose_publishers()
         self._init_goal_publishers()
 
-    def generate_scene(self, environment: str) -> None:
-        print(f"[INFO] Scene: {environment}, Scenario: {self.scenario}, Robots: {self.n_robots}")
+    def _generate_scene(self) -> None:
+        print(f"[INFO] Scene: {self.environment}, Scenario: {self.scenario_id}, Robots: {self.n_robots}")
         self.initialize_viewpoint()
-        self.initialize_environment(environment)
+        self.initialize_environment()
         self.initialize_robots()
 
     def initialize_viewpoint(self) -> None:
         pass
 
-    # ---------------- Environment loading ----------------
-    def _remove_env_group(self) -> None:
-        """Remove previously imported environment (DEF ENV) if present."""
-        env = self.getFromDef("ENV")
-        if env is not None:
-            env.remove()
-
-    @staticmethod
-    def _read_text_file(path: str) -> str:
-        with open(path, "r", encoding="utf-8") as f:
-            return f.read()
-
-    @staticmethod
-    def _skip_brace_block(lines, start_idx: int) -> int:
-        """Skip a VRML node block starting at start_idx (brace-balanced)."""
-        brace = lines[start_idx].count("{") - lines[start_idx].count("}")
-        i = start_idx + 1
-        while i < len(lines) and brace > 0:
-            brace += lines[i].count("{") - lines[i].count("}")
-            i += 1
-        return i
-
-    def _extract_environment_nodes_from_wbt(self, wbt_path: str) -> str:
-        """
-        Extract environment nodes from a .wbt file so they can be imported into
-        the currently running core world (supervised_world.wbt).
-
-        We drop world-level nodes (WorldInfo/Viewpoint/Background) and any
-        robots/supervisors from the scenario world.
-
-        NOTE: The core world must declare IMPORTABLE EXTERNPROTO for any PROTOs
-        referenced by these nodes (e.g., Wall, Floor, etc.).
-        """
-        raw = self._read_text_file(wbt_path)
-        lines = raw.splitlines(True)  # keep newlines
-
-        # Node types to ignore completely (brace-balanced)
-        ignore_node_starts = {
-            "WorldInfo",
-            "Viewpoint",
-            "TexturedBackground",
-            "TexturedBackgroundLight",
-            "Background",
-            "DirectionalLight",
-        }
-
-        # Any of these robot/supervisor node types will be skipped (brace-balanced)
-        skip_entities = {
-            "Turtlebot4",
-            "Supervisor",
-            "Robot",
-        }
-
-        out = []
-        i = 0
-        while i < len(lines):
-            s = lines[i].lstrip()
-
-            # Skip headers and PROTO declarations
-            if s.startswith("#VRML_SIM") or s.startswith("EXTERNPROTO") or s.startswith("IMPORTABLE EXTERNPROTO"):
-                i += 1
-                continue
-
-            # Skip whole blocks for world-level nodes
-            for t in ignore_node_starts:
-                if s.startswith(t):
-                    i = self._skip_brace_block(lines, i)
-                    break
-            else:
-                # Skip any robots/supervisor blocks
-                for t in skip_entities:
-                    if s.startswith(t):
-                        i = self._skip_brace_block(lines, i)
-                        break
-                else:
-                    # Keep the line
-                    out.append(lines[i])
-                    i += 1
-                continue
-            continue
-
-        return "".join(out).strip()
-
-    def _load_scene_world_into_core_world(self, scene_world_filename: str) -> None:
-        """Import a scenario .wbt's environment nodes into the core world."""
-        scene_world_filename = str(scene_world_filename).strip()
-        if not scene_world_filename:
-            return
-
-        # Resolve the .wbt from the package share "worlds" folder
-        wbt_path = os.path.join(SHARE, "worlds", scene_world_filename)
-        if not os.path.exists(wbt_path):
-            raise FileNotFoundError(f"scene_world not found: {wbt_path}")
-
-        nodes_str = self._extract_environment_nodes_from_wbt(wbt_path)
-        if not nodes_str:
-            raise RuntimeError(f"No importable environment nodes extracted from: {wbt_path}")
-
-        self._remove_env_group()
-
-        # Import as a single removable group
-        self.children_field.importMFNodeFromString(
-            -1,
-            f"DEF ENV Group {{ children [\n{nodes_str}\n] }}"
-        )
-
-        print(f"[INFO] Mounted scene_world into supervised_world: {scene_world_filename}")
-
-    def initialize_environment(self, environment) -> None:
+    def initialize_environment(self) -> None:
         # If a scenario world is provided, mount its environment geometry into
         # the core world (supervised_world.wbt) and skip procedural env creation.
-        scene_world = str(CONFIG.get("scene_world", "")).strip()
-        if scene_world:
-            self.env = None
-            self._load_scene_world_into_core_world(scene_world)
-            return
 
-        environment = str(environment).strip().lower()
-
-        if environment == "crossing":
+        if self.environment == "crossing":
             self.env = Crossing(self, road_width=1.5, road_length=4.0)
-        elif environment == "corridor":
+        elif self.environment == "corridor":
             self.env = Corridor(self, lane_width=1.5, lane_count=2, road_length=6.0)
-        elif environment in ("t-junction", "t_junction", "tjunction"):
+        elif self.environment in ("t-junction", "t_junction", "tjunction"):
             self.env = TJunction(self, lane_width=1.5, lane_count=2, branch_length=6.0)
-        elif environment == "warehouse":
+        elif self.environment == "warehouse":
             self.env = Warehouse(self)
         else:
-            raise ValueError(f"Unknown environment: {environment}")
+            raise ValueError(f"Unknown environment: {self.environment}")
 
         self.env.initialize()
 
-    def _get_scenario_entry(self) -> dict:
-        scenario_yaml = str(CONFIG.get("scenario_yaml", "")).strip()
-        scenario_id = str(CONFIG.get("scenario_id", "")).strip()
-
-        print("[INFO] scenario_yaml:", scenario_yaml)
-        print("[INFO] scenario_id  :", scenario_id)
-
-        if scenario_yaml:
-            resolved = os.path.join(SHARE, scenario_yaml)
-            with open(resolved, 'r') as f:
-                data = yaml.safe_load(f)
-
-            if not scenario_id:
-                raise ValueError("scenario_yaml is set but scenario_id is EMPTY. Fix params.yaml.")
-
-            scenarios = data["scenarios"]
-            if scenario_id not in scenarios:
-                raise ValueError(
-                    f"scenario_id '{scenario_id}' not found in YAML. "
-                    f"Available: {list(scenarios.keys())}"
-                )
-
-            entry = scenarios[scenario_id]
-            if not isinstance(entry, dict) or "robots" not in entry:
-                raise ValueError(f"Scenario '{scenario_id}' must have a 'robots:' list.")
-
-            return entry
-
-        return {}
-
     def initialize_robots(self) -> None:
-        scenario_dict = self._get_scenario_entry()
-        n_robots = CONFIG.get('n_robots', None)
 
-        if scenario_dict:
-            self._scenario_robot_init(scenario_dict)
+        if CONFIG.get('random_spawn', False):
+            self._random_robot_init()
 
-        elif n_robots is not None:
-            if self.env is None:
-                raise RuntimeError(
-                    "n_robots is set but no scenario_yaml/scenario_id provided while 'scene_world' is enabled. "
-                    "Random spawning requires a procedural environment (env.get_spawn_area()). "
-                    "Please set scenario_yaml + scenario_id (recommended) or disable scene_world."
-                )
-            self._random_robot_init(n_robots)
+        elif self.scenario and self.scenario.get('robots', []):
+            self._scenario_robot_init()
 
-    def _random_robot_init(self, n_robots: int):
-        print("[WARN] scenario_yaml is not set. Using RANDOM spawns (debug only).")
+    def _random_robot_init(self):
+        print("[WARN] scenario is not set. Using RANDOM spawns.")
         spawn_area = self.env.get_spawn_area()
         miny, minx, maxy, maxx = spawn_area.bounds
         print(f"[INFO] Spawn bounds: {spawn_area.bounds}")
 
-        for i in range(n_robots):
+        for i in range(self.n_robots):
             while True:
                 x = random.uniform(minx, maxx)
                 y = random.uniform(miny, maxy)
@@ -313,8 +152,8 @@ class Controller(Supervisor):
 
             yaw = random.uniform(-np.pi, np.pi)
 
-            self.webots_spawn_pose[i] = (float(x), float(y), float(yaw))
-            self.amcl_init_pose[i] = (float(x), float(y), float(yaw))
+            self.sim_init_poses[i] = (float(x), float(y), float(yaw))
+            self.amcl_init_poses[i] = (float(x), float(y), float(yaw))
             self.goal_poses[i] = []  # random mode: no goals
 
             print(f"[RANDOM] turtle{i} spawn(world): x={x:.3f}, y={y:.3f}, yaw={yaw:.3f}")
@@ -328,8 +167,8 @@ class Controller(Supervisor):
             robot_node = self.getFromDef(robot_model.namespace)
             self.robots.append(SimObject(robot_model, robot_node))
 
-    def _scenario_robot_init(self, scenario: dict):
-        robots = scenario.get("robots", [])
+    def _scenario_robot_init(self, ):
+        robots = self.scenario.get("robots", [])
         robots = sorted(robots, key=lambda r: int(r["id"]))
 
         for r in robots:
@@ -340,7 +179,7 @@ class Controller(Supervisor):
             if spawn is None or (not isinstance(spawn, list)) or len(spawn) != 3:
                 raise ValueError(f"Robot {rid} must have spawn: [x,y,yaw]")
             sx, sy, syaw = spawn
-            self.webots_spawn_pose[rid] = (float(sx), float(sy), float(syaw))
+            self.sim_init_poses[rid] = (float(sx), float(sy), float(syaw))
 
             print(f"[SCENARIO] turtle{rid} spawn(Webots/world): x={sx:.3f}, y={sy:.3f}, yaw={syaw:.3f}")
 
@@ -366,11 +205,11 @@ class Controller(Supervisor):
                 if (not isinstance(amcl_init, list)) or len(amcl_init) != 3:
                     raise ValueError(f"Robot {rid} amcl_init must be [x,y,yaw] in RViz/map frame")
                 ax, ay, ayaw = amcl_init
-                self.amcl_init_pose[rid] = (float(ax), float(ay), float(ayaw))
+                self.amcl_init_poses[rid] = (float(ax), float(ay), float(ayaw))
                 print(f"[AMCL] turtle{rid} init(map/RViz): x={ax:.3f}, y={ay:.3f}, yaw={ayaw:.3f}")
             else:
                 # fallback
-                self.amcl_init_pose[rid] = (float(sx), float(sy), float(syaw))
+                self.amcl_init_poses[rid] = (float(sx), float(sy), float(syaw))
                 print(f"[AMCL][WARN] turtle{rid} no amcl_init -> fallback to spawn as map init")
 
             # --- GOALS (RViz/map) ---
@@ -451,7 +290,7 @@ class Controller(Supervisor):
 
         now = self.ros_node.get_clock().now().to_msg()
 
-        for rid, (x, y, yaw) in self.amcl_init_pose.items():
+        for rid, (x, y, yaw) in self.amcl_init_poses.items():
             pubs = self.initpose_pubs.get(rid, [])
             if not pubs:
                 continue

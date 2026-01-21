@@ -17,7 +17,7 @@ import cvxpy as cp
 
 # Local import
 from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config
-from conflict_resolution_in_warehouse_robotics.utils.math import yaw_from_quat, clamp
+from conflict_resolution_in_warehouse_robotics.utils.math import quat_to_yaw, clamp
 
 # Global config
 CONFIG = get_params_config()
@@ -156,7 +156,7 @@ class ResolutionNode(Node):
         """
         p = msg.pose.pose.position
         q = msg.pose.pose.orientation
-        yaw = yaw_from_quat(q)
+        yaw = quat_to_yaw(q)
         # Odometry twist is usually in child frame; rotate into world/odom frame using yaw.
         vx_body = msg.twist.twist.linear.x
         vy_body = msg.twist.twist.linear.y
@@ -280,7 +280,7 @@ class ResolutionNode(Node):
         # own pose and velocity in world
         p = self.odom.pose.pose.position
         q = self.odom.pose.pose.orientation
-        yaw = yaw_from_quat(q)
+        yaw = quat_to_yaw(q)
         vx_body = self.odom.twist.twist.linear.x
         vy_body = self.odom.twist.twist.linear.y
         vx = np.cos(yaw) * vx_body - np.sin(yaw) * vy_body

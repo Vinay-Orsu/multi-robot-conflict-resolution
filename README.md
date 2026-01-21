@@ -56,6 +56,12 @@
 
 ## Warehouse Environment
 <!-- ![Warehouse Top](config/maps/warehouse_top.png)  -->
-<!-- ![Warehouse Map](config/maps/warehouse_map.pgm)  -->
+![Corridor Map](config/maps/corridor_map.pgm) 
+
+![T-junction Map](config/maps/t-junction_map.pgm) 
+
+![Crossing Map](config/maps/crossing_map.pgm) 
+
+![Warehouse Map](config/maps/warehouse_map.pgm) 
 
 

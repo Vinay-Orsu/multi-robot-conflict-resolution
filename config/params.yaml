@@ -1,22 +1,12 @@
 # ---------------------------------- USER PARAMETERS --------------------------------------- #
-environment: crossing          # just a label now (still used in some places)
+scenario_id: crossing_2
+random_spawn: false               # ignore scenario and spawn robots randomly
 nav: true                        # use map + nav2
 slam: false
 rviz: false
-n_robots: 4
-# Scenario YAML (RELATIVE to package share)
-scenario_yaml: /home/vinay/ws_common_2/config/scenarios/crossing_scenarios.yaml
-scenario_id: crossing_4_way_conflicts
-# Core world always stays same
-world: supervised_world.wbt
-
-# Scene world that supervisor will import into the core world
-scene_world: 4_way_conflicts.wbt
-# Map used by Nav2 (RELATIVE to package share)
-map: /home/vinay/ws_common_2/config/maps/4_way_conflict_map.yaml
-
 
 # --------------------------------- FIXED PARAMETERS --------------------------------------- #
+world: supervised_world.wbt
 resolution: 0.05
 time_step: 100
 use_sim_time: true
@@ -35,3 +25,8 @@ lidar_yaw_offset: 0.0
 # Publisher parameters
 goal_repeats: 30
 initialpose_repeats: 30
+
+# Paths
+map_dir: 'config/maps'
+rviz_dir: 'config/rviz'
+scenarios_dir: 'config/scenarios'

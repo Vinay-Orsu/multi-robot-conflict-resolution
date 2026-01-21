@@ -1,5 +1,3 @@
-name: crossing_4_way_conflicts
-world: 4_way_conflicts.wbt
 environment: crossing
 
 scenarios:

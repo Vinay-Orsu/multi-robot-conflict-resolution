@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 from functools import lru_cache
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 import yaml
 from ament_index_python.packages import get_package_share_directory
@@ -56,3 +56,22 @@ def get_params_config() -> Dict[str, Any]:
         Dict[str, Any]: Parameters configuration.
     """
     return get_configurations("params")
+
+def load_yaml_config(file_path: str, key: Optional[str] = None) -> Dict[str, Any]:
+    """
+    Load a YAML configuration file from a given path.
+
+    Args:
+        file_path (str): Path to the YAML file.
+        key (Optional[str]): If provided, return only the sub-dictionary for this key.
+
+    Returns:
+        Dict[str, Any]: Configuration dictionary.
+    """
+    with open(file_path, "r") as f:
+        data = yaml.safe_load(f) or {}
+    if not isinstance(data, dict):
+        raise ValueError(f"Config file did not parse as dict: {file_path}")
+    if key is not None:
+        return data.get(key, {})
+    return data

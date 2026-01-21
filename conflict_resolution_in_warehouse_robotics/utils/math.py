@@ -81,14 +81,16 @@ def quat_to_yaw(qx: float, qy: float, qz: float, qw: float) -> float:
     return float(np.arctan2(siny_cosp, cosy_cosp))
 
 
-def yaw_from_quat(q) -> float:
+def yaw_to_quat(yaw: float) -> tuple[float, float, float, float]:
     """
-    Convenience for geometry_msgs.msg.Quaternion-like objects with fields x,y,z,w.
-
+    Convert planar yaw (z-rotation) to quaternion (x,y,z,w).
+    
     Args:
-        q: Quaternion-like object with fields x,y,z,w.
-
+        yaw (float): Yaw angle in radians.
+        
     Returns:
-        float: Yaw angle in radians.
+        tuple[float, float, float, float]: Quaternion (x,y,z,w).
     """
-    return quat_to_yaw(q.x, q.y, q.z, q.w)
+    cy = np.cos(yaw * 0.5)
+    sy = np.sin(yaw * 0.5)
+    return (0.0, 0.0, float(sy), float(cy))
