@@ -1,5 +1,5 @@
 # ---------------------------------- USER PARAMETERS --------------------------------------- #
-scenario_id: crossing_2
+scenario_id: warehouse_2_headon
 random_spawn: false               # ignore scenario and spawn robots randomly
 nav: true                        # use map + nav2
 slam: false

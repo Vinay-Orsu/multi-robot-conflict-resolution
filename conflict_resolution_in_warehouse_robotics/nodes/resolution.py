@@ -156,7 +156,7 @@ class ResolutionNode(Node):
         """
         p = msg.pose.pose.position
         q = msg.pose.pose.orientation
-        yaw = quat_to_yaw(q)
+        yaw = quat_to_yaw(q.x, q.y, q.z, q.w)
         # Odometry twist is usually in child frame; rotate into world/odom frame using yaw.
         vx_body = msg.twist.twist.linear.x
         vy_body = msg.twist.twist.linear.y
@@ -280,7 +280,7 @@ class ResolutionNode(Node):
         # own pose and velocity in world
         p = self.odom.pose.pose.position
         q = self.odom.pose.pose.orientation
-        yaw = quat_to_yaw(q)
+        yaw = quat_to_yaw(q.x, q.y, q.z, q.w)
         vx_body = self.odom.twist.twist.linear.x
         vy_body = self.odom.twist.twist.linear.y
         vx = np.cos(yaw) * vx_body - np.sin(yaw) * vy_body

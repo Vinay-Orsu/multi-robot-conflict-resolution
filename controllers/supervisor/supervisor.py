@@ -21,33 +21,6 @@ from conflict_resolution_in_warehouse_robotics.utils.types import SimObject
 
 CONFIG = get_params_config()
 
-def _normalize_goals(goals_field):
-    """
-    Accept either:
-      goals: [x,y,yaw]
-
-      goals: [[x,y,yaw], [x,y,yaw], ...]
-    Returns: list of [x,y,yaw]
-    """
-    if goals_field is None:
-        return []
-
-    if isinstance(goals_field, list):
-        # single goal: [x,y,yaw]
-        if len(goals_field) == 3 and all(isinstance(v, (int, float)) for v in goals_field):
-            return [[float(goals_field[0]), float(goals_field[1]), float(goals_field[2])]]
-
-        # list of goals: [[...],[...]]
-        out = []
-        for g in goals_field:
-            if (not isinstance(g, list)) or len(g) != 3:
-                raise ValueError(f"goals entries must be [x,y,yaw]. Got: {g}")
-            out.append([float(g[0]), float(g[1]), float(g[2])])
-        return out
-
-    raise ValueError(f"Invalid goals type: {type(goals_field)}")
-
-
 class Controller(Supervisor):
     def __init__(self):
         super().__init__()
@@ -61,7 +34,6 @@ class Controller(Supervisor):
         self.scenario_id = CONFIG.get('scenario_id', '').strip()
         scenario_path = os.path.join(SHARE, CONFIG['scenarios_dir'], 'scenarios.yaml')
         self.scenario = load_yaml_config(scenario_path, key=self.scenario_id)
-        self.environment = self.scenario.get('environment', 'warehouse')
 
         # Scenario data
         self.sim_init_poses = {}    # robot_id -> (x, y, yaw)
@@ -103,33 +75,32 @@ class Controller(Supervisor):
         self._init_goal_publishers()
 
     def _generate_scene(self) -> None:
-        print(f"[INFO] Scene: {self.environment}, Scenario: {self.scenario_id}, Robots: {self.n_robots}")
+        print(f"[INFO] Initializing scenario: {self.scenario_id}, robots: {self.n_robots}")
         self.initialize_viewpoint()
         self.initialize_environment()
         self.initialize_robots()
+        print(f"[INFO] Scene generation complete.")
 
     def initialize_viewpoint(self) -> None:
         pass
 
     def initialize_environment(self) -> None:
-        # If a scenario world is provided, mount its environment geometry into
-        # the core world (supervised_world.wbt) and skip procedural env creation.
+        environment_name = self.scenario.get('environment', "")
 
-        if self.environment == "crossing":
-            self.env = Crossing(self, road_width=1.5, road_length=4.0)
-        elif self.environment == "corridor":
-            self.env = Corridor(self, lane_width=1.5, lane_count=2, road_length=6.0)
-        elif self.environment in ("t-junction", "t_junction", "tjunction"):
-            self.env = TJunction(self, lane_width=1.5, lane_count=2, branch_length=6.0)
-        elif self.environment == "warehouse":
-            self.env = Warehouse(self)
+        if environment_name == "crossing":
+            self.environment = Crossing(self, road_width=1.5, road_length=4.0)
+        elif environment_name == "corridor":
+            self.environment = Corridor(self, lane_width=1.5, lane_count=2, road_length=6.0)
+        elif environment_name in ("t-junction", "t_junction", "tjunction"):
+            self.environment = TJunction(self, lane_width=1.5, lane_count=2, branch_length=6.0)
+        elif environment_name == "warehouse":
+            self.environment = Warehouse(self)
         else:
-            raise ValueError(f"Unknown environment: {self.environment}")
+            raise ValueError(f"Unknown environment: {environment_name}")
 
-        self.env.initialize()
+        self.environment.initialize()
 
     def initialize_robots(self) -> None:
-
         if CONFIG.get('random_spawn', False):
             self._random_robot_init()
 
@@ -138,7 +109,7 @@ class Controller(Supervisor):
 
     def _random_robot_init(self):
         print("[WARN] scenario is not set. Using RANDOM spawns.")
-        spawn_area = self.env.get_spawn_area()
+        spawn_area = self.environment.get_spawn_area()
         miny, minx, maxy, maxx = spawn_area.bounds
         print(f"[INFO] Spawn bounds: {spawn_area.bounds}")
 
@@ -171,11 +142,13 @@ class Controller(Supervisor):
         robots = self.scenario.get("robots", [])
         robots = sorted(robots, key=lambda r: int(r["id"]))
 
-        for r in robots:
-            rid = int(r["id"])
+        for robot in robots:
+            rid = int(robot["id"])
+            spawn = robot.get("spawn", None)
+            amcl_init = robot.get("amcl_init", None)
+            goal = robot.get("goal", None)
 
             # --- Webots spawn (world) ---
-            spawn = r.get("spawn", None)
             if spawn is None or (not isinstance(spawn, list)) or len(spawn) != 3:
                 raise ValueError(f"Robot {rid} must have spawn: [x,y,yaw]")
             sx, sy, syaw = spawn
@@ -185,22 +158,19 @@ class Controller(Supervisor):
 
             robot_model = TurtlebotWebots(
                 id=rid,
-                initial_pose=(float(sx), float(sy), 0.007, float(syaw)),
+                initial_pose=(float(sx), float(sy), 0.01, float(syaw)),
                 controller=self.robot_controller_name
             )
             robot_model.spawn(self)
-
             robot_node = self.getFromDef(robot_model.namespace)
             if robot_node is None:
                 raise RuntimeError(
                     f"Could not get robot DEF '{robot_model.namespace}'. "
                     f"Check TurtlebotWebots.namespace naming."
                 )
-
             self.robots.append(SimObject(robot_model, robot_node))
 
             # --- AMCL init (RViz/map) ---
-            amcl_init = r.get("amcl_init", None)
             if amcl_init is not None:
                 if (not isinstance(amcl_init, list)) or len(amcl_init) != 3:
                     raise ValueError(f"Robot {rid} amcl_init must be [x,y,yaw] in RViz/map frame")
@@ -213,14 +183,9 @@ class Controller(Supervisor):
                 print(f"[AMCL][WARN] turtle{rid} no amcl_init -> fallback to spawn as map init")
 
             # --- GOALS (RViz/map) ---
-            goals_field = r.get("goals", None)
-            goals_list = _normalize_goals(goals_field)
-            self.goal_poses[rid] = goals_list
-            if goals_list:
-                gx, gy, gyaw = goals_list[0]
-                print(f"[GOAL] turtle{rid} goal(map/RViz): x={gx:.3f}, y={gy:.3f}, yaw={gyaw:.3f}")
-            else:
-                print(f"[GOAL][WARN] turtle{rid} has no goals in scenario YAML.")
+            gx, gy, gyaw = goal
+            self.goal_poses[rid] = (float(gx), float(gy), float(gyaw))
+            print(f"[GOAL] turtle{rid} goal(map/RViz): x={gx:.3f}, y={gy:.3f}, yaw={gyaw:.3f}")
 
     # ---------------- AMCL initialization (initialpose) ----------------
     def _init_initialpose_publishers(self):
@@ -323,12 +288,12 @@ class Controller(Supervisor):
         now = self.ros_node.get_clock().now().to_msg()
 
         any_goal = False
-        for rid, goals in self.goal_poses.items():
-            if not goals:
+        for rid, goal in self.goal_poses.items():
+            if not goal:
                 continue
             any_goal = True
 
-            gx, gy, gyaw = goals[0]
+            gx, gy, gyaw = goal
             pub = self.goal_pubs.get(rid, None)
             if pub is None:
                 continue
