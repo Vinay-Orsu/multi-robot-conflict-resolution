@@ -1,13 +1,14 @@
 # Conflict Resolution in Warehouse Robotics
 
 ## Prerequesites
+Before you set up this repositiory be sure to have all the necassary prerequisites installed. 
 - [Ubuntu 22.04](https://releases.ubuntu.com/jammy/)
 - [Webots Simulator](https://cyberbotics.com/)
 - [ROS2 Humble](https://docs.ros.org/en/humble/Installation.html) + [ROS2 Workspace](https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Creating-A-Workspace/Creating-A-Workspace.html)
 - [ROS2 Webots Package](https://docs.ros.org/en/humble/Tutorials/Advanced/Simulators/Webots/Simulation-Webots.html)
 
 ## Getting Started
-1. Clone this repository as a new package in your ROS2 Workspace (Replace `<ROS2_WORKSPACE>` with your actual workspace):
+1. Clone this repository as a new package in your ROS2 Workspace (replace `<ROS2_WORKSPACE>` with your actual workspace):
     ```bash
     cd ~/<ROS2_WORKSPACE>/src
     git clone https://gitos.rrze.fau.de/lit25-26/conflict-resolution-in-warehouse-robotics.git
@@ -17,11 +18,10 @@
     ```
     python -m venv venv_conflict_resolution
     ```
-    For Webots, you also need to set which Python environment to use. To do this, open Webots and click on the `Tools` tab at the top. Then go to `Preferences...` and under `General`, change the `Python command` field to the path of your Python executable file in your virtual environment. For the example above, this would be: 
+    For Webots, you also need to set which Python environment to use. To do this, open Webots and click on the `Tools` tab at the top. Then go to `Preferences...` and under `General`, change the `Python command` field to the path of your Python executable file in your virtual environment. For the example above, this would be (replace `<USERNAME>` with your actual username): 
     ```bash
     /home/<USERNAME>/venv_conflict_resolution/bin/python3
     ```
-    Replace `<USERNAME>` with your actual username.
     Finally activate your virtual environment:
     ```bash
     source venv_conflict_resolution/bin/activate
@@ -42,7 +42,7 @@
     source install/local_setup.bash
     ```
 
-5. Now you are able to launch different scenarios with different parameters. To change the most important variables they are all grouped together in `config/params.yaml`. The launch command stays the same for all scenarios:
+5. Now you are able to launch different scenarios with different parameters. The most important variable are all grouped together in [`config/params.yaml`](config/params.yaml). The launch command stays the same for all scenarios:
     ```bash
     ros2 launch conflict-resolution-in-warehouse-robotics launch.py
     ```
