@@ -16,15 +16,10 @@ from webots_ros2_driver.webots_controller import WebotsController
 from webots_ros2_driver.wait_for_controller_connection import WaitForControllerConnection
 from ament_index_python.packages import get_package_share_directory, get_packages_with_prefixes
 
-# Package information
-PKG = 'conflict-resolution-in-warehouse-robotics'
-SHARE = get_package_share_directory(PKG)
-sys.path.append(os.path.join(SHARE, 'conflict-resolution-in-warehouse-robotics'))
-
 # Local imports
-from utils import get_configurations
+from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config, SHARE
 
-CONFIG = get_configurations('params')
+CONFIG = get_params_config()
 
 def get_robot_launch_description(namespace: str) -> LaunchDescription:
     # SLAM

@@ -3,233 +3,124 @@
 import os, sys
 import launch
 import yaml
-import xacro
-import tempfile
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, GroupAction, SetEnvironmentVariable
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch.actions import IncludeLaunchDescription, GroupAction
+from launch.substitutions import PathJoinSubstitution
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch_ros.actions import Node, PushRosNamespace
+from launch_ros.actions import Node, SetRemap
+from ament_index_python.packages import get_package_share_directory
+from nav2_common.launch import ReplaceString
 from webots_ros2_driver.webots_launcher import WebotsLauncher
-from webots_ros2_driver.webots_controller import WebotsController
-from webots_ros2_driver.wait_for_controller_connection import WaitForControllerConnection
-from ament_index_python.packages import get_package_share_directory, get_packages_with_prefixes
 
-# Package information
+# Local import
+from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config, get_configurations, load_yaml_config
+
+# Global config
+CONFIG = get_params_config()
+
 PKG = 'conflict-resolution-in-warehouse-robotics'
 SHARE = get_package_share_directory(PKG)
-sys.path.append(os.path.join(SHARE, 'conflict-resolution-in-warehouse-robotics'))
-
-# Local imports
-from utils import get_configurations
-
-CONFIG = get_configurations('params')
 
 
-def get_mappings(namespace: str):
-    use_twist_stamped = 'ROS_DISTRO' in os.environ and (os.environ['ROS_DISTRO'] in ['rolling', 'jazzy', 'kilted'])
-    if use_twist_stamped:
-        return [('diff_drive_controller/cmd_vel', f'/{namespace}/cmd_vel'),
-                ('diff_drive_controller/odom', f'/{namespace}/odom'),
-                ('/scan', f'/{namespace}/scan'),
-                ('/scan/point_cloud', f'/{namespace}/scan/point_cloud')]
-    else:
-        return [('diff_drive_controller/cmd_vel_unstamped', f'/{namespace}/cmd_vel'),
-                ('diff_drive_controller/odom', f'/{namespace}/odom'),
-                ('/scan', f'/{namespace}/scan'),
-                ('/scan/point_cloud', f'/{namespace}/scan/point_cloud')]
-
-
-def load_robot_description(ns: str) -> str:
-    urdf_path = os.path.join(SHARE, 'urdf', 'tb4.urdf')
-    with open(urdf_path, 'r') as f:
-        txt = f.read()
-    return txt.replace('<robot_name>', ns)
-
-def load_robot_description_path(ns: str) -> str:
-    urdf_path = os.path.join(SHARE, 'urdf', 'tb4.urdf')
-    with open(urdf_path, 'r') as f:
-        txt = f.read().replace('<robot_name>', ns)
-    fd, out_path = tempfile.mkstemp(prefix=f'{ns}_', suffix='.urdf')
-    os.write(fd, txt.encode('utf-8')); os.close(fd)
-    return out_path
-
-
-def get_robot_launch_description(configs: dict, namespace: str) -> LaunchDescription:
-    # URDF + ros2_control
-    turtlebot_driver = WebotsController(
-        robot_name=namespace,
-        # namespace=namespace,
-        parameters=[
-            {'robot_description': load_robot_description_path(namespace),
-             'use_sim_time': configs['use_sim_time'],
-             'set_robot_state_publisher': True},
-            os.path.join(SHARE, 'config', 'ros2control.yaml')
-        ],
-        remappings=get_mappings(namespace=namespace),
+def get_robot_launch_description(scenario: dict, namespace: str) -> LaunchDescription:
+    """Nav2 for single robot; Nav2 consumes global /tf topics (no relays)."""
+    map_yaml = os.path.join(SHARE, CONFIG['map_dir'], scenario["map"])
+    nav2_params = ReplaceString(
+        source_file=os.path.join(SHARE, 'config', 'nav2_namespaced.yaml'),
+        replacements={
+            "namespace": namespace,
+            "MAP_PLACEHOLDER": map_yaml,
+        }
     )
 
-    # Footprint transform
-    # footprint_publisher = Node(
-    #     package='tf2_ros',
-    #     executable='static_transform_publisher',
-    #     output='screen',
-    #     arguments=[
-    #         '--x', '0.0', '--y', '0.0', '--z', '0.0',
-    #         '--roll', '0.0', '--pitch', '0.0', '--yaw', '0.0',
-    #         '--frame-id', f'{namespace}/base_footprint',
-    #         '--child-frame-id', f'{namespace}/base_link'
-    #     ],
-    #     namespace=namespace,
-    # )
-
-    # LIDAR transform
-    lidar_tf = Node(
-        package='tf2_ros',
-        executable='static_transform_publisher',
-        output='screen',
-        arguments=[
-            '--x', '0.0', '--y', '0.0', '--z', '0.0',
-            '--roll', '0.0', '--pitch', '0.0', '--yaw', '0.0',
-            '--frame-id', f'{namespace}/base_link',
-            '--child-frame-id', f'{namespace}/rplidar_link'
-        ],
-        namespace=namespace,
-    )
-
-    # ROS control spawners
-    controller_manager = ['--controller-manager', f'/controller_manager']
-    controller_manager_timeout = ['--controller-manager-timeout', '50']
-    controller_manager_prefix = 'python.exe' if os.name == 'nt' else ''
-    diffdrive_controller_spawner = Node(
-        package='controller_manager',
-        executable='spawner',
-        namespace=namespace,
-        output='screen',
-        prefix=controller_manager_prefix,
-        arguments=['diff_drive_controller'] + controller_manager + controller_manager_timeout,
-    )
-    joint_state_broadcaster_spawner = Node(
-        package='controller_manager',
-        executable='spawner',
-        namespace=namespace,
-        output='screen',
-        prefix=controller_manager_prefix,
-        arguments=['joint_state_broadcaster'] + controller_manager + controller_manager_timeout,
-    )
-
-    # Navigation (optional)
     nav2 = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(get_package_share_directory('nav2_bringup'),
-                         'launch', 'bringup_launch.py')),
+            os.path.join(SHARE, 'launch', 'nav2_bringup_global_tf_launch.py')),
         launch_arguments={
             'namespace': namespace,
             'use_namespace': 'True',
-            'use_sim_time': configs['use_sim_time'],
-            'params_file': os.path.join(SHARE, 'config', 'nav2.yaml'),
+            'use_sim_time': str(CONFIG['use_sim_time']),
+            'params_file': nav2_params,
             'autostart': 'True',
-        }.items()
+            'map': map_yaml,                 
+            'use_composition': 'False',
+        }.items(),
+        condition=launch.conditions.IfCondition('true' if CONFIG['nav'] else 'false')
     )
 
-    # SLAM (optional)
-    slam_params = PathJoinSubstitution([
-        get_package_share_directory(PKG),
-        'config', 'slam.yaml'
+    return GroupAction(actions=[
+        SetRemap(src='tf', dst='/tf'),
+        SetRemap(src='tf_static', dst='/tf_static'),
+        SetRemap(src='clock', dst='/clock'),
+        nav2
     ])
-    slam = Node(
-        package='slam_toolbox',
-        executable='async_slam_toolbox_node',
-        name='slam_toolbox',
-        namespace=namespace,
-        output='screen',
-        parameters=[
-            slam_params
-        ],
-        remappings=[
-            ('/scan', 'scan'),
-            ('/map', 'map'),
-            ('/map_metadata', 'map_metadata'),
-            ('/tf', '/tf'),
-            ('/tf_static', '/tf_static'),
-        ],
-    )
 
-
-    # Wait until driver connected before starting spawners & nav/slam
-    waiting_nodes = WaitForControllerConnection(
-        target_driver=turtlebot_driver,
-        nodes_to_start=[
-            diffdrive_controller_spawner,
-            joint_state_broadcaster_spawner,
-            slam,
-            # nav2
-        ]
-    )
-
-    return GroupAction([
-        # SetEnvironmentVariable('ROS_NAMESPACE', namespace),
-        PushRosNamespace(namespace),
-        footprint_publisher,
-        lidar_tf,
-        turtlebot_driver,
-        waiting_nodes,
-    ])
-    
 
 def generate_launch_description():
-    pkg = 'conflict-resolution-in-warehouse-robotics'
-    package_dir = get_package_share_directory(pkg)
-
-    world = LaunchConfiguration('world')
-    mode = LaunchConfiguration('mode')
-    use_nav = LaunchConfiguration('nav', default=False)
-    use_slam = LaunchConfiguration('slam', default=False)
-    use_sim_time = LaunchConfiguration('use_sim_time', default=True)
-
-    configs = {
-        "package_dir": package_dir,
-        "world": world,
-        "mode": mode,
-        "use_nav": use_nav,
-        "use_slam": use_slam,
-        "use_sim_time": use_sim_time,
-    }
-
-    # Start Webots
     webots = WebotsLauncher(
-        world=PathJoinSubstitution([package_dir, 'worlds', world]),
-        mode=mode,
-        ros2_supervisor=True
+        world=PathJoinSubstitution([SHARE, 'worlds', CONFIG['world']]),
+        mode=CONFIG['mode'],
+        ros2_supervisor=False
     )
 
-    turtlebots = []
-    for i in range(CONFIG['n_robots']):
-        # Robot controller
-        turtlebots.append(get_robot_launch_description(configs, f'turtle{i}'))
+    scenario_id = str(CONFIG.get('scenario_id', '')).strip()
+    scenario = load_yaml_config(
+        os.path.join(SHARE, CONFIG['scenarios_dir'], 'scenarios.yaml'),
+        key=scenario_id
+    )
+    n_robots = len(scenario.get('robots', []))
+
+    # --- per-robot Nav2 ---
+    turtlebots = [get_robot_launch_description(scenario, f'turtle{i}') for i in range(n_robots)]
+
+    # --- Resolution node per robot ---
+    robot_names = [f"turtle{i}" for i in range(n_robots)]
+
+    resolution_params = get_configurations('resolution')
+    resolution_params['neighbor_names'] = robot_names
+    resolution_params['use_sim_time'] = CONFIG['use_sim_time']
+
+    resolution_nodes = []
+    for i, ns in enumerate(robot_names):
+        resolution_nodes.append(
+            Node(
+                package=PKG,
+                executable='resolution_node',
+                name='resolution_node',
+                namespace=ns,
+                output='screen',
+                parameters=[resolution_params],
+                additional_env={
+                    'ROBOT_NAMESPACE': ns,
+                    'ROBOT_ID': str(i),
+                },
+            )
+        )
+
+    # --- RVIZ per scenario ---
+    rviz_cfg = os.path.join(SHARE, 'config', 'rviz', 'default.rviz')  # TODO make scenario-specific?
+
+    rviz = Node(
+        package='rviz2',
+        executable='rviz2',
+        name='rviz2',
+        output='screen',
+        arguments=['-d', rviz_cfg],
+        parameters=[{'use_sim_time': CONFIG['use_sim_time']}],
+        condition=launch.conditions.IfCondition('true' if CONFIG['rviz'] else 'false'),
+    )
+
+    shutdown_handler = launch.actions.RegisterEventHandler(
+        event_handler=launch.event_handlers.OnProcessExit(
+            target_action=webots,
+            on_exit=[launch.actions.EmitEvent(event=launch.events.Shutdown())],
+        )
+    )
 
     return LaunchDescription([
-        DeclareLaunchArgument(
-            'world',
-            default_value='supervised_world.wbt',
-            description='World file to load'
-        ),
-        DeclareLaunchArgument(
-            'mode',
-            default_value='realtime',
-            description='Webots startup mode'
-        ),
-
         webots,
-        webots._supervisor,
-
         *turtlebots,
-
-        # Shutdown Webots > shutdown ROS
-        launch.actions.RegisterEventHandler(
-            event_handler=launch.event_handlers.OnProcessExit(
-                target_action=webots,
-                on_exit=[launch.actions.EmitEvent(event=launch.events.Shutdown())],
-            )
-        ),
+        *resolution_nodes,
+        rviz,
+        shutdown_handler,
     ])

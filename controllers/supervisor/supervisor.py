@@ -154,7 +154,7 @@ class Controller(Supervisor):
             sx, sy, syaw = spawn
             self.sim_init_poses[rid] = (float(sx), float(sy), float(syaw))
 
-            print(f"[SCENARIO] turtle{rid} spawn(Webots/world): x={sx:.3f}, y={sy:.3f}, yaw={syaw:.3f}")
+            print(f"[SCENARIO] turtle{rid} spawn (Webots/world): x={sx:.3f}, y={sy:.3f}, yaw={syaw:.3f}")
 
             robot_model = TurtlebotWebots(
                 id=rid,
