@@ -98,7 +98,7 @@ def generate_launch_description():
         )
 
     # --- RVIZ per scenario ---
-    rviz_cfg = os.path.join(SHARE, 'config', 'rviz', 'default.rviz')  # TODO make scenario-specific?
+    rviz_cfg = os.path.join(SHARE, CONFIG['rviz_dir'], 'scenarios', '2_robots.rviz')  # TODO make scenario-specific?
 
     rviz = Node(
         package='rviz2',

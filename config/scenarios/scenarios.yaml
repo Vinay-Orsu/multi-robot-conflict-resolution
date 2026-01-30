@@ -7,12 +7,12 @@ crossing_2:
   robots:
     - id: 0
       spawn: [0.00, 4.00, -1.57]
-      amcl_init: [8.67, -0.0057, -3.14]
-      goal: [3.08, -0.09, -3.11]
+      amcl_init: [0.00, 4.00, -1.57]
+      goal: [0.00, -1.00, -1.57]
     - id: 1
       spawn: [-4.00, 0.00, 0.00]
-      amcl_init: [4.18, -1.00, 1.57]
-      goal: [5.894, -0.0812, -0.019]
+      amcl_init: [-4.00, 0.00, 0.00]
+      goal: [1.00, 0.00, 0.00]
 
 corridor_2:
   environment: corridor
