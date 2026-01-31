@@ -3,7 +3,7 @@ scenario_id: crossing_2   # id of the scenario to load from config/scenarios/sce
 random_spawn: false               # ignore scenario and spawn robots randomly
 nav: true                        # use map + nav2
 slam: false
-rviz: true
+rviz: false
 
 # --------------------------------- FIXED PARAMETERS --------------------------------------- #
 world: supervised_world.wbt

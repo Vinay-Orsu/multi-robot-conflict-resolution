@@ -36,8 +36,7 @@ class Controller(Supervisor):
         self.scenario = load_yaml_config(scenario_path, key=self.scenario_id)
 
         # Scenario data
-        self.sim_init_poses = {}    # robot_id -> (x, y, yaw)
-        self.amcl_init_poses = {}   # robot_id -> (x, y, yaw)
+        self.init_poses = {}    # robot_id -> (x, y, yaw)
         self.goal_poses = {}        # robot_id -> (x, y, yaw)
 
         self.robots = []
@@ -101,44 +100,6 @@ class Controller(Supervisor):
         self.environment.initialize()
 
     def initialize_robots(self) -> None:
-        if CONFIG.get('random_spawn', False):
-            self._random_robot_init()
-
-        elif self.scenario and self.scenario.get('robots', []):
-            self._scenario_robot_init()
-
-    def _random_robot_init(self):
-        print("[WARN] scenario is not set. Using RANDOM spawns.")
-        spawn_area = self.environment.get_spawn_area()
-        miny, minx, maxy, maxx = spawn_area.bounds
-        print(f"[INFO] Spawn bounds: {spawn_area.bounds}")
-
-        for i in range(self.n_robots):
-            while True:
-                x = random.uniform(minx, maxx)
-                y = random.uniform(miny, maxy)
-                tmp_robot = Point(x, y).buffer(self.robot_radius)
-                if spawn_area.contains(tmp_robot):
-                    break
-
-            yaw = random.uniform(-np.pi, np.pi)
-
-            self.sim_init_poses[i] = (float(x), float(y), float(yaw))
-            self.amcl_init_poses[i] = (float(x), float(y), float(yaw))
-            self.goal_poses[i] = []  # random mode: no goals
-
-            print(f"[RANDOM] turtle{i} spawn(world): x={x:.3f}, y={y:.3f}, yaw={yaw:.3f}")
-
-            robot_model = TurtlebotWebots(
-                id=i,
-                initial_pose=(x, y, 0.007, yaw),
-                controller=self.robot_controller_name
-            )
-            robot_model.spawn(self)
-            robot_node = self.getFromDef(robot_model.namespace)
-            self.robots.append(SimObject(robot_model, robot_node))
-
-    def _scenario_robot_init(self, ):
         robots = self.scenario.get("robots", [])
         robots = sorted(robots, key=lambda r: int(r["id"]))
 
@@ -148,14 +109,15 @@ class Controller(Supervisor):
             amcl_init = robot.get("amcl_init", None)
             goal = robot.get("goal", None)
 
-            # --- Webots spawn (world) ---
+            # Spawn pose
             if spawn is None or (not isinstance(spawn, list)) or len(spawn) != 3:
                 raise ValueError(f"Robot {rid} must have spawn: [x,y,yaw]")
             sx, sy, syaw = spawn
-            self.sim_init_poses[rid] = (float(sx), float(sy), float(syaw))
+            self.init_poses[rid] = (float(sx), float(sy), float(syaw))
 
             print(f"[SCENARIO] turtle{rid} spawn (Webots/world): x={sx:.3f}, y={sy:.3f}, yaw={syaw:.3f}")
 
+            # Simulation spawn
             robot_model = TurtlebotWebots(
                 id=rid,
                 initial_pose=(float(sx), float(sy), 0.01, float(syaw)),
@@ -170,24 +132,13 @@ class Controller(Supervisor):
                 )
             self.robots.append(SimObject(robot_model, robot_node))
 
-            # --- AMCL init (RViz/map) ---
-            if amcl_init is not None:
-                if (not isinstance(amcl_init, list)) or len(amcl_init) != 3:
-                    raise ValueError(f"Robot {rid} amcl_init must be [x,y,yaw] in RViz/map frame")
-                ax, ay, ayaw = amcl_init
-                self.amcl_init_poses[rid] = (float(ax), float(ay), float(ayaw))
-                print(f"[AMCL] turtle{rid} init(map/RViz): x={ax:.3f}, y={ay:.3f}, yaw={ayaw:.3f}")
-            else:
-                # fallback
-                self.amcl_init_poses[rid] = (float(sx), float(sy), float(syaw))
-                print(f"[AMCL][WARN] turtle{rid} no amcl_init -> fallback to spawn as map init")
-
-            # --- GOALS (RViz/map) ---
+            # Goal pose
             gx, gy, gyaw = goal
             self.goal_poses[rid] = (float(gx), float(gy), float(gyaw))
             print(f"[GOAL] turtle{rid} goal(map/RViz): x={gx:.3f}, y={gy:.3f}, yaw={gyaw:.3f}")
+        
 
-    # ---------------- AMCL initialization (initialpose) ----------------
+    # ---------------- AMCL initialization ----------------
     def _init_initialpose_publishers(self):
         for sim_obj in self.robots:
             robot_id = int(sim_obj.model.id)
@@ -255,7 +206,7 @@ class Controller(Supervisor):
 
         now = self.ros_node.get_clock().now().to_msg()
 
-        for rid, (x, y, yaw) in self.amcl_init_poses.items():
+        for rid, (x, y, yaw) in self.init_poses.items():
             pubs = self.initpose_pubs.get(rid, [])
             if not pubs:
                 continue
@@ -318,6 +269,7 @@ class Controller(Supervisor):
 
         rclpy.spin_once(self.ros_node, timeout_sec=0.0)
 
+    # ---------------- Main loop ----------------
     def run(self):
         ts = int(CONFIG.get('time_step', 64))
         try:

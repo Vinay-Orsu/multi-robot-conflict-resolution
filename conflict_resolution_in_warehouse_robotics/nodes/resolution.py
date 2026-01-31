@@ -9,40 +9,26 @@ import numpy as np
 
 import rclpy
 from rclpy.node import Node
+from tf2_ros import Buffer, TransformListener
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from sensor_msgs.msg import LaserScan
 
 import cvxpy as cp
 
-# Your helpers (keep these)
-from conflict_resolution_in_warehouse_robotics.utils.math import quat_to_yaw, clamp
+# Local imports
+from conflict_resolution_in_warehouse_robotics.utils.types import NeighborState
+from conflict_resolution_in_warehouse_robotics.utils.math import quat_to_yaw, clamp, cross2
 
-
-@dataclass
-class NeighborState:
-    name: str
-    x: float
-    y: float
-    yaw: float
-    vx: float
-    vy: float
-    stamp_sec: float
-
-
-def cross2(a: np.ndarray, b: np.ndarray) -> float:
-    return float(a[0] * b[1] - a[1] * b[0])
-
-
-class LivePointFilterNode(Node):
+class ResolutionNode(Node):
     """
-    LIVEPOINT-style cmd_vel filter for differential drive:
+    Resolution cmd_vel filter for differential drive:
       - Safety constraints from lidar points (in base frame)
       - Optional liveness / yielding based on dominant neighbor selection
     """
 
     def __init__(self) -> None:
-        super().__init__("livepoint_filter")
+        super().__init__("resolution_node")
 
         # ---------- Parameters ----------
         # Safety
@@ -52,9 +38,9 @@ class LivePointFilterNode(Node):
 
         # Bounds
         self.declare_parameter("v_min", 0.0)
-        self.declare_parameter("v_max", 0.8)
-        self.declare_parameter("w_min", -2.5)
-        self.declare_parameter("w_max", 2.5)
+        self.declare_parameter("v_max", 0.31)
+        self.declare_parameter("w_min", -1.90)
+        self.declare_parameter("w_max", 1.90)
 
         # Objective weights
         self.declare_parameter("lambda_w", 0.25)
@@ -62,14 +48,14 @@ class LivePointFilterNode(Node):
         self.declare_parameter("rho_live", 1e4)
 
         # Lidar usage
-        self.declare_parameter("lidar_max_points", 32)     # max points used as safety constraints
-        self.declare_parameter("lidar_forward_only", False)  # if True, use only x>0 points
-        self.declare_parameter("lidar_min_range", 0.05)    # discard too-close readings
-        self.declare_parameter("lidar_max_range", 12.0)    # discard beyond this (also used if scan.range_max is inf)
+        self.declare_parameter("lidar_forward_arc_deg", 180)    # only use points within +/- this angle
+        self.declare_parameter("lidar_num_bins", 72)            # for angular binning
+        self.declare_parameter("lidar_max_points", 64)          # max points used as safety constraints
+        self.declare_parameter("lidar_range", 12.0)             # discard beyond this (also used if scan.range_max is inf)
 
         # Liveness (dominant neighbor / yielding)
         self.declare_parameter("enable_liveness", True)
-        self.declare_parameter("neighbor_names", [])       # list[str], e.g. ["turtle0","turtle1",...]
+        self.declare_parameter("neighbor_names", ["turtle0", "turtle1"])       # list[str], e.g. ["turtle0","turtle1",...]
         self.declare_parameter("deadlock_dist", 1.5)       # neighbor considered if within this distance
         self.declare_parameter("stale_neighbor_sec", 0.5)  # ignore old neighbor odom
         self.declare_parameter("hold_dominant_sec", 0.8)   # hysteresis: keep dominant neighbor for this long
@@ -81,17 +67,16 @@ class LivePointFilterNode(Node):
         self.declare_parameter("use_progress_deadlock", True)
         self.declare_parameter("progress_speed_thresh", 0.05)  # considered stuck if |v| below
         self.declare_parameter("progress_nom_thresh", 0.15)    # considered trying if v_nom above
-        self.declare_parameter("progress_time_sec", 0.6)       # both stuck for this long -> deadlock
+        self.declare_parameter("progress_time_sec", 0.6) 
 
         # ---------- Identify robot id ----------
-        rid_param = int(self.get_parameter("robot_id").value)
-        if rid_param >= 0:
-            self.robot_id = rid_param
-        else:
-            ns = self.get_namespace().strip("/")
-            # Common patterns: "/turtle0", "/robot1", "/tb3_2" etc.
-            # Best effort: extract trailing integer.
-            self.robot_id = self._extract_trailing_int(ns) if ns else 0
+        ns = self.get_namespace().strip("/")
+        self.robot_id = self._extract_trailing_int(ns) if ns else 0
+
+        # ---------- TF ----------
+        self.base_frame = f"{ns}/base_link" if ns else "base_link"
+        self.tf_buffer = Buffer()
+        self.tf_listener = TransformListener(self.tf_buffer, self)
 
         # ---------- State ----------
         self.latest_scan: Optional[LaserScan] = None
@@ -115,8 +100,8 @@ class LivePointFilterNode(Node):
         # neighbor odom subscriptions
         self._setup_neighbor_subs()
 
-        # timer (20 Hz)
-        self.timer = self.create_timer(0.05, self._step)
+        # timer (50 Hz)
+        self.timer = self.create_timer(0.02, self._step)
 
         self.get_logger().info(
             f"LivePointFilterNode started ns='{self.get_namespace()}' robot_id={self.robot_id}"
@@ -163,6 +148,11 @@ class LivePointFilterNode(Node):
 
         # Lidar points -> constraints
         pts = self._scan_to_points(self.latest_scan)
+        if pts is None:
+            return
+        else: 
+            dmin = float(np.min(np.linalg.norm(pts, axis=1)))
+            self.get_logger().info(f"pts={pts.shape[0]} dmin={dmin:.2f} min_x={pts[:,0].min():.2f}")
 
         # Liveness decision (dominant neighbor + yield flag)
         deadlock_on, yields, neighbor_v = self._liveness_decision(v_nom)
@@ -177,16 +167,36 @@ class LivePointFilterNode(Node):
             neighbor_v=neighbor_v,
         )
 
+        # TODO: test
+        if pts is not None and pts.shape[0] > 0:
+            dmin = float(np.min(np.linalg.norm(pts, axis=1)))
+            if dmin < 0.5:
+                w = float(clamp(w, -0.6, 0.6))
+
         # publish
         out = Twist()
         out.linear.x = float(v)
         out.angular.z = float(w)
         self.pub_cmd.publish(out)
 
-        # (Optional) occasional debug
         # self.get_logger().info(f"v_nom={v_nom:.2f} -> v={v:.2f} deadlock={deadlock_on} yields={yields} {status}")
 
     # ------------------ QP ------------------
+    def _safety_metrics(
+        self,
+        pts: np.ndarray,
+        delta_eff: float,
+        alpha: float,
+        v_test: float,
+        s_safe_test: float,
+    ):
+        if pts is None or pts.shape[0] == 0:
+            return None
+        
+        x = pts[:,0]; y = pts[:,1]
+        h = x*x + y*y - delta_eff*delta_eff
+        lhs = (-2.0*x)*v_test + s_safe_test + alpha*h
+        return float(np.min(np.sqrt(x*x+y*y))), float(np.min(h)), float(np.min(lhs))
 
     def _solve_qp(
         self,
@@ -235,7 +245,6 @@ class LivePointFilterNode(Node):
         ]
 
         # Safety constraints
-        # NOTE: This is the same point-cloud CBF inequality as in your Pygame code.
         for xk, yk in pts:
             hk = xk * xk + yk * yk - delta2
             constraints.append((-2.0 * xk) * v + s_safe >= -alpha * hk)
@@ -268,26 +277,71 @@ class LivePointFilterNode(Node):
         return v_out, w_out, prob.status
 
     # ------------------ Lidar processing ------------------
+    def _tf_scan_to_base(self, scan_frame: str) -> Optional[Tuple[float, float, float]]:
+        """
+        Provides transform from scan frame to base frame.
+        """
+        try:
+            tf = self.tf_buffer.lookup_transform(
+                target_frame=self.base_frame,
+                source_frame=scan_frame,
+                time=rclpy.time.Time()
+            )
+        except Exception as e:
+            self.get_logger().warn(f"TF lookup failed: {e}")
+            return None  # return unmodified
+        
+        #
+        t = tf.transform.translation
+        q = tf.transform.rotation
+        yaw = quat_to_yaw(q.x, q.y, q.z, q.w)
 
-    def _scan_to_points(self, scan: LaserScan) -> np.ndarray:
+        return float(t.x), float(t.y), float(yaw)
+    
+    def _angular_binning(self, angles: np.ndarray, ranges: np.ndarray, n_bins: int) -> Tuple[np.ndarray, np.ndarray]:
+        """
+        Bin values by angles into n_bins, taking min value per bin.
+
+        Args:
+            angles (np.ndarray): (N,) angles in radians.
+            ranges (np.ndarray): (N,) ranges to bin.
+            n_bins (int): Number of angular bins.
+
+        Returns:
+            Tuple[np.ndarray, np.ndarray]: (bin_angles, binned_ranges)
+        """
+        bin_edges = np.linspace(-math.pi, math.pi, n_bins + 1)
+        bins = np.digitize(angles, bin_edges) - 1
+        bins = np.clip(bins, 0, n_bins - 1)
+
+        binned_values = np.full((n_bins,), np.inf, dtype=np.float64)
+        for b, r in zip(bins, ranges):
+            if r < binned_values[b]:
+                binned_values[b] = r
+
+        bin_angles = 0.5 * (bin_edges[:-1] + bin_edges[1:])
+
+        return bin_angles, binned_values
+    
+    def _scan_to_points(self, scan: LaserScan) -> Optional[np.ndarray]:
         """
         Convert LaserScan to (M,2) points in robot frame.
 
         Uses:
           - finite ranges
-          - [lidar_min_range, lidar_max_range]
           - optional forward-only x>0
           - subsample to lidar_max_points via closest-distance
         """
         max_pts = int(self.get_parameter("lidar_max_points").value)
-        forward_only = bool(self.get_parameter("lidar_forward_only").value)
-        rmin = float(self.get_parameter("lidar_min_range").value)
-        rmax_use = float(self.get_parameter("lidar_max_range").value)
+        rmax_use = float(self.get_parameter("lidar_range").value)
+        n_bins = int(self.get_parameter("lidar_num_bins").value)
+        arc_deg = float(self.get_parameter("lidar_forward_arc_deg").value)
+        half_arc_rad = np.radians(arc_deg) / 2.0
 
         ranges = np.asarray(scan.ranges, dtype=np.float64)
         n = ranges.shape[0]
         if n == 0:
-            return np.zeros((0, 2), dtype=np.float64)
+            return None
 
         angles = scan.angle_min + np.arange(n, dtype=np.float64) * scan.angle_increment
 
@@ -295,29 +349,52 @@ class LivePointFilterNode(Node):
         ranges = ranges[finite]
         angles = angles[finite]
 
-        good = np.logical_and(ranges >= rmin, ranges <= rmax_use)
+        # Restrict to valid range
+        good = (ranges > 0.02) & (ranges <= rmax_use)
         ranges = ranges[good]
         angles = angles[good]
-
         if ranges.size == 0:
-            return np.zeros((0, 2), dtype=np.float64)
+            return None
+        
+        # Angular binning to reduce points
+        bin_angles, binned_ranges = self._angular_binning(angles, ranges, n_bins)
 
-        x = ranges * np.cos(angles)
-        y = ranges * np.sin(angles)
+        # Remove invalid bins
+        valid = np.isfinite(binned_ranges)
+        bin_angles = bin_angles[valid]
+        binned_ranges = binned_ranges[valid]
+        if binned_ranges.size == 0:
+            return None
 
-        if forward_only:
-            m = x > 0.0
-            x = x[m]
-            y = y[m]
-            if x.size == 0:
-                return np.zeros((0, 2), dtype=np.float64)
+        x_scan = binned_ranges * np.cos(bin_angles)
+        y_scan = binned_ranges * np.sin(bin_angles)
 
-        pts = np.stack([x, y], axis=1)
+        # Transform scan frame > base frame
+        scan_frame = scan.header.frame_id
+        tf = self._tf_scan_to_base(scan_frame)
+        if tf is None:
+            return None
+        
+        tx, ty, yaw = tf
+        c = math.cos(yaw)
+        s = math.sin(yaw)
 
-        # subsample: keep closest points
+        x_base = tx + c * x_scan - s * y_scan
+        y_base = ty + s * x_scan + c * y_scan
+
+        # Keep only points in front of robot
+        keep = x_base > 0.0  
+        x_base = x_base[keep]
+        y_base = y_base[keep]
+        if x_base.size == 0:
+            return None
+
+        pts = np.stack([x_base, y_base], axis=1)
+
+        # Keep closest max_pts points
         if pts.shape[0] > max_pts:
-            d2 = np.sum(pts * pts, axis=1)
-            idx = np.argsort(d2)[:max_pts]
+            dists = np.linalg.norm(pts, axis=1)
+            idx = np.argsort(dists)[:max_pts]
             pts = pts[idx]
 
         return pts
@@ -476,7 +553,7 @@ class LivePointFilterNode(Node):
 
 def main() -> None:
     rclpy.init()
-    node = LivePointFilterNode()
+    node = ResolutionNode()
     try:
         rclpy.spin(node)
     except KeyboardInterrupt:

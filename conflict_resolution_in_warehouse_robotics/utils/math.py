@@ -94,3 +94,17 @@ def yaw_to_quat(yaw: float) -> tuple[float, float, float, float]:
     cy = np.cos(yaw * 0.5)
     sy = np.sin(yaw * 0.5)
     return (0.0, 0.0, float(sy), float(cy))
+
+
+def cross2(a: np.ndarray, b: np.ndarray) -> float:
+    """
+    2D cross product of vectors a and b.
+
+    Args:
+        a (np.ndarray): 2D vector.
+        b (np.ndarray): 2D vector.
+
+    Returns:
+        float: Scalar cross product result.
+    """
+    return float(a[0] * b[1] - a[1] * b[0])

@@ -6,51 +6,47 @@ crossing_2:
   map: crossing_map.yaml
   robots:
     - id: 0
-      spawn: [0.00, 4.00, -1.57]
-      amcl_init: [0.00, 4.00, -1.57]
+      spawn: [0.00, 2.00, -1.57]
       goal: [0.00, -1.00, -1.57]
     - id: 1
-      spawn: [-4.00, 0.00, 0.00]
-      amcl_init: [-4.00, 0.00, 0.00]
+      spawn: [-2.00, 0.00, 0.00]
       goal: [1.00, 0.00, 0.00]
 
+# --------------------------
+# 2 robots: head-on corridor swap
+# --------------------------
 corridor_2:
   environment: corridor
   map: corridor_map.yaml
   robots:
     - id: 0
-      spawn: [-0.00343, 2.43, -1.57]
-      amcl_init: [-0.00343, 2.43, -1.57]
-      goal: [-0.0007, -2.5, 1.57]
+      spawn: [0.0, 2.5, -1.57]
+      goal: [0.0, -2.5, 1.57]
     - id: 1
-      spawn: [-0.0007, -2.5, 1.57]
-      amcl_init: [-0.0007, -2.5, 1.57]
-      goal: [-0.00343, 2.43, -1.57]
-
+      spawn: [0.0, -2.5, 1.57]
+      goal: [0.0, 2.5, -1.57]
+# --------------------------
+# 4 robots: 4-way crossing
+# --------------------------
 crossing_4:
   environment: crossing
   map: crossing_map.yaml
   robots:
     - id: 0
       spawn: [0.00, 4.00, -1.57]
-      amcl_init: [0.00, 4.00, -1.57]
       goal: [-0.03, -4.30, 1.57]
     - id: 1
       spawn: [-4.00, 0.00, 0.00]
-      amcl_init: [-4.00, 0.00, 0.02733]
       goal: [4.26,0.000087, -3.14]
     - id: 2
       spawn: [-0.03, -4.30, 1.57]
-      amcl_init: [-0.03, -4.30, 1.57]
       goal: [0.00, 4.00, -1.57]
     - id: 3
       spawn: [4.26, 0.0000087, -3.14]
-      amcl_init: [4.26,0.000087, -3.14]
       goal: [-4.00, 0.00, 0.02733]
 
-
-
-
+# --------------------------
+# 3 robots: t-junction loop
 # --------------------------
 t_junction_3:
   environment: t_junction
@@ -58,15 +54,12 @@ t_junction_3:
   robots:
     - id: 0
       spawn: [-0.0024, 7.00, -1.57]
-      amcl_init: [-0.0024, 7.00, -1.57]
       goal: [0.109, -7.06, 1.57]
     - id: 1
       spawn: [7.07, -0.00567, 1.56]
-      amcl_init: [7.07, -0.00567, 1.56]
       goal: [0.0, 0.0, 0.0]
     - id: 2
       spawn: [0.109, -7.06, 1.57]
-      amcl_init: [0.109, -7.06, 1.57]
       goal: [-0.0024, 7.00, -1.57]
 
 # --------------------------

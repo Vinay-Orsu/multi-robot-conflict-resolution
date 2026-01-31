@@ -1,22 +1,29 @@
 # Safety
-delta: 0.20
-alpha: 1.0
-tau: 0.10
+delta: 0.4
+alpha: 5.0
+tau: 0.20
 
 # QP weights
 lambda_w: 0.25
-rho_safe: 1e4
+rho_safe: 1e7
 rho_live: 1e4
 
 # LIDAR parameters
 lidar_range: 12.0
-lidar_fov: 360.0  # degrees
-lidar_num_rays: 361
-lidar_max_rays: 32
+lidar_forward_arc_deg: 180
+lidar_num_bins: 72
+lidar_max_points: 48
 
 # Liveness detection parameters
-enable_liveness: True
-deadlock_radius: 1.5
-deadlock_angle_thresh: 0.35
-deadlock_speed_thresh: 0.12
-kappa: 0.12
+enable_liveness: true
+deadlock_dist: 1.5
+stale_neighbor_sec: 0.5
+hold_dominant_sec: 0.8
+yield_speed: 0.03
+tie_break_lower_id: true
+
+# Progress-based deadlock parameters
+use_progress_deadlock: true
+progress_speed_thresh: 0.05
+progress_nom_thresh: 0.15
+progress_time_sec: 0.6

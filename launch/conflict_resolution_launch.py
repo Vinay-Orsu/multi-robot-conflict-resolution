@@ -79,6 +79,10 @@ def generate_launch_description():
     resolution_params = get_configurations('resolution')
     resolution_params['neighbor_names'] = robot_names
     resolution_params['use_sim_time'] = CONFIG['use_sim_time']
+    resolution_params['v_max'] = CONFIG['max_linear_vel']
+    resolution_params['v_min'] = CONFIG['min_linear_vel']
+    resolution_params['w_max'] = CONFIG['max_angular_vel']
+    resolution_params['w_min'] = CONFIG['min_angular_vel']
 
     resolution_nodes = []
     for i, ns in enumerate(robot_names):
