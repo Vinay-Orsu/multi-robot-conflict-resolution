@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
@@ -14,7 +13,8 @@ from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from sensor_msgs.msg import LaserScan
 
-import cvxpy as cp
+import osqp
+import scipy.sparse as sp
 
 # Local imports
 from conflict_resolution_in_warehouse_robotics.utils.types import NeighborState
@@ -46,6 +46,7 @@ class ResolutionNode(Node):
         self.declare_parameter("lambda_w", 0.25)
         self.declare_parameter("rho_safe", 1e4)
         self.declare_parameter("rho_live", 1e4)
+        self.declare_parameter("lookahead_L", 0.25)
 
         # Lidar usage
         self.declare_parameter("lidar_forward_arc_deg", 180)    # only use points within +/- this angle
@@ -104,7 +105,7 @@ class ResolutionNode(Node):
         self.timer = self.create_timer(0.02, self._step)
 
         self.get_logger().info(
-            f"LivePointFilterNode started ns='{self.get_namespace()}' robot_id={self.robot_id}"
+            f"Resolution Node started ns='{self.get_namespace()}' robot_id={self.robot_id}"
         )
 
     # ------------------ ROS callbacks ------------------
@@ -150,15 +151,15 @@ class ResolutionNode(Node):
         pts = self._scan_to_points(self.latest_scan)
         if pts is None:
             return
-        else: 
-            dmin = float(np.min(np.linalg.norm(pts, axis=1)))
-            self.get_logger().info(f"pts={pts.shape[0]} dmin={dmin:.2f} min_x={pts[:,0].min():.2f}")
+        # else: 
+        #     dmin = float(np.min(np.linalg.norm(pts, axis=1)))
+        #     self.get_logger().info(f"pts={pts.shape[0]} dmin={dmin:.2f} min_x={pts[:,0].min():.2f}")
 
         # Liveness decision (dominant neighbor + yield flag)
         deadlock_on, yields, neighbor_v = self._liveness_decision(v_nom)
 
         # Solve QP
-        v, w, status = self._solve_qp(
+        v, w, _, _ = self._solve_qp(
             pts=pts,
             v_nom=v_nom,
             w_nom=w_nom,
@@ -190,13 +191,29 @@ class ResolutionNode(Node):
         v_test: float,
         s_safe_test: float,
     ):
+        """
+        Compute safety metrics for diagnostics.
+
+        Returns:
+            d_min: float
+            delta_eff: float
+            min_h: float
+            s_safe: float
+            lhs_min: float
+        """
         if pts is None or pts.shape[0] == 0:
             return None
         
         x = pts[:,0]; y = pts[:,1]
         h = x*x + y*y - delta_eff*delta_eff
         lhs = (-2.0*x)*v_test + s_safe_test + alpha*h
-        return float(np.min(np.sqrt(x*x+y*y))), float(np.min(h)), float(np.min(lhs))
+
+        d_min = float(np.min(np.sqrt(x*x+y*y)))
+        min_h = float(np.min(h))
+        s_safe = float(s_safe_test)
+        lhs_min = float(np.min(lhs))
+
+        return d_min, delta_eff, min_h, s_safe, lhs_min
 
     def _solve_qp(
         self,
@@ -206,7 +223,7 @@ class ResolutionNode(Node):
         deadlock_on: bool,
         yields: bool,
         neighbor_v: float,
-    ) -> Tuple[float, float, str]:
+    ) -> Tuple[float, float, float, float]:
         """
         QP variables: v, w, s_safe>=0, s_live>=0
 
@@ -214,6 +231,17 @@ class ResolutionNode(Node):
         s.t.  (-2 xk) v + s_safe >= -alpha*(xk^2+yk^2 - delta_eff^2)   for all pts
               if deadlock_on and yields:  v - s_live <= yield_speed    (absolute cap)
               bounds on v,w
+
+        Args:
+            pts (np.ndarray): (M,2) lidar points in base frame
+            v_nom (float): nominal linear velocity
+            w_nom (float): nominal angular velocity
+            deadlock_on (bool): whether deadlock detection is active
+            yields (bool): whether this robot should yield
+            neighbor_v (float): dominant neighbor speed (for logging)
+
+        Returns:
+            Tuple[float, float, float, float]: (v, w, s_safe, s_live)
         """
         delta = float(self.get_parameter("delta").value)
         alpha = float(self.get_parameter("alpha").value)
@@ -227,54 +255,68 @@ class ResolutionNode(Node):
         lam_w = float(self.get_parameter("lambda_w").value)
         rho_safe = float(self.get_parameter("rho_safe").value)
         rho_live = float(self.get_parameter("rho_live").value)
+        lookahead_L = float(self.get_parameter("lookahead_L").value)
 
         yield_speed = float(self.get_parameter("yield_speed").value)
 
         delta_eff = delta + tau * max(0.0, v_nom)
-        delta2 = delta_eff * delta_eff
+        
+        P = sp.csc_matrix(np.diag([2.0, 2.0 * lam_w, 2.0 * rho_safe, 2.0 * rho_live]))
+        q = np.array([-2.0 * v_nom, -2.0 * lam_w * w_nom, 0.0, 0.0])
 
-        # decision variables
-        v = cp.Variable()
-        w = cp.Variable()
-        s_safe = cp.Variable(nonneg=True)
-        s_live = cp.Variable(nonneg=True)
+        A_rows = []
+        l = []
+        u = []
 
-        constraints = [
-            v >= v_min, v <= v_max,
-            w >= w_min, w <= w_max,
-        ]
+        # Safety constraints from lidar points
+        for (xk, yk) in pts:
+            rx = xk - lookahead_L
+            ry = yk
+            hk = rx*rx + ry*ry - delta_eff*delta_eff
+            A_rows.append([-2.0*rx, -2.0*lookahead_L*ry, 1.0, 0.0])
+            l.append(-alpha * hk)
+            u.append(np.inf)
 
-        # Safety constraints
-        for xk, yk in pts:
-            hk = xk * xk + yk * yk - delta2
-            constraints.append((-2.0 * xk) * v + s_safe >= -alpha * hk)
-
-        # Liveness (yield-only): absolute cap works even when everyone is stopped.
+        # Liveness / yielding constraint
         if deadlock_on and yields:
-            constraints.append(v - s_live <= yield_speed)
+            A_rows.append([1.0, 0.0, 0.0, -1.0])
+            l.append(-np.inf)
+            u.append(yield_speed)
 
-        objective = cp.Minimize(
-            cp.square(v - v_nom)
-            + lam_w * cp.square(w - w_nom)
-            + rho_safe * cp.square(s_safe)
-            + rho_live * cp.square(s_live)
-        )
+        # Bounds on v,w and slack variables
+        A_rows.append([1.0, 0.0, 0.0, 0.0])
+        l.append(v_min)
+        u.append(v_max)
 
-        prob = cp.Problem(objective, constraints)
+        A_rows.append([0.0, 1.0, 0.0, 0.0])
+        l.append(w_min)
+        u.append(w_max)
 
-        try:
-            prob.solve(solver=cp.OSQP, warm_start=True, verbose=False)
-        except Exception as e:
-            self.get_logger().warn(f"QP solve exception: {e}")
-            return 0.0, 0.0, "exception"
+        A_rows.append([0.0, 0.0, 1.0, 0.0])
+        l.append(0.0)
+        u.append(np.inf)
 
-        if prob.status not in ("optimal", "optimal_inaccurate") or v.value is None or w.value is None:
-            return 0.0, 0.0, prob.status
+        A_rows.append([0.0, 0.0, 0.0, 1.0])
+        l.append(0.0)
+        u.append(np.inf)
 
-        # clamp
-        v_out = float(clamp(float(v.value), v_min, v_max))
-        w_out = float(clamp(float(w.value), w_min, w_max))
-        return v_out, w_out, prob.status
+        A = sp.csc_matrix(np.array(A_rows, dtype=np.float64))
+        l = np.array(l, dtype=np.float64)
+        u = np.array(u, dtype=np.float64)
+
+        # Solve QP
+        solver = osqp.OSQP()
+        solver.setup(P=P, q=q, A=A, l=l, u=u, verbose=False, polish=False, eps_abs=1e-5, eps_rel=1e-5)
+        result = solver.solve()
+
+        if result.info.status_val not in (1, 2):  # optimal or suboptimal
+            self.get_logger().warn(f"QP failed: status {result.info.status_val}")
+            return 0.0, 0.0, 1e9, 1e9
+        
+        z = result.x
+        v = float(clamp(z[0], v_min, v_max))
+        w = float(clamp(z[1], w_min, w_max))
+        return v, w, z[2], z[3]
 
     # ------------------ Lidar processing ------------------
     def _tf_scan_to_base(self, scan_frame: str) -> Optional[Tuple[float, float, float]]:
@@ -403,44 +445,24 @@ class ResolutionNode(Node):
 
     def _liveness_decision(self, v_nom: float) -> Tuple[bool, bool, float]:
         """
+
+        Args: 
+
+
         Returns:
-          deadlock_on: bool
-          yields: bool (this robot should yield)
-          neighbor_speed: float (for logging; not essential if you use absolute yield cap)
+            deadlock_on: bool
+            yields: bool (this robot should yield)
+            neighbor_speed: float (for logging; not essential if you use absolute yield cap)
         """
         enable = bool(self.get_parameter("enable_liveness").value)
         if not enable or self.odom is None:
             return False, False, 0.0
 
-        # select dominant neighbor (with hysteresis)
+        # select dominant neighbor
         ok, dom_name, dom_speed = self._select_dominant_neighbor()
         if not ok or dom_name is None:
             self._stuck_time = 0.0
             return False, False, 0.0
-
-        # progress-based deadlock gating (recommended)
-        use_progress = bool(self.get_parameter("use_progress_deadlock").value)
-        if use_progress:
-            v_thresh = float(self.get_parameter("progress_speed_thresh").value)
-            nom_thresh = float(self.get_parameter("progress_nom_thresh").value)
-            t_req = float(self.get_parameter("progress_time_sec").value)
-
-            # approximate actual speed from odom twist
-            v_meas = float(self.odom.twist.twist.linear.x)
-            trying = v_nom > nom_thresh
-            stuck = abs(v_meas) < v_thresh
-
-            if trying and stuck:
-                self._stuck_time += 0.05  # timer period
-            else:
-                self._stuck_time = max(0.0, self._stuck_time - 0.10)
-
-            deadlock_on = (self._stuck_time >= t_req)
-        else:
-            deadlock_on = True
-
-        if not deadlock_on:
-            return False, False, dom_speed
 
         # tie-break: decide who yields
         yields = self._should_yield_to(dom_name)
@@ -448,6 +470,11 @@ class ResolutionNode(Node):
         return True, yields, dom_speed
 
     def _select_dominant_neighbor(self) -> Tuple[bool, Optional[str], float]:
+        """
+        Selects the dominant neighbor and returns it.
+
+        Returns:
+        """
         now = self._now_sec()
 
         deadlock_dist = float(self.get_parameter("deadlock_dist").value)
@@ -510,7 +537,7 @@ class ResolutionNode(Node):
         p = self.odom.pose.pose.position
         dx = n.x - float(p.x)
         dy = n.y - float(p.y)
-        return float(math.hypot(dx, dy))
+        return np.linalg.norm([dx, dy])
 
     # ------------------ Neighbor subscriptions ------------------
 
