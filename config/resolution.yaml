@@ -24,7 +24,7 @@ yield_speed: 0.03
 tie_break_lower_id: true
 
 # Progress-based deadlock parameters
-# use_progress_deadlock: false
-# progress_speed_thresh: 0.05
-# progress_nom_thresh: 0.15
-# progress_time_sec: 0.6
+use_progress_deadlock: true
+progress_speed_thresh: 0.05
+progress_nom_thresh: 0.15
+progress_time_sec: 0.6

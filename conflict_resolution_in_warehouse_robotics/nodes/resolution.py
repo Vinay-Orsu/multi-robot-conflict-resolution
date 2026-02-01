@@ -463,6 +463,31 @@ class ResolutionNode(Node):
         if not ok or dom_name is None:
             self._stuck_time = 0.0
             return False, False, 0.0
+        
+        # progress-based deadlock detection
+        use_progress = bool(self.get_parameter("use_progress_deadlock").value)
+        if use_progress:
+            speed_thresh = float(self.get_parameter("progress_speed_thresh").value)
+            nom_thresh = float(self.get_parameter("progress_nom_thresh").value)
+            time_thresh = float(self.get_parameter("progress_time_sec").value)
+
+            v_curr = 0.0
+            if self.odom is not None:
+                v_curr = float(self.odom.twist.twist.linear.x)
+
+            now = self._now_sec()
+            if abs(v_curr) < speed_thresh and abs(v_nom) > nom_thresh:
+                # considered stuck
+                self._stuck_time += 0.02  # timer period
+            else:
+                self._stuck_time = 0.0
+
+            if self._stuck_time >= time_thresh:
+                # deadlock detected
+                return True, self._should_yield_to(dom_name), dom_speed
+
+            # else: no deadlock
+            return False, False, dom_speed
 
         # tie-break: decide who yields
         yields = self._should_yield_to(dom_name)
