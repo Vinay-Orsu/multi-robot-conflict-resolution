@@ -14,6 +14,7 @@ from conflict_resolution_in_warehouse_robotics.environments.crossing import Cros
 from conflict_resolution_in_warehouse_robotics.environments.corridor import Corridor
 from conflict_resolution_in_warehouse_robotics.environments.t_junction import TJunction
 from conflict_resolution_in_warehouse_robotics.environments.warehouse import Warehouse
+from conflict_resolution_in_warehouse_robotics.environments.obstacles import Cuboid, TShape, Cylinder
 from conflict_resolution_in_warehouse_robotics.webots.turtlebot_webots import TurtlebotWebots
 from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config, load_yaml_config, SHARE
 from conflict_resolution_in_warehouse_robotics.utils.math import yaw_to_quat
@@ -77,6 +78,7 @@ class Controller(Supervisor):
         print(f"[INFO] Initializing scenario: {self.scenario_id}, robots: {self.n_robots}")
         self.initialize_viewpoint()
         self.initialize_environment()
+        self.initialize_obstacles()
         self.initialize_robots()
         print(f"[INFO] Scene generation complete.")
 
@@ -98,6 +100,32 @@ class Controller(Supervisor):
             raise ValueError(f"Unknown environment: {environment_name}")
 
         self.environment.initialize()
+        print(f"[SCENARIO] Initialized environment: {environment_name}")
+
+    def initialize_obstacles(self) -> None:
+        obstacles = self.scenario.get("obstacles", [])
+        for obs in obstacles:
+            obs_type = obs.get("type", "").lower()
+            name = obs.get("name", f"obstacle_{random.randint(0, 1e6)}")
+            pose = obs.get("pose", None)  # x, y, z, yaw
+            dimensions = obs.get("dimensions", None)
+
+            if pose is None or dimensions is None:
+                print(f"[WARNING] Obstacle {name} missing pose or dimensions, skipping.")
+                continue
+
+            if obs_type == "cuboid":
+                obstacle = Cuboid(name, pose, dimensions)
+            elif obs_type == "tshape":
+                obstacle = TShape(name, pose, dimensions)
+            elif obs_type == "cylinder":
+                obstacle = Cylinder(name, pose, dimensions)
+            else:
+                print(f"[WARNING] Unknown obstacle type: {obs_type}, skipping.")
+                continue
+
+            obstacle.spawn(self)
+            print(f"[SCENARIO] Spawned {obs_type} named '{name}' at {pose} with dimensions {dimensions}.")
 
     def initialize_robots(self) -> None:
         robots = self.scenario.get("robots", [])
