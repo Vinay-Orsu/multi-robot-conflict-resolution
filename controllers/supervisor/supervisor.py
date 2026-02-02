@@ -37,7 +37,7 @@ class Controller(Supervisor):
         self.scenario = load_yaml_config(scenario_path, key=self.scenario_id)
 
         # Scenario data
-        self.init_poses = {}    # robot_id -> (x, y, yaw)
+        self.init_poses = {}        # robot_id -> (x, y, yaw)
         self.goal_poses = {}        # robot_id -> (x, y, yaw)
 
         self.robots = []

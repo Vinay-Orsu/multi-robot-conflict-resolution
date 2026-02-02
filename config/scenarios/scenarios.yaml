@@ -6,11 +6,11 @@ crossing_2:
   map: crossing_map.yaml
   robots:
     - id: 0
-      spawn: [0.00, 2.00, -1.57]
-      goal: [0.00, -1.00, -1.57]
+      spawn: [0.0, 2.0, -1.57]
+      goal: [0.0, -1.0, -1.57]
     - id: 1
-      spawn: [-2.00, 0.00, 0.00]
-      goal: [1.00, 0.00, 0.00]
+      spawn: [-2.0, 0.0, 0.0]
+      goal: [1.0, 0.0, 0.0]
 
 # --------------------------
 # 2 robots: doorway pass
@@ -35,7 +35,6 @@ doorway_2:
   #     pose: [-1.0, 0.0, 0.0, 0.0]
   #     dimensions: [1.0, 0.5, 0.5]
 
-
 # --------------------------
 # 2 robots: head-on corridor swap
 # --------------------------
@@ -49,25 +48,23 @@ corridor_2:
     - id: 1
       spawn: [0.0, -2.5, 1.57]
       goal: [0.0, 2.5, -1.57]
+
 # --------------------------
-# 4 robots: 4-way crossing
+# 3 robots: 4-way crossing
 # --------------------------
-crossing_4:
+crossing_3:
   environment: crossing
   map: crossing_map.yaml
   robots:
     - id: 0
-      spawn: [0.00, 4.00, -1.57]
-      goal: [-0.03, -4.30, 1.57]
+      spawn: [0.0, 2.0, -1.57]
+      goal: [0.0, -1.0, -1.57]
     - id: 1
-      spawn: [-4.00, 0.00, 0.00]
-      goal: [4.26,0.000087, -3.14]
+      spawn: [-2.0, 0.0, 0.0]
+      goal: [1.0, 0.0, 0.0]
     - id: 2
-      spawn: [-0.03, -4.30, 1.57]
-      goal: [0.00, 4.00, -1.57]
-    - id: 3
-      spawn: [4.26, 0.0000087, -3.14]
-      goal: [-4.00, 0.00, 0.02733]
+      spawn: [0.0, -2.0, 1.57]
+      goal: [0.0, 1.0, 1.57]
 
 # --------------------------
 # 3 robots: t-junction loop
