@@ -108,7 +108,7 @@ class Controller(Supervisor):
 
         self.environment.initialize()
         if CONFIG.get('verbose', False):
-            print(f"[SCENARIO] Initialized environment: {environment_name}")
+            print(f"[INFO] Initialized environment: {environment_name}")
 
 
     def initialize_obstacles(self) -> None:
@@ -136,7 +136,7 @@ class Controller(Supervisor):
 
             obstacle.spawn(self)
             if CONFIG.get('verbose', False):
-                print(f"[SCENARIO] Spawned {obs_type} named '{name}' at {pose} with dimensions {dimensions}.")
+                print(f"[INFO] Spawned {obs_type} named '{name}' at {pose} with dimensions {dimensions}.")
 
             if dynamic:
                 node = self.getFromDef(name)
@@ -157,7 +157,7 @@ class Controller(Supervisor):
                 })
 
                 if CONFIG.get('verbose', False):
-                    print(f"[SCENARIO] Configured dynamic obstacle '{name}' moving along {axis}-axis at {speed} m/s within bounds {bounds}.")
+                    print(f"[INFO] Configured dynamic obstacle '{name}' moving along {axis}-axis at {speed} m/s within bounds {bounds}.")
 
 
     def initialize_robots(self) -> None:
@@ -188,7 +188,7 @@ class Controller(Supervisor):
             self.init_poses[rid] = (float(sx), float(sy), float(syaw))
     
             if CONFIG.get('verbose', False):
-                print(f"[INFO] turtle{rid} spawn (Webots/world): x={sx:.3f}, y={sy:.3f}, yaw={syaw:.3f}")
+                print(f"[INFO] turtle{rid} spawn: x={sx:.3f}, y={sy:.3f}, yaw={syaw:.3f}")
 
             # Simulation spawn
             robot_model = TurtlebotWebots(
@@ -209,7 +209,7 @@ class Controller(Supervisor):
             gx, gy, gyaw = goal
             self.goal_poses[rid] = (float(gx), float(gy), float(gyaw))
             if CONFIG.get('verbose', False):
-                print(f"[INFO] turtle{rid} goal(map/RViz): x={gx:.3f}, y={gy:.3f}, yaw={gyaw:.3f}")
+                print(f"[INFO] turtle{rid} goal: x={gx:.3f}, y={gy:.3f}, yaw={gyaw:.3f}")
         
 
     def _step_dynamic_obstacles(self) -> None:
@@ -390,7 +390,7 @@ class Controller(Supervisor):
             while self.step(ts) != -1:
                 if self.dynamic_obstacles:
                     self._step_dynamic_obstacles()
-                    
+
                 # 1) First ensure AMCL init is set
                 if not self._initialposes_published:
                     self.publish_initialposes_reliably()

@@ -28,3 +28,12 @@ use_progress_deadlock: true
 progress_speed_thresh: 0.05
 progress_nom_thresh: 0.15
 progress_time_sec: 0.6
+
+# Communication Outage
+outage_use_prediction: true
+outage_use_lidar_proxy: true
+predict_max_sec: 2.0
+lidar_proxy_dist: 2.0
+lidar_min_points: 5
+lidar_proxy_cluster_eps: 0.3
+lidar_proxy_max_range: 3.0

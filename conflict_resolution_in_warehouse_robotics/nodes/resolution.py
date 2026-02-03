@@ -6,6 +6,7 @@ from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
+from conflict_resolution_in_warehouse_robotics.webots.turtlebot_webots import CONFIG
 import rclpy
 from rclpy.node import Node
 from tf2_ros import Buffer, TransformListener
@@ -15,10 +16,14 @@ from sensor_msgs.msg import LaserScan
 
 import osqp
 import scipy.sparse as sp
+from sklearn.cluster import DBSCAN
 
 # Local imports
+from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config
 from conflict_resolution_in_warehouse_robotics.utils.types import NeighborState
 from conflict_resolution_in_warehouse_robotics.utils.math import quat_to_yaw, clamp, cross2
+
+CONFIG = get_params_config()
 
 class ResolutionNode(Node):
     """
@@ -64,11 +69,21 @@ class ResolutionNode(Node):
         self.declare_parameter("tie_break_low_id_wins", True)  # deterministic priority by robot_id
         self.declare_parameter("robot_id", -1)             # set explicitly if you don't use namespace parsing
 
-        # Optional: progress-based deadlock trigger
+        # Progress-based deadlock trigger
         self.declare_parameter("use_progress_deadlock", True)
         self.declare_parameter("progress_speed_thresh", 0.05)  # considered stuck if |v| below
         self.declare_parameter("progress_nom_thresh", 0.15)    # considered trying if v_nom above
         self.declare_parameter("progress_time_sec", 0.6) 
+
+        # Communication Outage Handling
+        self.declare_parameter("outage_use_prediction", True) 
+        self.declare_parameter("outage_use_lidar_proxy", True)
+        self.declare_parameter("predict_max_sec", 2.0)
+        self.declare_parameter("lidar_proxy_dist", 2.0)
+        self.declare_parameter("lidar_min_points", 5)
+        self.declare_parameter("lidar_proxy_cluster_eps", 0.3)
+        self.declare_parameter("lidar_proxy_max_range", 3.0)
+
 
         # ---------- Identify robot id ----------
         ns = self.get_namespace().strip("/")
@@ -85,6 +100,7 @@ class ResolutionNode(Node):
         self.odom: Optional[Odometry] = None
 
         self.neighbors: Dict[str, NeighborState] = {}
+        self._pred_neighbors: Dict[str, NeighborState] = {}
         self._dominant_neighbor: Optional[str] = None
         self._dominant_until: float = 0.0
 
@@ -99,7 +115,10 @@ class ResolutionNode(Node):
         self.pub_cmd = self.create_publisher(Twist, "cmd_vel_filtered", 10)
 
         # neighbor odom subscriptions
-        self._setup_neighbor_subs()
+        if not CONFIG.get("sim_communication_outage", False):
+            self._setup_neighbor_subs()
+        elif CONFIG.get("verbose", False):
+            self.get_logger().info("Simulated communication outage enabled; neighbor subs disabled.")
 
         # timer (50 Hz)
         self.timer = self.create_timer(0.02, self._step)
@@ -156,7 +175,7 @@ class ResolutionNode(Node):
         #     self.get_logger().info(f"pts={pts.shape[0]} dmin={dmin:.2f} min_x={pts[:,0].min():.2f}")
 
         # Liveness decision (dominant neighbor + yield flag)
-        deadlock_on, yields, neighbor_v = self._liveness_decision(v_nom)
+        deadlock_on, yields, neighbor_v = self._liveness_decision(v_nom, pts)
 
         # Solve QP
         v, w, _, _ = self._solve_qp(
@@ -443,11 +462,13 @@ class ResolutionNode(Node):
 
     # ------------------ Liveness ------------------
 
-    def _liveness_decision(self, v_nom: float) -> Tuple[bool, bool, float]:
+    def _liveness_decision(self, v_nom: float, pts_base: np.ndarray) -> Tuple[bool, bool, float]:
         """
+        Decide on deadlock and yielding.
 
         Args: 
-
+            v_nom (float): nominal linear velocity
+            pts_base (np.ndarray): (M,2) lidar points in base frame
 
         Returns:
             deadlock_on: bool
@@ -459,7 +480,7 @@ class ResolutionNode(Node):
             return False, False, 0.0
 
         # select dominant neighbor
-        ok, dom_name, dom_speed = self._select_dominant_neighbor()
+        ok, dom_name, dom_speed = self._select_dominant_neighbor(pts_base)
         if not ok or dom_name is None:
             self._stuck_time = 0.0
             return False, False, 0.0
@@ -493,28 +514,156 @@ class ResolutionNode(Node):
         yields = self._should_yield_to(dom_name)
 
         return True, yields, dom_speed
+    
+    def _get_neighbor_state(self, name: str) -> Optional[NeighborState]:
+        """
+        Get neighbor state, using prediction if enabled and needed.
+        """
+        n = self.neighbors.get(name)
+        now = self._now_sec()
 
-    def _select_dominant_neighbor(self) -> Tuple[bool, Optional[str], float]:
+        stale_sec = float(self.get_parameter("stale_neighbor_sec").value)
+
+        # first: check if fresh
+        if n and (now - n.stamp_sec) <= stale_sec:
+            return n
+        
+        # else: consider prediction
+        if bool(self.get_parameter("outage_use_prediction").value):
+            max_sec = float(self.get_parameter("predict_max_sec").value)
+            dt = now - n.stamp_sec
+
+            if dt <= 0.0 or dt > max_sec:
+                return None
+            
+            # Constant velocity prediction
+            pred_x = n.x + n.vx * dt
+            pred_y = n.y + n.vy * dt
+            pred_yaw = n.yaw  # assume constant heading
+
+            return NeighborState(
+                name=n.name,
+                x=pred_x,
+                y=pred_y,
+                yaw=pred_yaw,
+                vx=n.vx,
+                vy=n.vy,
+                stamp_sec=now,
+            )
+
+
+    def _lidar_proxy_neighbor(self, pts_base: np.ndarray) -> Optional[NeighborState]:
+        """
+        Use lidar points to create a proxy neighbor state. Cluster points and take closest cluster centroid.
+        
+        Returns: 
+            Optional[NeighborState]: The proxy neighbor state, or None if no valid cluster found.
+        """
+        if self.odom is None or pts_base is None or pts_base.shape[0] == 0:
+            return None
+        
+        max_r = float(self.get_parameter("lidar_proxy_max_range").value)
+        eps = float(self.get_parameter("lidar_proxy_cluster_eps").value)
+        min_pts = int(self.get_parameter("lidar_min_points").value)
+        consider_dist = float(self.get_parameter("lidar_proxy_dist").value)
+
+        # Only keep close points
+        dists = np.linalg.norm(pts_base, axis=1)
+        close = pts_base[dists <= max_r]
+        if close.shape[0] < min_pts:
+            return None
+        
+        # Clustering
+        clustering = DBSCAN(eps=eps, min_samples=min_pts).fit(close)
+        labels = clustering.labels_
+        unique_labels = set(labels)
+        if -1 in unique_labels:
+            unique_labels.remove(-1)  # remove noise label
+        if not unique_labels:
+            return None
+        
+        # Find closest cluster centroid
+        best_centroid = None
+        best_dist = float("inf")
+        for label in unique_labels:
+            cluster_pts = close[labels == label]
+            centroid = np.mean(cluster_pts, axis=0)
+            dist = np.linalg.norm(centroid)
+            if dist < best_dist and dist <= consider_dist:
+                best_dist = dist
+                best_centroid = centroid
+
+        if best_centroid is None:
+            return None
+        
+        # base -> world using odom
+        p = self.odom.pose.pose.position
+        q = self.odom.pose.pose.orientation
+        yaw = quat_to_yaw(q.x, q.y, q.z, q.w)
+        c = math.cos(yaw)
+        s = math.sin(yaw)
+
+        wx = float(p.x) + c * best_centroid[0] - s * best_centroid[1]
+        wy = float(p.y) + s * best_centroid[0] + c * best_centroid[1]
+
+        now = self._now_sec()
+        key = "lidar_proxy"
+        prev = self._pred_neighbors.get(key)
+
+        vx = 0.0
+        vy = 0.0
+        if prev is not None:
+            dt = now - prev.stamp_sec
+            if dt > 0.0:
+                vx = (wx - prev.x) / dt
+                vy = (wy - prev.y) / dt
+
+        proxy = NeighborState(
+            name=key,
+            x=wx,
+            y=wy,
+            yaw=0.0,
+            vx=vx,
+            vy=vy,
+            stamp_sec=now,
+        )
+        self._pred_neighbors[key] = proxy
+        return proxy
+
+
+    def _select_dominant_neighbor(self, pts_base: np.ndarray) -> Tuple[bool, Optional[str], float]:
         """
         Selects the dominant neighbor and returns it.
 
+        Priotity:
+          1) existing dominant if still valid (hysteresis)
+          2) closest neighbor within deadlock_dist
+          3) If sim_comm_outage: fallback to lidar proxy neighbor if enabled and no real neighbor available
+
+        Args:
+            pts_base (np.ndarray): (M,2) lidar points in base frame
+
         Returns:
+            bool: whether a dominant neighbor is selected
+            Optional[str]: dominant neighbor name
+            float: dominant neighbor speed
         """
         now = self._now_sec()
 
         deadlock_dist = float(self.get_parameter("deadlock_dist").value)
         stale_sec = float(self.get_parameter("stale_neighbor_sec").value)
         hold_sec = float(self.get_parameter("hold_dominant_sec").value)
+        use_proxy = bool(self.get_parameter("outage_use_lidar_proxy").value)
 
-        # Hysteresis: keep current dominant neighbor if still valid
+        # 1. Hysteresis: keep current dominant neighbor if still valid
         if self._dominant_neighbor and now < self._dominant_until:
-            n = self.neighbors.get(self._dominant_neighbor)
+            n = self._get_neighbor_state(self._dominant_neighbor) if self._dominant_neighbor else None
             if n and (now - n.stamp_sec) <= stale_sec:
                 d = self._dist_to_neighbor(n)
                 if d <= deadlock_dist:
                     return True, self._dominant_neighbor, float(math.hypot(n.vx, n.vy))
 
-        # else: search for closest neighbor within deadlock_dist
+        # 2. Search for closest neighbor within deadlock_dist
         if not self.neighbors:
             return False, None, 0.0
 
@@ -522,7 +671,8 @@ class ResolutionNode(Node):
         best_d = float("inf")
         best_speed = 0.0
 
-        for name, n in self.neighbors.items():
+        for name in self.neighbors.keys():
+            n = self._get_neighbor_state(name)
             if (now - n.stamp_sec) > stale_sec:
                 continue
             d = self._dist_to_neighbor(n)
@@ -531,14 +681,24 @@ class ResolutionNode(Node):
                 best_name = name
                 best_speed = float(math.hypot(n.vx, n.vy))
 
-        if best_name is None:
-            self._dominant_neighbor = None
-            self._dominant_until = 0.0
-            return False, None, 0.0
+        if best_name is not None:
+            self._dominant_neighbor = best_name
+            self._dominant_until = now + hold_sec
+            return True, best_name, best_speed
 
-        self._dominant_neighbor = best_name
-        self._dominant_until = now + hold_sec
-        return True, best_name, best_speed
+        # 3. If sim_comm_outage: fallback to lidar proxy neighbor if enabled
+        if use_proxy:
+            proxy = self._lidar_proxy_neighbor(pts_base)
+            if proxy is not None:
+                self._pred_neighbors[proxy.name] = proxy
+                self._dominant_neighbor = proxy.name
+                self._dominant_until = now + hold_sec
+                speed = float(math.hypot(proxy.vx, proxy.vy))
+                return True, proxy.name, speed
+                
+        self._dominant_neighbor = None
+        self._dominant_until = 0.0
+        return False, None, 0.0
 
     def _should_yield_to(self, neighbor_name: str) -> bool:
         """
@@ -546,6 +706,10 @@ class ResolutionNode(Node):
         Default: lower robot_id wins -> higher yields.
         """
         tie_low_wins = bool(self.get_parameter("tie_break_low_id_wins").value)
+
+        if neighbor_name == "lidar_proxy":
+            # always yield to lidar proxy neighbor
+            return True
 
         # Best-effort extraction of neighbor id from its name (e.g. "turtle3", "robot2")
         j_id = self._extract_trailing_int(neighbor_name)
