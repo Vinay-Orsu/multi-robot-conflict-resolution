@@ -760,11 +760,11 @@ class TurtlebotController(Robot, Node):
             use_nominal = (now - self.last_nom_time) <= self.cmd_timeout
 
             if use_filtered:
-                self.get_logger().info(f"Using filtered: v={self.nom_v:.2f} -> {self.fil_v:.2f} w={self.nom_w:.2f} -> {self.fil_w:.2f}")
+                # self.get_logger().info(f"Using filtered: v={self.nom_v:.2f} -> {self.fil_v:.2f} w={self.nom_w:.2f} -> {self.fil_w:.2f}")
                 v_exec = self.fil_v
                 w_exec = self.fil_w
             elif use_nominal:
-                self.get_logger().info(f"Using nominal")
+                # self.get_logger().info(f"Using nominal")
                 v_exec = self.nom_v
                 w_exec = self.nom_w
             else:

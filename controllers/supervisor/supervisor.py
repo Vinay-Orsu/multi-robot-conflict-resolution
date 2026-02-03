@@ -45,6 +45,8 @@ class Controller(Supervisor):
         self.robot_controller_name = CONFIG.get('robot_controller', 'turtlebot_controller')
         self.robot_radius = float(CONFIG.get('robot_radius', 0.175))
 
+        self.dynamic_obstacles = []
+
         self._generate_scene()
 
         # ---- ROS2 init ----
@@ -74,16 +76,21 @@ class Controller(Supervisor):
         self._init_initialpose_publishers()
         self._init_goal_publishers()
 
+
     def _generate_scene(self) -> None:
-        print(f"[INFO] Initializing scenario: {self.scenario_id}, robots: {self.n_robots}")
+        if CONFIG.get('verbose', False):
+            print(f"[INFO] Initializing scenario: {self.scenario_id}, robots: {self.n_robots}")
         self.initialize_viewpoint()
         self.initialize_environment()
         self.initialize_obstacles()
         self.initialize_robots()
-        print(f"[INFO] Scene generation complete.")
+        if CONFIG.get('verbose', False):
+            print(f"[INFO] Scene generation complete.")
+
 
     def initialize_viewpoint(self) -> None:
         pass
+
 
     def initialize_environment(self) -> None:
         environment_name = self.scenario.get('environment', "")
@@ -100,7 +107,9 @@ class Controller(Supervisor):
             raise ValueError(f"Unknown environment: {environment_name}")
 
         self.environment.initialize()
-        print(f"[SCENARIO] Initialized environment: {environment_name}")
+        if CONFIG.get('verbose', False):
+            print(f"[SCENARIO] Initialized environment: {environment_name}")
+
 
     def initialize_obstacles(self) -> None:
         obstacles = self.scenario.get("obstacles", [])
@@ -109,23 +118,47 @@ class Controller(Supervisor):
             name = obs.get("name", f"obstacle_{random.randint(0, 1e6)}")
             pose = obs.get("pose", None)  # x, y, z, yaw
             dimensions = obs.get("dimensions", None)
+            dynamic = obs.get("dynamic", False)
 
             if pose is None or dimensions is None:
                 print(f"[WARNING] Obstacle {name} missing pose or dimensions, skipping.")
                 continue
 
             if obs_type == "cuboid":
-                obstacle = Cuboid(name, pose, dimensions)
+                obstacle = Cuboid(name, pose, dimensions, dynamic)
             elif obs_type == "tshape":
-                obstacle = TShape(name, pose, dimensions)
+                obstacle = TShape(name, pose, dimensions, dynamic)
             elif obs_type == "cylinder":
-                obstacle = Cylinder(name, pose, dimensions)
+                obstacle = Cylinder(name, pose, dimensions, dynamic)
             else:
                 print(f"[WARNING] Unknown obstacle type: {obs_type}, skipping.")
                 continue
 
             obstacle.spawn(self)
-            print(f"[SCENARIO] Spawned {obs_type} named '{name}' at {pose} with dimensions {dimensions}.")
+            if CONFIG.get('verbose', False):
+                print(f"[SCENARIO] Spawned {obs_type} named '{name}' at {pose} with dimensions {dimensions}.")
+
+            if dynamic:
+                node = self.getFromDef(name)
+                if node is None:
+                    print(f"[WARNING] Could not find DEF '{name}' for dynamic obstacle.")
+                    continue
+
+                axis = obs.get("axis", "x")  # movement axis
+                speed = obs.get("speed", 0.1)  # m/s
+                bounds = obs.get("bounds", [-1.0, 1.0])  # movement bounds along axis
+
+                self.dynamic_obstacles.append({
+                    "name": name,
+                    "node": node,
+                    "axis": axis,
+                    "speed": speed,
+                    "bounds": bounds
+                })
+
+                if CONFIG.get('verbose', False):
+                    print(f"[SCENARIO] Configured dynamic obstacle '{name}' moving along {axis}-axis at {speed} m/s within bounds {bounds}.")
+
 
     def initialize_robots(self) -> None:
         robots = self.scenario.get("robots", [])
@@ -153,8 +186,9 @@ class Controller(Supervisor):
                 syaw += yaw_rad
 
             self.init_poses[rid] = (float(sx), float(sy), float(syaw))
-
-            print(f"[SCENARIO] turtle{rid} spawn (Webots/world): x={sx:.3f}, y={sy:.3f}, yaw={syaw:.3f}")
+    
+            if CONFIG.get('verbose', False):
+                print(f"[INFO] turtle{rid} spawn (Webots/world): x={sx:.3f}, y={sy:.3f}, yaw={syaw:.3f}")
 
             # Simulation spawn
             robot_model = TurtlebotWebots(
@@ -174,8 +208,38 @@ class Controller(Supervisor):
             # Goal pose
             gx, gy, gyaw = goal
             self.goal_poses[rid] = (float(gx), float(gy), float(gyaw))
-            print(f"[GOAL] turtle{rid} goal(map/RViz): x={gx:.3f}, y={gy:.3f}, yaw={gyaw:.3f}")
+            if CONFIG.get('verbose', False):
+                print(f"[INFO] turtle{rid} goal(map/RViz): x={gx:.3f}, y={gy:.3f}, yaw={gyaw:.3f}")
         
+
+    def _step_dynamic_obstacles(self) -> None:
+        for obs in self.dynamic_obstacles:
+            node = obs["node"]
+            axis = obs["axis"]
+            speed = obs["speed"]
+            bounds = obs["bounds"]
+
+            # Get current position
+            pos = node.getField("translation").getSFVec3f()
+            x, y, z = float(pos[0]), float(pos[1]), float(pos[2])
+
+            if axis == "x":
+                coord = x
+            elif axis == "y":
+                coord = y
+            else:
+                print(f"[WARNING] Unknown axis '{axis}' for dynamic obstacle '{obs['name']}', skipping.")
+                continue
+
+            if coord < bounds[0] or coord > bounds[1]:
+                speed = -speed  # Reverse direction
+                obs["speed"] = speed
+
+            vx = speed if axis == "x" else 0.0
+            vy = speed if axis == "y" else 0.0
+
+            node.setVelocity([vx, vy, 0.0, 0.0, 0.0, 0.0])
+
 
     # ---------------- AMCL initialization ----------------
     def _init_initialpose_publishers(self):
@@ -190,9 +254,11 @@ class Controller(Supervisor):
             pubs = []
             for t in topics:
                 pubs.append(self.ros_node.create_publisher(PoseWithCovarianceStamped, t, 10))
-                print(f"[AMCL] Will publish initialpose on: {t}")
+                if CONFIG.get('verbose', False):
+                    print(f"[AMCL] Will publish initialpose on: {t}")
 
             self.initpose_pubs[robot_id] = pubs
+
 
     def _init_goal_publishers(self):
         for sim_obj in self.robots:
@@ -201,7 +267,9 @@ class Controller(Supervisor):
             # Nav2 commonly listens to goal_pose (PoseStamped)
             topic = f"/turtle{robot_id}/goal_pose"
             self.goal_pubs[robot_id] = self.ros_node.create_publisher(PoseStamped, topic, 10)
-            print(f"[GOAL] Will publish goal on: {topic}")
+            if CONFIG.get('verbose', False):
+                print(f"[AMCL] Will publish goal on: {topic}")
+
 
     def _make_initialpose_msg(self, x: float, y: float, yaw: float) -> PoseWithCovarianceStamped:
         msg = PoseWithCovarianceStamped()
@@ -224,6 +292,7 @@ class Controller(Supervisor):
         msg.pose.covariance = cov
         return msg
 
+
     def _make_goal_msg(self, x: float, y: float, yaw: float) -> PoseStamped:
         msg = PoseStamped()
         msg.header.frame_id = "map"
@@ -238,6 +307,7 @@ class Controller(Supervisor):
         msg.pose.orientation.z = qz
         msg.pose.orientation.w = qw
         return msg
+
 
     def publish_initialposes_reliably(self):
         if self._initialposes_published:
@@ -257,15 +327,18 @@ class Controller(Supervisor):
                 pub.publish(msg)
 
         if self._initialpose_sent_count == 0:
-            print(f"[AMCL] Publishing initialposes {self._initialpose_repeats} times...")
+            if CONFIG.get('verbose', False):
+                print(f"[AMCL] Publishing initialposes {self._initialpose_repeats} times...")
 
         self._initialpose_sent_count += 1
 
         if self._initialpose_sent_count >= self._initialpose_repeats:
             self._initialposes_published = True
-            print("[AMCL] Done publishing initialposes repeatedly.")
+            if CONFIG.get('verbose', False):
+                print("[AMCL] Done publishing initialposes repeatedly.")
 
         rclpy.spin_once(self.ros_node, timeout_sec=0.0)
+
 
     def publish_goals_reliably(self):
         """
@@ -298,13 +371,15 @@ class Controller(Supervisor):
             return
 
         if self._goal_sent_count == 0:
-            print(f"[GOAL] Publishing goals {self._goal_repeats} times...")
+            if CONFIG.get('verbose', False):
+                print(f"[GOAL] Publishing goals {self._goal_repeats} times...")
 
         self._goal_sent_count += 1
 
         if self._goal_sent_count >= self._goal_repeats:
             self._goals_published = True
-            print("[GOAL] Done publishing goals repeatedly.")
+            if CONFIG.get('verbose', False):
+                print("[GOAL] Done publishing goals repeatedly.")
 
         rclpy.spin_once(self.ros_node, timeout_sec=0.0)
 
@@ -313,6 +388,9 @@ class Controller(Supervisor):
         ts = int(CONFIG.get('time_step', 64))
         try:
             while self.step(ts) != -1:
+                if self.dynamic_obstacles:
+                    self._step_dynamic_obstacles()
+                    
                 # 1) First ensure AMCL init is set
                 if not self._initialposes_published:
                     self.publish_initialposes_reliably()

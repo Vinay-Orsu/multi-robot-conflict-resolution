@@ -4,6 +4,7 @@ random_spawn: true               # ignore scenario and spawn robots randomly
 nav: true                        # use map + nav2
 slam: false
 rviz: true
+verbose: true
 
 # --------------------------------- FIXED PARAMETERS --------------------------------------- #
 world: supervised_world.wbt

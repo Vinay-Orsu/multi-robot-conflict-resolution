@@ -2,11 +2,13 @@ from abc import ABC, abstractmethod
 from shapely.geometry import Polygon
 
 
-class StaticObstacle(ABC):
-    def __init__(self, name: str, pose: list, dimensions: list):
+class Obstacle(ABC):
+    def __init__(self, name: str, pose: list, dimensions: list, dynamic: bool = False) -> None:
         self.name = name
-        self.initial_pose = [pose[0], pose[1], pose[2], pose[3]]
+        self.initial_pose = pose  # [x, y, yaw]
         self.dimensions = dimensions
+        self.dynamic = dynamic
+        self.density = 100  # kg/m^3
 
     def get_name(self) -> str:
         """
@@ -49,37 +51,63 @@ class StaticObstacle(ABC):
         raise NotImplementedError("Subclasses should implement this method.")
 
 
-class Cuboid(StaticObstacle):
+class Cuboid(Obstacle):
     def get_object_string(self) -> str:
         length, width, height = self.dimensions
-        x, y, z, angle = self.initial_pose
+        x, y, angle = self.initial_pose
+        z = height / 2.0
+
+        physics_string = 'physics NULL'
+        if self.dynamic:
+            mass = self.density * length * width * height
+            physics_string = 'physics Physics { density ' + str(self.density) + ' }'
+
         return 'DEF ' + self.name + ' SolidBox {' + \
                ' appearance PBRAppearance {baseColor 0 0 0 metalness 0 roughness 0.5} ' + \
                ' translation ' + str(x) + ' ' + str(y) + ' ' + str(z) + \
-               ' rotation 0 0 1 ' + str(angle) + ' size ' + str(length) + ' ' + str(width) + ' ' + str(height) + ' }'
+               ' rotation 0 0 1 ' + str(angle) + ' size ' + str(length) + ' ' + str(width) + ' ' + str(height) + \
+               ' ' + physics_string + ' }'
                
 
-class TShape(StaticObstacle):
+class TShape(Obstacle):
     def get_object_string(self) -> str:
         top_length, top_width, stem_width, stem_length, height = self.dimensions
-        x, y, z, angle = self.initial_pose
+        x, y, angle = self.initial_pose
+        z = height / 2.0
+
+        physics_string = 'physics NULL'
+        if self.dynamic:
+            volume = (top_length * top_width * height) + (stem_width * stem_length * height)
+            mass = self.density * volume
+            physics_string = 'physics Physics { mass ' + str(mass) + ' }'
+
         return 'DEF ' + self.name + ' SolidTShape {' + \
                ' translation ' + str(x) + ' ' + str(y) + ' ' + str(z) + \
                ' rotation 0 0 1 ' + str(angle) + \
                ' appearance PBRAppearance {baseColor 0 0 0 metalness 0 roughness 0.5} ' + \
                ' topSize ' + str(top_length) + ' ' + str(top_width) + ' ' + str(height) + \
-               ' stemSize ' + str(stem_width) + ' ' + str(stem_length) + ' ' + str(height) + ' }'
+               ' stemSize ' + str(stem_width) + ' ' + str(stem_length) + ' ' + str(height) + \
+               ' ' + physics_string + ' }'
 
 
-class Cylinder(StaticObstacle):
+class Cylinder(Obstacle):
     def get_object_string(self) -> str:
         radius, height = self.dimensions
-        x, y, z, angle = self.initial_pose
+        x, y, angle = self.initial_pose
+        z = height / 2.0
+
+        physics_string = 'physics NULL'
+        if self.dynamic:
+            volume = 3.14159 * (radius ** 2) * height
+            mass = self.density * volume
+            physics_string = 'physics Physics { mass ' + str(mass) + ' }'
+
         return 'DEF ' + self.name + ' SolidCylinder {' + \
                ' translation ' + str(x) + ' ' + str(y) + ' ' + str(z) + \
                ' rotation 0 0 1 ' + str(angle) + \
                ' appearance PBRAppearance {baseColor 0 0 0 metalness 0 roughness 0.5} ' + \
-               ' radius ' + str(radius) + ' height ' + str(height) + ' }'
+               ' radius ' + str(radius) + ' height ' + str(height) + \
+               ' ' + physics_string + ' }'
 
     
     
