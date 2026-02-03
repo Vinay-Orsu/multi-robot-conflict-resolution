@@ -134,13 +134,24 @@ class Controller(Supervisor):
         for robot in robots:
             rid = int(robot["id"])
             spawn = robot.get("spawn", None)
-            amcl_init = robot.get("amcl_init", None)
             goal = robot.get("goal", None)
 
             # Spawn pose
             if spawn is None or (not isinstance(spawn, list)) or len(spawn) != 3:
                 raise ValueError(f"Robot {rid} must have spawn: [x,y,yaw]")
             sx, sy, syaw = spawn
+
+            if CONFIG.get('random_spawn', False):
+                # Deviate spawn within a radius and angle
+                radius = float(CONFIG.get('spawn_radius', 0.2))
+                yaw_deg = float(CONFIG.get('spawn_yaw', 30))
+                yaw_rad = np.radians(random.uniform(-yaw_deg, yaw_deg))
+                angle = random.uniform(0, 2 * np.pi)
+                dist = random.uniform(0, radius)
+                sx += dist * np.cos(angle)
+                sy += dist * np.sin(angle)
+                syaw += yaw_rad
+
             self.init_poses[rid] = (float(sx), float(sy), float(syaw))
 
             print(f"[SCENARIO] turtle{rid} spawn (Webots/world): x={sx:.3f}, y={sy:.3f}, yaw={syaw:.3f}")
