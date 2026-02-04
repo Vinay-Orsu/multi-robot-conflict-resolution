@@ -86,6 +86,10 @@ class ResolutionNode(Node):
         self.declare_parameter("stale_neighbor_sec", 0.5)  # ignore old neighbor odom
         self.declare_parameter("hold_dominant_sec", 0.8)   # hysteresis: keep dominant neighbor for this long
         self.declare_parameter("yield_speed", 0.03)        # absolute speed cap for yielders
+        self.declare_parameter("lp_enable", True)
+        self.declare_parameter("lp_l_thresh", 0.3)
+        self.declare_parameter("lp_zeta", 2.0)
+        self.declare_parameter("lp_eps", 1e-6)
         self.declare_parameter("tie_break_low_id_wins", True)  # deterministic priority by robot_id
         self.declare_parameter("robot_id", -1)             # set explicitly if you don't use namespace parsing
 
@@ -94,12 +98,6 @@ class ResolutionNode(Node):
         self.declare_parameter("progress_speed_thresh", 0.05)  # considered stuck if |v| below
         self.declare_parameter("progress_nom_thresh", 0.15)    # considered trying if v_nom above
         self.declare_parameter("progress_time_sec", 0.6) 
-
-        # 
-        self.declare_parameter("lp_enable", True)
-        self.declare_parameter("lp_l_thresh", 0.3)
-        self.declare_parameter("lp_zeta", 2.0)
-        self.declare_parameter("lp_eps", 1e-6)
 
         # Communication Outage Handling
         self.declare_parameter("outage_use_prediction", True) 
@@ -607,7 +605,7 @@ class ResolutionNode(Node):
         angle_world = math.acos(cos_angle) 
         return angle_world
     
-    
+
     def _select_dominant_neighbor(self, pts_base: np.ndarray) -> Tuple[bool, Optional[str], float]:
         """
         Selects the dominant neighbor and returns it.
@@ -641,8 +639,6 @@ class ResolutionNode(Node):
                     return True, self._dominant_neighbor, float(math.hypot(n.vx, n.vy))
 
         # 2. Search for closest neighbor within deadlock_dist
-        # if not self.neighbors: # TODO: worsk also without neighbors.
-        #     return False, None, 0.0
         if self.neighbors:
             best_name = None
             best_d = float("inf")

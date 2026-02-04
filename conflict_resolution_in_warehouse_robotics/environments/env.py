@@ -121,8 +121,8 @@ class Warehouse(Environment):
     Environment for warehouse scenarios.
     This environment is designed to simulate warehouse scenarios with multiple robots.
     """
-    def __init__(self, supervisor):
-        super().__init__(supervisor)
+    def __init__(self):
+        super().__init__()
 
     def get_environment_string(self) -> str:
         warehouse_string = (

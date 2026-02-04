@@ -73,21 +73,21 @@ crossing_3:
       goal: [0.0, 1.0, 1.57]
 
 # --------------------------
-# 3 robots: t-junction loop
+# 3 robots: t-junction
 # --------------------------
 t_junction_3:
   environment: t_junction
   map: t_junction_map.yaml
   robots:
     - id: 0
-      spawn: [-0.0024, 7.00, -1.57]
-      goal: [0.109, -7.06, 1.57]
+      spawn: [-1.0, 2.00, -1.57]
+      goal: [-1.0, -1.00, -1.57]
     - id: 1
-      spawn: [7.07, -0.00567, 1.56]
-      goal: [0.0, 0.0, 0.0]
+      spawn: [1.0, 2.00, -1.57]
+      goal: [1.0, 1.00, -1.57]
     - id: 2
-      spawn: [0.109, -7.06, 1.57]
-      goal: [-0.0024, 7.00, -1.57]
+      spawn: [2.0, 0.0, 3.14]
+      goal: [0.0, 2.0, 1.57]
 
 # --------------------------
 # 2 robots: head-on aisle swap with one obstacle
