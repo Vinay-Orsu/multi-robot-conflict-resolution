@@ -6,7 +6,6 @@ from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
-from conflict_resolution_in_warehouse_robotics.webots.turtlebot_webots import CONFIG
 import rclpy
 from rclpy.node import Node
 from tf2_ros import Buffer, TransformListener
@@ -19,7 +18,7 @@ import scipy.sparse as sp
 from sklearn.cluster import DBSCAN
 
 # Local imports
-from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config
+from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config, get_robot_id
 from conflict_resolution_in_warehouse_robotics.utils.types import NeighborState
 from conflict_resolution_in_warehouse_robotics.utils.math import quat_to_yaw, clamp, cross2
 
@@ -29,7 +28,28 @@ class ResolutionNode(Node):
     """
     Resolution cmd_vel filter for differential drive:
       - Safety constraints from lidar points (in base frame)
-      - Optional liveness / yielding based on dominant neighbor selection
+      - Liveness / yielding based on dominant neighbor selection
+
+    Publishes filtered cmd_vel as "cmd_vel_filtered".
+
+    Attributes:
+        robot_id (int): Unique robot identifier.
+        base_frame (str): TF frame of the robot base.
+        tf_buffer (Buffer): TF2 buffer for transform lookups.
+        tf_listener (TransformListener): TF2 listener.
+        latest_scan (Optional[LaserScan]): Latest received LaserScan message.
+        latest_nominal (Twist): Latest received nominal cmd_vel message.
+        odom (Optional[Odometry]): Latest received Odometry message.
+        neighbors (Dict[str, NeighborState]): States of neighboring robots.
+        _pred_neighbors (Dict[str, NeighborState]): Predicted states of neighbors during outages.
+        _dominant_neighbor (Optional[str]): Name of the current dominant neighbor.
+        _dominant_until (float): Time until which the dominant neighbor is held.
+        _stuck_time (float): Timer for progress-based deadlock detection.
+        sub_scan: Subscription to "scan" topic.
+        sub_cmd: Subscription to "cmd_vel" topic.
+        sub_odom: Subscription to "odom" topic.
+        pub_cmd: Publisher for "cmd_vel_filtered" topic.
+        timer: Timer for periodic processing.
     """
 
     def __init__(self) -> None:
@@ -84,10 +104,9 @@ class ResolutionNode(Node):
         self.declare_parameter("lidar_proxy_cluster_eps", 0.3)
         self.declare_parameter("lidar_proxy_max_range", 3.0)
 
-
         # ---------- Identify robot id ----------
         ns = self.get_namespace().strip("/")
-        self.robot_id = self._extract_trailing_int(ns) if ns else 0
+        self.robot_id = get_robot_id(ns) if ns else 0
 
         # ---------- TF ----------
         self.base_frame = f"{ns}/base_link" if ns else "base_link"
@@ -111,7 +130,6 @@ class ResolutionNode(Node):
         self.sub_scan = self.create_subscription(LaserScan, "scan", self._on_scan, 10)
         self.sub_cmd = self.create_subscription(Twist, "cmd_vel", self._on_cmd, 10)
         self.sub_odom = self.create_subscription(Odometry, "odom", self._on_odom, 10)
-
         self.pub_cmd = self.create_publisher(Twist, "cmd_vel_filtered", 10)
 
         # neighbor odom subscriptions
@@ -123,22 +141,34 @@ class ResolutionNode(Node):
         # timer (50 Hz)
         self.timer = self.create_timer(0.02, self._step)
 
-        self.get_logger().info(
-            f"Resolution Node started ns='{self.get_namespace()}' robot_id={self.robot_id}"
-        )
+        if CONFIG.get("verbose", False):
+            self.get_logger().info(
+                f"Resolution Node started ns='{self.get_namespace()}' robot_id={self.robot_id}"
+            )
 
     # ------------------ ROS callbacks ------------------
-
     def _on_scan(self, msg: LaserScan) -> None:
+        """
+        Callback for incoming LaserScan messages.
+        """
         self.latest_scan = msg
 
     def _on_cmd(self, msg: Twist) -> None:
+        """
+        Callback for incoming nominal cmd_vel messages.
+        """
         self.latest_nominal = msg
 
     def _on_odom(self, msg: Odometry) -> None:
+        """
+        Callback for incoming Odometry messages.
+        """
         self.odom = msg
 
     def _on_neighbor_odom(self, name: str, msg: Odometry) -> None:
+        """
+        Callback for incoming neighbor Odometry messages. Updates the neighbor's state.
+        """
         p = msg.pose.pose.position
         q = msg.pose.pose.orientation
         yaw = quat_to_yaw(q.x, q.y, q.z, q.w)
@@ -157,8 +187,10 @@ class ResolutionNode(Node):
         )
 
     # ------------------ Main step ------------------
-
     def _step(self) -> None:
+        """
+        Main processing step called periodically by the timer.
+        """
         if self.latest_scan is None:
             return
 
@@ -196,8 +228,6 @@ class ResolutionNode(Node):
         out.angular.z = float(w)
         self.pub_cmd.publish(out)
 
-        # self.get_logger().info(f"v_nom={v_nom:.2f} -> v={v:.2f} deadlock={deadlock_on} yields={yields} {status}")
-
     # ------------------ QP ------------------
     def _safety_metrics(
         self,
@@ -210,12 +240,16 @@ class ResolutionNode(Node):
         """
         Compute safety metrics for diagnostics.
 
+        Args:
+            pts (np.ndarray): (M,2) lidar points in base frame
+            delta_eff (float): effective safety distance
+            alpha (float): CBF gain
+            v_test (float): test linear velocity
+            s_safe_test (float): test safety slack
+
         Returns:
-            d_min: float
-            delta_eff: float
-            min_h: float
-            s_safe: float
-            lhs_min: float
+            Tuple[Optional[float], float, Optional[float], float, Optional[float]]: 
+                (d_min, delta_eff, min_h, s_safe, lhs_min)
         """
         if pts is None or pts.shape[0] == 0:
             return None
@@ -254,11 +288,12 @@ class ResolutionNode(Node):
             w_nom (float): nominal angular velocity
             deadlock_on (bool): whether deadlock detection is active
             yields (bool): whether this robot should yield
-            neighbor_v (float): dominant neighbor speed (for logging)
+            neighbor_v (float): dominant neighbor speed
 
         Returns:
             Tuple[float, float, float, float]: (v, w, s_safe, s_live)
         """
+        # Parameters
         delta = float(self.get_parameter("delta").value)
         alpha = float(self.get_parameter("alpha").value)
         tau = float(self.get_parameter("tau").value)
@@ -275,6 +310,7 @@ class ResolutionNode(Node):
 
         yield_speed = float(self.get_parameter("yield_speed").value)
 
+        # Effective safety distance
         delta_eff = delta + tau * max(0.0, v_nom)
         
         P = sp.csc_matrix(np.diag([2.0, 2.0 * lam_w, 2.0 * rho_safe, 2.0 * rho_live]))
@@ -338,6 +374,12 @@ class ResolutionNode(Node):
     def _tf_scan_to_base(self, scan_frame: str) -> Optional[Tuple[float, float, float]]:
         """
         Provides transform from scan frame to base frame.
+
+        Args:
+            scan_frame (str): TF frame of the LaserScan
+
+        Returns:
+            Optional[Tuple[float, float, float]]: (x, y, yaw) of scan frame in base frame, or None if lookup fails.
         """
         try:
             tf = self.tf_buffer.lookup_transform(
@@ -349,7 +391,7 @@ class ResolutionNode(Node):
             self.get_logger().warn(f"TF lookup failed: {e}")
             return None  # return unmodified
         
-        #
+        # extract translation + yaw
         t = tf.transform.translation
         q = tf.transform.rotation
         yaw = quat_to_yaw(q.x, q.y, q.z, q.w)
@@ -386,15 +428,20 @@ class ResolutionNode(Node):
         Convert LaserScan to (M,2) points in robot frame.
 
         Uses:
-          - finite ranges
-          - optional forward-only x>0
-          - subsample to lidar_max_points via closest-distance
+          - Angular binning to reduce number of points
+          - Transform to base frame
+          - Keep only points in front of robot
+          - Keep only closest max_pts points
+
+        Args:
+            scan (LaserScan): Incoming LaserScan message.
+
+        Returns:
+            Optional[np.ndarray]: (M,2) points in base frame, or None if no valid points.
         """
         max_pts = int(self.get_parameter("lidar_max_points").value)
         rmax_use = float(self.get_parameter("lidar_range").value)
         n_bins = int(self.get_parameter("lidar_num_bins").value)
-        arc_deg = float(self.get_parameter("lidar_forward_arc_deg").value)
-        half_arc_rad = np.radians(arc_deg) / 2.0
 
         ranges = np.asarray(scan.ranges, dtype=np.float64)
         n = ranges.shape[0]
@@ -458,7 +505,6 @@ class ResolutionNode(Node):
         return pts
 
     # ------------------ Liveness ------------------
-
     def _liveness_decision(self, v_nom: float, pts_base: np.ndarray) -> Tuple[bool, bool, float]:
         """
         Decide on deadlock and yielding.
@@ -470,7 +516,7 @@ class ResolutionNode(Node):
         Returns:
             deadlock_on: bool
             yields: bool (this robot should yield)
-            neighbor_speed: float (for logging; not essential if you use absolute yield cap)
+            neighbor_speed: float
         """
         enable = bool(self.get_parameter("enable_liveness").value)
         if not enable or self.odom is None:
@@ -493,7 +539,6 @@ class ResolutionNode(Node):
             if self.odom is not None:
                 v_curr = float(self.odom.twist.twist.linear.x)
 
-            now = self._now_sec()
             if abs(v_curr) < speed_thresh and abs(v_nom) > nom_thresh:
                 # considered stuck
                 self._stuck_time += 0.02  # timer period
@@ -529,7 +574,6 @@ class ResolutionNode(Node):
             Optional[str]: dominant neighbor name
             float: dominant neighbor speed
         """
-        self.get_logger().info(f"Neighbors: {list(self.neighbors.keys())}")
         now = self._now_sec()
 
         deadlock_dist = float(self.get_parameter("deadlock_dist").value)
@@ -539,7 +583,6 @@ class ResolutionNode(Node):
 
         # 1. Hysteresis: keep current dominant neighbor if still valid
         if self._dominant_neighbor and now < self._dominant_until:
-            self.get_logger().info(f"Keeping dominant neighbor '{self._dominant_neighbor}'")
             n = self._get_neighbor_state(self._dominant_neighbor) if self._dominant_neighbor else None
             if n and (now - n.stamp_sec) <= stale_sec:
                 d = self._dist_to_neighbor(n)
@@ -588,6 +631,12 @@ class ResolutionNode(Node):
     def _get_neighbor_state(self, name: str) -> Optional[NeighborState]:
         """
         Get neighbor state, using prediction if enabled and needed.
+
+        Args:
+            name (str): Neighbor name.
+
+        Returns:
+            Optional[NeighborState]: The neighbor state, or None if not available.
         """
         n = self.neighbors.get(name)
         now = self._now_sec()
@@ -625,6 +674,9 @@ class ResolutionNode(Node):
         """
         Use lidar points to create a proxy neighbor state. Cluster points and take closest cluster centroid.
         
+        Args:
+            pts_base (np.ndarray): (M,2) lidar points in base frame
+
         Returns: 
             Optional[NeighborState]: The proxy neighbor state, or None if no valid cluster found.
         """
@@ -711,7 +763,7 @@ class ResolutionNode(Node):
             return True
 
         # Best-effort extraction of neighbor id from its name (e.g. "turtle3", "robot2")
-        j_id = self._extract_trailing_int(neighbor_name)
+        j_id = get_robot_id(neighbor_name)
         if j_id is None:
             # if unknown, fall back to lexicographic
             return (self.get_name() > neighbor_name)
@@ -722,6 +774,15 @@ class ResolutionNode(Node):
             return self.robot_id < j_id
 
     def _dist_to_neighbor(self, n: NeighborState) -> float:
+        """
+        Compute distance to neighbor.
+
+        Args:
+            n (NeighborState): Neighbor state.
+        
+        Returns:
+            float: Distance to neighbor.
+        """
         p = self.odom.pose.pose.position
         dx = n.x - float(p.x)
         dy = n.y - float(p.y)
@@ -730,6 +791,9 @@ class ResolutionNode(Node):
     # ------------------ Neighbor subscriptions ------------------
 
     def _setup_neighbor_subs(self) -> None:
+        """
+        Setup subscriptions to neighbor odometry topics.
+        """
         names = list(self.get_parameter("neighbor_names").value)
         if not names:
             return
@@ -750,19 +814,10 @@ class ResolutionNode(Node):
     # ------------------ Time / parsing helpers ------------------
 
     def _now_sec(self) -> float:
+        """
+        Get current time in seconds.
+        """
         return float(self.get_clock().now().nanoseconds) * 1e-9
-
-    @staticmethod
-    def _extract_trailing_int(s: str) -> Optional[int]:
-        if not s:
-            return None
-        # collect trailing digits
-        i = len(s) - 1
-        while i >= 0 and s[i].isdigit():
-            i -= 1
-        if i == len(s) - 1:
-            return None
-        return int(s[i + 1:])
 
     # ------------------ main ------------------
 

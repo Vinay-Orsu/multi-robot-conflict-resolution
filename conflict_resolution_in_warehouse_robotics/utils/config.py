@@ -57,6 +57,7 @@ def get_params_config() -> Dict[str, Any]:
     """
     return get_configurations("params")
 
+
 def load_yaml_config(file_path: str, key: Optional[str] = None) -> Dict[str, Any]:
     """
     Load a YAML configuration file from a given path.
@@ -75,3 +76,16 @@ def load_yaml_config(file_path: str, key: Optional[str] = None) -> Dict[str, Any
     if key is not None:
         return data.get(key, {})
     return data
+
+
+def get_robot_id(namespace: str) -> str:
+    """
+    Extract robot ID from the given namespace.
+
+    Args:
+        namespace (str): The namespace string.
+    
+    Returns:
+        str: Extracted robot ID.
+    """
+    return namespace.split('/')[-1] if '/' in namespace else namespace

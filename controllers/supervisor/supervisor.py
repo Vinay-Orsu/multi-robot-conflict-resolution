@@ -10,10 +10,7 @@ from rclpy.node import Node
 from geometry_msgs.msg import PoseWithCovarianceStamped, PoseStamped
 from typing import Optional
 
-from conflict_resolution_in_warehouse_robotics.environments.crossing import Crossing
-from conflict_resolution_in_warehouse_robotics.environments.corridor import Corridor
-from conflict_resolution_in_warehouse_robotics.environments.t_junction import TJunction
-from conflict_resolution_in_warehouse_robotics.environments.warehouse import Warehouse
+from conflict_resolution_in_warehouse_robotics.environments.env import Crossing, Corridor, TJunction, Warehouse
 from conflict_resolution_in_warehouse_robotics.environments.obstacles import Cuboid, TShape, Cylinder
 from conflict_resolution_in_warehouse_robotics.webots.turtlebot_webots import TurtlebotWebots
 from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config, load_yaml_config, SHARE
@@ -36,15 +33,11 @@ class Controller(Supervisor):
         scenario_path = os.path.join(SHARE, CONFIG['scenarios_dir'], 'scenarios.yaml')
         self.scenario = load_yaml_config(scenario_path, key=self.scenario_id)
 
-        # Scenario data
-        self.init_poses = {}        # robot_id -> (x, y, yaw)
-        self.goal_poses = {}        # robot_id -> (x, y, yaw)
-
+        self.init_poses = {}  # robot_id -> (x, y, yaw)
+        self.goal_poses = {}  # robot_id -> (x, y, yaw)
         self.robots = []
         self.n_robots = len(self.scenario.get('robots', []))
         self.robot_controller_name = CONFIG.get('robot_controller', 'turtlebot_controller')
-        self.robot_radius = float(CONFIG.get('robot_radius', 0.175))
-
         self.dynamic_obstacles = []
 
         self._generate_scene()
@@ -53,26 +46,17 @@ class Controller(Supervisor):
         rclpy.init(args=None)
         self.ros_node = Node("webots_supervisor_initializer")
 
-        # robot_id -> list of initialpose publishers
-        self.initpose_pubs = {}
+        # ---- AMCL / Nav2 init ----
+        self.initpose_pubs = {}  # robot_id -> publisher
+        self.goal_pubs = {}  # robot_id -> publisher
 
-        # robot_id -> goal publisher
-        self.goal_pubs = {}
-
-        # publish initialposes repeatedly for N steps
         self._initialposes_published = False
         self._initialpose_repeats = int(CONFIG.get("initialpose_repeats", 3))  # default 3 # TODO increase?
         self._initialpose_sent_count = 0
-
-        # publish goals repeatedly for N steps (AFTER initialposes)
         self._goals_published = False
         self._goal_repeats = int(CONFIG.get("goal_repeats", 3))  # default 3 # TODO increase?
         self._goal_sent_count = 0
 
-        # one timestep so Webots nodes exist
-        self.step(int(CONFIG.get('time_step', 64)))
-
-        # set up publishers AFTER robots exist
         self._init_initialpose_publishers()
         self._init_goal_publishers()
 
@@ -80,7 +64,6 @@ class Controller(Supervisor):
     def _generate_scene(self) -> None:
         if CONFIG.get('verbose', False):
             print(f"[INFO] Initializing scenario: {self.scenario_id}, robots: {self.n_robots}")
-        self.initialize_viewpoint()
         self.initialize_environment()
         self.initialize_obstacles()
         self.initialize_robots()
@@ -88,25 +71,21 @@ class Controller(Supervisor):
             print(f"[INFO] Scene generation complete.")
 
 
-    def initialize_viewpoint(self) -> None:
-        pass
-
-
     def initialize_environment(self) -> None:
         environment_name = self.scenario.get('environment', "")
 
         if environment_name == "crossing":
-            self.environment = Crossing(self, road_width=1.5, road_length=4.0)
+            self.environment = Crossing(road_width=1.5, road_length=4.0)
         elif environment_name == "corridor":
-            self.environment = Corridor(self, lane_width=1.5, lane_count=2, road_length=6.0)
+            self.environment = Corridor(lane_width=1.5, lane_count=2, road_length=6.0)
         elif environment_name in ("t-junction", "t_junction", "tjunction"):
-            self.environment = TJunction(self, lane_width=1.5, lane_count=2, branch_length=6.0)
+            self.environment = TJunction(lane_width=1.5, lane_count=2, branch_length=6.0)
         elif environment_name == "warehouse":
-            self.environment = Warehouse(self)
+            self.environment = Warehouse()
         else:
             raise ValueError(f"Unknown environment: {environment_name}")
 
-        self.environment.initialize()
+        self.environment.initialize(self)
         if CONFIG.get('verbose', False):
             print(f"[INFO] Initialized environment: {environment_name}")
 
@@ -242,7 +221,10 @@ class Controller(Supervisor):
 
 
     # ---------------- AMCL initialization ----------------
-    def _init_initialpose_publishers(self):
+    def _init_initialpose_publishers(self) -> None:
+        """
+        Initialize publishers for each robot's initialpose.
+        """
         for sim_obj in self.robots:
             robot_id = int(sim_obj.model.id)
 
@@ -260,7 +242,10 @@ class Controller(Supervisor):
             self.initpose_pubs[robot_id] = pubs
 
 
-    def _init_goal_publishers(self):
+    def _init_goal_publishers(self) -> None:
+        """
+        Initialize publishers for each robot's goal.
+        """
         for sim_obj in self.robots:
             robot_id = int(sim_obj.model.id)
 
@@ -272,6 +257,17 @@ class Controller(Supervisor):
 
 
     def _make_initialpose_msg(self, x: float, y: float, yaw: float) -> PoseWithCovarianceStamped:
+        """
+        Create an initialpose message for AMCL.
+
+        Args:
+            x (float): X position.
+            y (float): Y position.
+            yaw (float): Yaw angle in radians.
+
+        Returns:
+            PoseWithCovarianceStamped: The initialpose message.
+        """
         msg = PoseWithCovarianceStamped()
         msg.header.frame_id = "map"
 
@@ -294,6 +290,17 @@ class Controller(Supervisor):
 
 
     def _make_goal_msg(self, x: float, y: float, yaw: float) -> PoseStamped:
+        """
+        Create a goal message for navigation.
+
+        Args:
+            x (float): X position.
+            y (float): Y position.
+            yaw (float): Yaw angle in radians.
+
+        Returns:
+            PoseStamped: The goal message.
+        """
         msg = PoseStamped()
         msg.header.frame_id = "map"
 
@@ -309,7 +316,10 @@ class Controller(Supervisor):
         return msg
 
 
-    def publish_initialposes_reliably(self):
+    def publish_initialposes_reliably(self) -> None:
+        """
+        Publish the initialpose for each robot repeatedly for reliability.
+        """
         if self._initialposes_published:
             return
 
@@ -340,10 +350,9 @@ class Controller(Supervisor):
         rclpy.spin_once(self.ros_node, timeout_sec=0.0)
 
 
-    def publish_goals_reliably(self):
+    def publish_goals_reliably(self) -> None:
         """
-        Publish the FIRST goal for each robot repeatedly for reliability.
-        (Later you can extend this to sequences / next-goal logic.)
+        Publish the goal for each robot repeatedly for reliability.
         """
         if self._goals_published:
             return
@@ -382,6 +391,7 @@ class Controller(Supervisor):
                 print("[GOAL] Done publishing goals repeatedly.")
 
         rclpy.spin_once(self.ros_node, timeout_sec=0.0)
+
 
     # ---------------- Main loop ----------------
     def run(self):

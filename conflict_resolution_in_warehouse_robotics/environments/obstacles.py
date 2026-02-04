@@ -1,8 +1,11 @@
 from abc import ABC, abstractmethod
-from shapely.geometry import Polygon
-
+from controller import Supervisor
 
 class Obstacle(ABC):
+    """
+    Abstract base class for obstacles in the simulation environment.
+    All obstacles should inherit from this class and implement the required methods.
+    """
     def __init__(self, name: str, pose: list, dimensions: list, dynamic: bool = False) -> None:
         self.name = name
         self.initial_pose = pose  # [x, y, yaw]
@@ -12,30 +15,19 @@ class Obstacle(ABC):
 
     def get_name(self) -> str:
         """
-        Get the name of the entity.
+        Get the name of the obstacle.
 
         Returns:
-            str: The name of the entity.
+            str: The name of the obstacle.
         """
         return self.name
     
-    def get_polygon(self) -> Polygon:
+    def spawn(self, supervisor: Supervisor) -> None:
         """
-        Get the polygon representation of the entity.
-        
-        Returns:
-            Polygon: A Shapely Polygon representing the entity.
-        """
-        points = self.get_contour_points()
-        points.append(points[0])  # Close the polygon by appending the first point
-        return Polygon(points)
-    
-    def spawn(self, supervisor) -> None:
-        """
-        Spawn the entity in the simulation environment.
+        Spawn the obstacle in the simulation environment.
         
         Args:
-            supervisor: The supervisor node to add the entity to.
+            supervisor: The supervisor node to add the obstacle to.
         """
         object_string = self.get_object_string()
         supervisor.children_field.importMFNodeFromString(-1, object_string)
@@ -43,15 +35,24 @@ class Obstacle(ABC):
     @abstractmethod
     def get_object_string(self) -> str:
         """
-        Get the object string representation for the entity.
+        Get the object string representation for the obstacle.
 
         Returns:
-            str: A string representation of the entity for the simulation.
+            str: A string representation of the obstacle for the simulation.
         """
         raise NotImplementedError("Subclasses should implement this method.")
 
 
 class Cuboid(Obstacle):
+    """
+    Cuboid obstacle in the simulation environment.
+
+    Attributes:
+        name (str): Name of the cuboid obstacle.
+        pose (list): Initial pose of the cuboid [x, y, yaw].
+        dimensions (list): Dimensions of the cuboid [length, width, height].
+        dynamic (bool): Whether the cuboid is dynamic (movable) or static.
+    """
     def get_object_string(self) -> str:
         length, width, height = self.dimensions
         x, y, angle = self.initial_pose
@@ -59,7 +60,6 @@ class Cuboid(Obstacle):
 
         physics_string = 'physics NULL'
         if self.dynamic:
-            mass = self.density * length * width * height
             physics_string = 'physics Physics { density ' + str(self.density) + ' }'
 
         return 'DEF ' + self.name + ' SolidBox {' + \
@@ -70,6 +70,15 @@ class Cuboid(Obstacle):
                
 
 class TShape(Obstacle):
+    """
+    T-shaped obstacle in the simulation environment.
+
+    Attributes:
+        name (str): Name of the T-shaped obstacle.
+        pose (list): Initial pose of the T-shape [x, y, yaw].
+        dimensions (list): Dimensions of the T-shape [top_length, top_width, stem_width, stem_length, height].
+        dynamic (bool): Whether the T-shape is dynamic (movable) or static.
+    """
     def get_object_string(self) -> str:
         top_length, top_width, stem_width, stem_length, height = self.dimensions
         x, y, angle = self.initial_pose
@@ -77,9 +86,7 @@ class TShape(Obstacle):
 
         physics_string = 'physics NULL'
         if self.dynamic:
-            volume = (top_length * top_width * height) + (stem_width * stem_length * height)
-            mass = self.density * volume
-            physics_string = 'physics Physics { mass ' + str(mass) + ' }'
+            physics_string = 'physics Physics { density ' + str(self.density) + ' }'
 
         return 'DEF ' + self.name + ' SolidTShape {' + \
                ' translation ' + str(x) + ' ' + str(y) + ' ' + str(z) + \
@@ -91,6 +98,15 @@ class TShape(Obstacle):
 
 
 class Cylinder(Obstacle):
+    """
+    Cylinder obstacle in the simulation environment.
+
+    Attributes:
+        name (str): Name of the cylinder obstacle.
+        pose (list): Initial pose of the cylinder [x, y, yaw].
+        dimensions (list): Dimensions of the cylinder [radius, height].
+        dynamic (bool): Whether the cylinder is dynamic (movable) or static.
+    """
     def get_object_string(self) -> str:
         radius, height = self.dimensions
         x, y, angle = self.initial_pose
@@ -98,9 +114,7 @@ class Cylinder(Obstacle):
 
         physics_string = 'physics NULL'
         if self.dynamic:
-            volume = 3.14159 * (radius ** 2) * height
-            mass = self.density * volume
-            physics_string = 'physics Physics { mass ' + str(mass) + ' }'
+            physics_string = 'physics Physics { density ' + str(self.density) + ' }'
 
         return 'DEF ' + self.name + ' SolidCylinder {' + \
                ' translation ' + str(x) + ' ' + str(y) + ' ' + str(z) + \
