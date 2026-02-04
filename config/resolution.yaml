@@ -21,6 +21,10 @@ stale_neighbor_sec: 0.5
 hold_dominant_sec: 0.8
 yield_speed: 0.03
 tie_break_lower_id: true
+lp_enable: true
+lp_l_thresh: 0.3
+lp_zeta: 2.0
+lp_eps: 1e-6
 
 # Progress-based deadlock parameters
 use_progress_deadlock: true

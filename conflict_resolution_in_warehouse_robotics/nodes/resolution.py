@@ -95,6 +95,12 @@ class ResolutionNode(Node):
         self.declare_parameter("progress_nom_thresh", 0.15)    # considered trying if v_nom above
         self.declare_parameter("progress_time_sec", 0.6) 
 
+        # 
+        self.declare_parameter("lp_enable", True)
+        self.declare_parameter("lp_l_thresh", 0.3)
+        self.declare_parameter("lp_zeta", 2.0)
+        self.declare_parameter("lp_eps", 1e-6)
+
         # Communication Outage Handling
         self.declare_parameter("outage_use_prediction", True) 
         self.declare_parameter("outage_use_lidar_proxy", True)
@@ -331,9 +337,12 @@ class ResolutionNode(Node):
 
         # Liveness / yielding constraint
         if deadlock_on and yields:
+            zeta = float(self.get_parameter("lp_zeta").value)
+            v_cap = float(neighbor_v) / max(zeta, 1e-6)
+            v_cap = float(clamp(v_cap, CONFIG["min_linear_vel"], CONFIG["max_linear_vel"]))
             A_rows.append([1.0, 0.0, 0.0, -1.0])
             l.append(-np.inf)
-            u.append(yield_speed)
+            u.append(v_cap)
 
         # Bounds on v,w and slack variables
         A_rows.append([1.0, 0.0, 0.0, 0.0])
@@ -523,11 +532,24 @@ class ResolutionNode(Node):
             return False, False, 0.0
 
         # select dominant neighbor
-        ok, dom_name, dom_speed = self._select_dominant_neighbor(pts_base)
+        ok, dom_name, dom_speed = self._select_dominant_neighbor(pts_base)        
         if not ok or dom_name is None:
             self._stuck_time = 0.0
             return False, False, 0.0
         
+        n = self._get_neighbor_state(dom_name)
+        if n is None:
+            self._stuck_time = 0.0
+            return False, False, 0.0
+        
+        lp_enable = bool(self.get_parameter("lp_enable").value)
+        deadlock_lp = False
+        if lp_enable:
+            lp_l_thresh = float(self.get_parameter("lp_l_thresh").value)
+            live_angle = self._liveness_angle(n)
+
+            deadlock_lp = live_angle <= lp_l_thresh
+
         # progress-based deadlock detection
         use_progress = bool(self.get_parameter("use_progress_deadlock").value)
         if use_progress:
@@ -545,17 +567,46 @@ class ResolutionNode(Node):
             else:
                 self._stuck_time = 0.0
 
-            if self._stuck_time >= time_thresh:
-                # deadlock detected
-                return True, self._should_yield_to(dom_name), dom_speed
+            deadlock_progress = self._stuck_time >= time_thresh
 
-            # else: no deadlock
-            return False, False, dom_speed
+        deadlock_on = deadlock_lp or deadlock_progress
 
-        # tie-break: decide who yields
+        if not deadlock_on:
+            return False, False, float(dom_speed)
+
+        # determine yielding
         yields = self._should_yield_to(dom_name)
+        return True, yields, float(dom_speed)
+    
+    def _liveness_angle(self, neighbor: NeighborState) -> float:
+        """
+        Compute angle to neighbor in robot frame.
 
-        return True, yields, dom_speed
+        Args:
+            neighbor (NeighborState): Neighbor state.
+
+        Returns:
+            float: Angle to neighbor in radians.
+        """
+        if self.odom is None:
+            return 0.0
+        
+        lp_eps = float(self.get_parameter("lp_eps").value)
+        
+        p = self.odom.pose.pose.position
+        rx = neighbor.x - float(p.x)
+        ry = neighbor.y - float(p.y)
+
+        vix, viy = self._self_vel_world()
+        rvx = neighbor.vx - vix
+        rvy = neighbor.vy - viy
+
+        numerator = rx * rvx + ry * rvy
+        denominator = math.hypot(rx, ry) * math.hypot(rvx, rvy) + lp_eps
+        cos_angle = clamp(numerator / denominator, -1.0, 1.0)
+        angle_world = math.acos(cos_angle) 
+        return angle_world
+    
     
     def _select_dominant_neighbor(self, pts_base: np.ndarray) -> Tuple[bool, Optional[str], float]:
         """
@@ -810,6 +861,27 @@ class ResolutionNode(Node):
             topic = f"/{clean}/odom"
             self.create_subscription(Odometry, topic, lambda msg, n=clean: self._on_neighbor_odom(n, msg), 10)
             self.get_logger().info(f"Subscribed neighbor odom: {topic}")
+
+    # ------
+    def _self_vel_world(self) -> Tuple[float, float]:
+        """
+        Get self linear velocity in world frame. For differential drive.
+
+        Returns:
+            Tuple[float, float]: (vx, vy) in world frame.
+        """
+        if self.odom is None:
+            return 0.0, 0.0
+        
+        q = self.odom.pose.pose.orientation
+        yaw = quat_to_yaw(q.x, q.y, q.z, q.w)
+
+        v = self.odom.twist.twist.linear.x
+
+        return (
+            v * math.cos(yaw),
+            v * math.sin(yaw),
+        )
 
     # ------------------ Time / parsing helpers ------------------
 
