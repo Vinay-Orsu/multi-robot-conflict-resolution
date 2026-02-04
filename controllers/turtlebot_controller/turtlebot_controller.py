@@ -1,4 +1,5 @@
 # WORKING code with namespace and nav2
+import math
 import sys, os
 import numpy as np
 import time
@@ -31,7 +32,8 @@ CONFIG = get_params_config()
 MAX_SPEED = CONFIG['max_wheel_vel']     
 WHEEL_RAD = CONFIG['robot_wheel_radius']
 TRACK_WIDTH  = CONFIG['robot_wheel_separation']
-LIDAR_YAW_OFFSET = CONFIG['lidar_yaw_offset']
+# LIDAR_YAW_OFFSET = CONFIG['lidar_yaw_offset']
+LIDAR_YAW_OFFSET = math.pi / 2  # Adjusted for TurtleBot4 in Webots
 
 class TurtlebotController(Robot, Node):
     def __init__(self):
@@ -150,12 +152,7 @@ class TurtlebotController(Robot, Node):
         self.tf_static_pub = self.create_publisher(TFMessage, '/tf_static', qos_profile=qos_tf_static)
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
-        # Nav2 NavigateToPose status listener (use action status to mark goal reached)
-        # self.nav_status_sub = self.create_subscription(
-        #     GoalStatusArray, 'navigate_to_pose/_action/status', self._on_nav_status, 10
-        # )
-        # self.nav_action_client = ActionClient(self, NavigateToPose, 'navigate_to_pose')
-        # Publish static transforms once (base_link -> scan and optional map alias).
+     
         self._publish_static_transforms()
         self.get_logger().info(f"Frames: base={self.base_frame}, odom={self.odom_frame}, map={self.map_frame}, scan={self.scan_frame}")
 
@@ -163,42 +160,12 @@ class TurtlebotController(Robot, Node):
         self.x = 0.0; self.y = 0.0; self.yaw = 0.0
         self.last_log_sec = -1
         self.sent_static_tf = False
-        # Conflict detection configuration (disabled for now)
-        # self.conflict_counter = {"distance": 0, "velocity": 0}
-        # self.conflict_threshold = 10
-        # self.progress_threshold = 0.01  # meters of forward progress required
-        # self.p_max_lin_vel = MAX_SPEED * WHEEL_RAD
-        # self.p_max_angular_vel = (2 * MAX_SPEED * WHEEL_RAD) / TRACK_WIDTH
-        # self.conflict_active = False
-        # self.conflict_reason = None
-        # self.goal_reached = False
-        # self.goal_threshold = 0.25
-        # self.goal_release_threshold = 0.30
-        # self.path_points = []
-        # self.prev_remaining_distance = None
-        # self.path_received_time = None
-        # self.path_progress_grace = 2.0
-        # self.stop_threshold = 0.3
-        # self.forward_cone_angle = np.radians(30)
-        # self.laser_conflict_active = False
-        # self.num_mini_goals = 10
-        # self.reach_radius = 0.3
-        # self.estimated_speed = 0.25
-        # self.min_goal_time = 0.5
-        # self.mini_goals = []
-        # self.goal_time_targets = []
-        # self.distances_from_start = []
-        # self.reached_goals = set()
-        # self.delayed_goals = set()
-        # self.blocked_goals = set()
-        # self.start_time = None
-        # self.map = None
-        # self.detector_flags = {"v1": False, "v2": False, "v3": False}
-        # self.detector_messages = {"v1": "", "v2": "", "v3": ""}
-        # self.overall_conflict_active = False
-        # self.last_goal_pose = None
-        # self.last_path_length = None
-        # self.last_path_sig_time = 0.0
+        # V1 lidar conflict handling (used to switch to filtered cmd_vel)
+        self.v1_conflict_active = False
+        self.v1_last_reason = ""
+        self.v1_ignore_when_rotating = True
+        self.v1_rotation_linear_max = 0.02  # m/s
+        self.v1_rotation_angular_min = 0.1  # rad/s
 
     # ---------- ROS callback ----------
     def _on_cmd_nominal(self, msg):
@@ -454,8 +421,8 @@ class TurtlebotController(Robot, Node):
         t.transform.rotation.w = 1.0
         self._send_tf(t, static=False)
 
-    def _publish_scan(self, stamp):
-        distances = self.lidar.getRangeImage()
+    def _publish_scan(self, stamp, ranges=None):
+        distances = ranges if ranges is not None else self.lidar.getRangeImage()
         scan = LaserScan()
         scan.header.stamp = stamp
         scan.header.frame_id = self.scan_frame
@@ -472,51 +439,6 @@ class TurtlebotController(Robot, Node):
 
         self.scan_pub.publish(scan)
         return distances
-
-    # def _publish_tf(self, stamp):
-    #     # odom -> base_link
-    #     t = TransformStamped()
-    #     t.header.stamp = stamp
-    #     t.header.frame_id = ODOM_FRAME
-    #     t.child_frame_id  = BASE_FRAME
-    #     cy = np.cos(self.yaw * 0.5); sy = np.sin(self.yaw * 0.5)
-    #     t.transform.translation.x = float(self.x)
-    #     t.transform.translation.y = float(self.y)
-    #     t.transform.translation.z = 0.0
-    #     t.transform.rotation.z = sy
-    #     t.transform.rotation.w = cy
-    #     self.tf.sendTransform(t)
-
-    #     # base_link -> base_scan
-    #     ls = TransformStamped()
-    #     ls.header.stamp = stamp
-    #     ls.header.frame_id = BASE_FRAME
-    #     ls.child_frame_id  = SCAN_FRAME
-    #     ls.transform.translation.x = self.laser_tx
-    #     ls.transform.translation.y = self.laser_ty
-    #     ls.transform.translation.z = self.laser_tz
-    #     ls.transform.rotation.w = 1.0
-    #     self.tf.sendTransform(ls)
-
-    # def _publish_odom_and_js(self, stamp, left_pos, right_pos):
-    #     cy = np.cos(self.yaw * 0.5); sy = np.sin(self.yaw * 0.5)
-    #     od = Odometry()
-    #     od.header.stamp = stamp
-    #     od.header.frame_id = ODOM_FRAME
-    #     od.child_frame_id  = BASE_FRAME
-    #     od.pose.pose.position.x = float(self.x)
-    #     od.pose.pose.position.y = float(self.y)
-    #     od.pose.pose.orientation.z = sy
-    #     od.pose.pose.orientation.w = cy
-    #     od.twist.twist.linear.x  = float(self.cmd_v)
-    #     od.twist.twist.angular.z = float(self.cmd_w)
-    #     self.odom_pub.publish(od)
-
-    #     js = JointState()
-    #     js.header.stamp = stamp
-    #     js.name = ['left_wheel_joint', 'right_wheel_joint']
-    #     js.position = [left_pos, right_pos]
-    #     self.joint_pub.publish(js)
 
     def _publish_tf(self, stamp):
         t = TransformStamped()
@@ -724,22 +646,44 @@ class TurtlebotController(Robot, Node):
 
     # === Detection helper from swap_controller_1 (center/diagonal lidar gating) ===
     def _lidar_zone_conflict(self, ranges):
+        """
+        Detect conflicts based on v1-style lidar zones (center + diagonal).
+        Returns: (conflict, full_block, reason)
+            - conflict: True if any zone has enough hits (triggers filtered cmd)
+            - full_block: True if BOTH center AND diagonal are blocked
+            - reason: Description string
+        """
         if not ranges:
-            return False, ""
+            return False, False, ""
+
+        # Wider center/diagonal zones for better detection.
         center_zone = [
             r for i, r in enumerate(ranges)
-            if abs(normalize_angle(-self.fov / 2 + i * self.fov / self.nb + LIDAR_YAW_OFFSET)) < np.radians(1.0)
+            if abs(normalize_angle(-self.fov / 2 + i * self.fov / self.nb + LIDAR_YAW_OFFSET)) < np.radians(15.0)
         ]
         diagonal_zone = [
             r for i, r in enumerate(ranges)
-            if np.radians(1.0) <= abs(normalize_angle(-self.fov / 2 + i * self.fov / self.nb + LIDAR_YAW_OFFSET)) < np.radians(10.0)
+            if np.radians(15.0) <= abs(normalize_angle(-self.fov / 2 + i * self.fov / self.nb + LIDAR_YAW_OFFSET)) < np.radians(45.0)
         ]
 
-        center_blocked = sum(r < 0.4 for r in center_zone)
-        diagonal_blocked = sum(r < 0.2 for r in diagonal_zone)
-        conflict = center_blocked >= 2 or diagonal_blocked >= 6
-        reason = f"[v1] center hits={center_blocked}, diagonal hits={diagonal_blocked}" if conflict else ""
-        return conflict, reason
+        # More sensitive thresholds - trigger earlier.
+        center_blocked = sum(r < 0.6 for r in center_zone)  # 60cm for center
+        diagonal_blocked = sum(r < 0.5 for r in diagonal_zone)  # 50cm for diagonal
+
+        center_partial = center_blocked >= 4
+        diagonal_partial = diagonal_blocked >= 12
+
+        conflict = center_partial or diagonal_partial
+        full_block = center_partial and diagonal_partial
+
+        if full_block:
+            reason = f"[v1] FULL BLOCK - center hits={center_blocked}, diagonal hits={diagonal_blocked}"
+        elif conflict:
+            reason = f"[v1] center hits={center_blocked}, diagonal hits={diagonal_blocked}"
+        else:
+            reason = ""
+
+        return conflict, full_block, reason
 
 
 
@@ -754,22 +698,56 @@ class TurtlebotController(Robot, Node):
             sim_time = self._sim_time_msg(sim_t)
             self._publish_clock(sim_time)
 
-            # 2) Kinematics: determine wheel speeds from commands
+            # 2) Read lidar once (for v1 conflict + scan publish)
+            ranges = None
+            if sim_t >= self.tf_warmup_duration:
+                ranges = self.lidar.getRangeImage()
+
+            # 3) V1 conflict detection (switch to filtered cmd_vel on conflict)
+            if ranges is not None:
+                v1_conflict, v1_full_block, v1_msg = self._lidar_zone_conflict(ranges)
+                if self.v1_ignore_when_rotating:
+                    rotating = (
+                        abs(self.nom_v) < self.v1_rotation_linear_max
+                        and abs(self.nom_w) > self.v1_rotation_angular_min
+                    )
+                    if rotating:
+                        v1_conflict, v1_full_block, v1_msg = False, False, ""
+                v1_active = v1_conflict or v1_full_block
+                if v1_active != self.v1_conflict_active:
+                    if v1_active and v1_msg:
+                        self.get_logger().warn(f"{v1_msg} -> switching to cmd_vel_filtered")
+                    elif not v1_active and self.v1_conflict_active:
+                        self.get_logger().info("[v1] conflict cleared -> using cmd_vel")
+                self.v1_conflict_active = v1_active
+                self.v1_last_reason = v1_msg
+            else:
+                self.v1_conflict_active = False
+                self.v1_last_reason = ""
+
+            # 4) Kinematics: determine wheel speeds from commands
             now = self.get_clock().now()
             use_filtered = (now - self.last_filt_time) <= self.cmd_timeout
             use_nominal = (now - self.last_nom_time) <= self.cmd_timeout
 
-            if use_filtered:
-                # self.get_logger().info(f"Using filtered: v={self.nom_v:.2f} -> {self.fil_v:.2f} w={self.nom_w:.2f} -> {self.fil_w:.2f}")
-                v_exec = self.fil_v
-                w_exec = self.fil_w
-            elif use_nominal:
-                # self.get_logger().info(f"Using nominal")
-                v_exec = self.nom_v
-                w_exec = self.nom_w
+            if self.v1_conflict_active:
+                if use_filtered:
+                    v_exec = self.fil_v
+                    w_exec = self.fil_w
+                else:
+                    # Conflict active but filtered is stale; stop for safety.
+                    v_exec = 0.0
+                    w_exec = 0.0
             else:
-                v_exec = 0.0
-                w_exec = 0.0
+                if use_nominal:
+                    v_exec = self.nom_v
+                    w_exec = self.nom_w
+                elif use_filtered:
+                    v_exec = self.fil_v
+                    w_exec = self.fil_w
+                else:
+                    v_exec = 0.0
+                    w_exec = 0.0
 
             v_l = v_exec - 0.5 * w_exec * TRACK_WIDTH
             v_r = v_exec + 0.5 * w_exec * TRACK_WIDTH
@@ -821,7 +799,7 @@ class TurtlebotController(Robot, Node):
 
             # 7) Publish scan after TF so message filters find transforms
             if sim_t >= self.tf_warmup_duration:
-                ranges = self._publish_scan(sim_time)
+                ranges = self._publish_scan(sim_time, ranges)
 
             # 8) Drive motors after voting
             self.left_motor.setVelocity(w_l)
@@ -840,4 +818,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
