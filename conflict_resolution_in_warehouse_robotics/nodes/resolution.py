@@ -170,9 +170,6 @@ class ResolutionNode(Node):
         pts = self._scan_to_points(self.latest_scan)
         if pts is None:
             return
-        # else: 
-        #     dmin = float(np.min(np.linalg.norm(pts, axis=1)))
-        #     self.get_logger().info(f"pts={pts.shape[0]} dmin={dmin:.2f} min_x={pts[:,0].min():.2f}")
 
         # Liveness decision (dominant neighbor + yield flag)
         deadlock_on, yields, neighbor_v = self._liveness_decision(v_nom, pts)
@@ -191,7 +188,7 @@ class ResolutionNode(Node):
         if pts is not None and pts.shape[0] > 0:
             dmin = float(np.min(np.linalg.norm(pts, axis=1)))
             if dmin < 0.5:
-                w = float(clamp(w, -0.6, 0.6))
+                w = float(clamp(w, CONFIG["min_angular_vel"], CONFIG["max_angular_vel"]))
 
         # publish
         out = Twist()
@@ -515,6 +512,79 @@ class ResolutionNode(Node):
 
         return True, yields, dom_speed
     
+    def _select_dominant_neighbor(self, pts_base: np.ndarray) -> Tuple[bool, Optional[str], float]:
+        """
+        Selects the dominant neighbor and returns it.
+
+        Priotity:
+          1) existing dominant if still valid (hysteresis)
+          2) closest neighbor within deadlock_dist
+          3) If communication outage: fallback to lidar proxy neighbor if enabled and no real neighbor available
+
+        Args:
+            pts_base (np.ndarray): (M,2) lidar points in base frame
+
+        Returns:
+            bool: whether a dominant neighbor is selected
+            Optional[str]: dominant neighbor name
+            float: dominant neighbor speed
+        """
+        self.get_logger().info(f"Neighbors: {list(self.neighbors.keys())}")
+        now = self._now_sec()
+
+        deadlock_dist = float(self.get_parameter("deadlock_dist").value)
+        stale_sec = float(self.get_parameter("stale_neighbor_sec").value)
+        hold_sec = float(self.get_parameter("hold_dominant_sec").value)
+        use_proxy = bool(self.get_parameter("outage_use_lidar_proxy").value)
+
+        # 1. Hysteresis: keep current dominant neighbor if still valid
+        if self._dominant_neighbor and now < self._dominant_until:
+            self.get_logger().info(f"Keeping dominant neighbor '{self._dominant_neighbor}'")
+            n = self._get_neighbor_state(self._dominant_neighbor) if self._dominant_neighbor else None
+            if n and (now - n.stamp_sec) <= stale_sec:
+                d = self._dist_to_neighbor(n)
+                if d <= deadlock_dist:
+                    return True, self._dominant_neighbor, float(math.hypot(n.vx, n.vy))
+
+        # 2. Search for closest neighbor within deadlock_dist
+        # if not self.neighbors: # TODO: worsk also without neighbors.
+        #     return False, None, 0.0
+        if self.neighbors:
+            best_name = None
+            best_d = float("inf")
+            best_speed = 0.0
+
+            for name in self.neighbors.keys():
+                n = self._get_neighbor_state(name)
+                if n is None:
+                    continue
+                if (now - n.stamp_sec) > stale_sec:
+                    continue
+                d = self._dist_to_neighbor(n)
+                if d <= deadlock_dist and d < best_d:
+                    best_d = d
+                    best_name = name
+                    best_speed = float(math.hypot(n.vx, n.vy))
+
+            if best_name is not None:
+                self._dominant_neighbor = best_name
+                self._dominant_until = now + hold_sec
+                return True, best_name, best_speed
+
+        # 3. If communication outage: fallback to lidar proxy neighbor if enabled
+        if use_proxy:
+            proxy = self._lidar_proxy_neighbor(pts_base)
+            if proxy is not None:
+                self.neighbors[proxy.name] = proxy
+                self._dominant_neighbor = proxy.name
+                self._dominant_until = now + hold_sec
+                speed = float(math.hypot(proxy.vx, proxy.vy))
+                return True, proxy.name, speed
+                
+        self._dominant_neighbor = None
+        self._dominant_until = 0.0
+        return False, None, 0.0
+    
     def _get_neighbor_state(self, name: str) -> Optional[NeighborState]:
         """
         Get neighbor state, using prediction if enabled and needed.
@@ -550,7 +620,6 @@ class ResolutionNode(Node):
                 vy=n.vy,
                 stamp_sec=now,
             )
-
 
     def _lidar_proxy_neighbor(self, pts_base: np.ndarray) -> Optional[NeighborState]:
         """
@@ -629,76 +698,6 @@ class ResolutionNode(Node):
         )
         self._pred_neighbors[key] = proxy
         return proxy
-
-
-    def _select_dominant_neighbor(self, pts_base: np.ndarray) -> Tuple[bool, Optional[str], float]:
-        """
-        Selects the dominant neighbor and returns it.
-
-        Priotity:
-          1) existing dominant if still valid (hysteresis)
-          2) closest neighbor within deadlock_dist
-          3) If sim_comm_outage: fallback to lidar proxy neighbor if enabled and no real neighbor available
-
-        Args:
-            pts_base (np.ndarray): (M,2) lidar points in base frame
-
-        Returns:
-            bool: whether a dominant neighbor is selected
-            Optional[str]: dominant neighbor name
-            float: dominant neighbor speed
-        """
-        now = self._now_sec()
-
-        deadlock_dist = float(self.get_parameter("deadlock_dist").value)
-        stale_sec = float(self.get_parameter("stale_neighbor_sec").value)
-        hold_sec = float(self.get_parameter("hold_dominant_sec").value)
-        use_proxy = bool(self.get_parameter("outage_use_lidar_proxy").value)
-
-        # 1. Hysteresis: keep current dominant neighbor if still valid
-        if self._dominant_neighbor and now < self._dominant_until:
-            n = self._get_neighbor_state(self._dominant_neighbor) if self._dominant_neighbor else None
-            if n and (now - n.stamp_sec) <= stale_sec:
-                d = self._dist_to_neighbor(n)
-                if d <= deadlock_dist:
-                    return True, self._dominant_neighbor, float(math.hypot(n.vx, n.vy))
-
-        # 2. Search for closest neighbor within deadlock_dist
-        if not self.neighbors:
-            return False, None, 0.0
-
-        best_name = None
-        best_d = float("inf")
-        best_speed = 0.0
-
-        for name in self.neighbors.keys():
-            n = self._get_neighbor_state(name)
-            if (now - n.stamp_sec) > stale_sec:
-                continue
-            d = self._dist_to_neighbor(n)
-            if d <= deadlock_dist and d < best_d:
-                best_d = d
-                best_name = name
-                best_speed = float(math.hypot(n.vx, n.vy))
-
-        if best_name is not None:
-            self._dominant_neighbor = best_name
-            self._dominant_until = now + hold_sec
-            return True, best_name, best_speed
-
-        # 3. If sim_comm_outage: fallback to lidar proxy neighbor if enabled
-        if use_proxy:
-            proxy = self._lidar_proxy_neighbor(pts_base)
-            if proxy is not None:
-                self._pred_neighbors[proxy.name] = proxy
-                self._dominant_neighbor = proxy.name
-                self._dominant_until = now + hold_sec
-                speed = float(math.hypot(proxy.vx, proxy.vy))
-                return True, proxy.name, speed
-                
-        self._dominant_neighbor = None
-        self._dominant_until = 0.0
-        return False, None, 0.0
 
     def _should_yield_to(self, neighbor_name: str) -> bool:
         """
