@@ -1,3 +1,6 @@
+# Supervisor with the Spawn offset for warehouse scenario, 
+# and with the repeated publishing of initialpose and goals for reliability. 
+# Also includes dynamic obstacles support.
 from controller import Supervisor
 from shapely.geometry import Point
 import numpy as np
@@ -18,6 +21,14 @@ from conflict_resolution_in_warehouse_robotics.utils.math import yaw_to_quat
 from conflict_resolution_in_warehouse_robotics.utils.types import SimObject
 
 CONFIG = get_params_config()
+
+def _normalize_angle(angle: float) -> float:
+    a = float(angle)
+    while a > np.pi:
+        a -= 2.0 * np.pi
+    while a < -np.pi:
+        a += 2.0 * np.pi
+    return a
 
 class Controller(Supervisor):
     def __init__(self):
@@ -156,13 +167,15 @@ class Controller(Supervisor):
             rid = int(robot["id"])
             spawn = robot.get("spawn", None)
             goal = robot.get("goal", None)
+            amcl_init = robot.get("amcl_init", None)
 
             # Spawn pose
             if spawn is None or (not isinstance(spawn, list)) or len(spawn) != 3:
                 raise ValueError(f"Robot {rid} must have spawn: [x,y,yaw]")
             sx, sy, syaw = spawn
 
-            if CONFIG.get('random_spawn', False):
+            use_random_spawn = bool(CONFIG.get('random_spawn', False))
+            if use_random_spawn:
                 # Deviate spawn within a radius and angle
                 radius = float(CONFIG.get('spawn_radius', 0.2))
                 yaw_deg = float(CONFIG.get('spawn_yaw', 30))
@@ -173,7 +186,24 @@ class Controller(Supervisor):
                 sy += dist * np.sin(angle)
                 syaw += yaw_rad
 
-            self.init_poses[rid] = (float(sx), float(sy), float(syaw))
+            # Compute AMCL init pose
+            init_pose = None
+            if (not use_random_spawn) and isinstance(amcl_init, list) and len(amcl_init) == 3:
+                init_pose = (float(amcl_init[0]), float(amcl_init[1]), float(amcl_init[2]))
+            else:
+                # Compute AMCL init from amcl_offset only (ignore spawn_offset).
+                amcl_offset = self.scenario.get("amcl_offset", None)
+                if isinstance(amcl_offset, list) and len(amcl_offset) == 3:
+                    offset_x, offset_y, offset_yaw = (float(amcl_offset[0]), float(amcl_offset[1]), float(amcl_offset[2]))
+                    base_x = -(float(sx) - offset_x)
+                    base_y = -(float(sy) - offset_y)
+                    base_yaw = _normalize_angle(float(syaw) + offset_yaw)
+                    init_pose = (base_x, base_y, base_yaw)
+
+            if init_pose is None:
+                init_pose = (float(sx), float(sy), float(syaw))
+
+            self.init_poses[rid] = (float(init_pose[0]), float(init_pose[1]), float(init_pose[2]))
     
             if CONFIG.get('verbose', False):
                 print(f"[INFO] turtle{rid} spawn: x={sx:.3f}, y={sy:.3f}, yaw={syaw:.3f}")
