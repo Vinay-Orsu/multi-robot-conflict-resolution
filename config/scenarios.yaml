@@ -12,6 +12,23 @@ crossing_2:
       spawn: [-2.0, 0.0, 0.0]
       goal: [1.0, 0.0, 0.0]
 
+crossing_1_dyn_obs:
+  environment: crossing
+  map: crossing_map.yaml
+  robots:
+    - id: 0
+      spawn: [0.0, 2.0, -1.57]
+      goal: [0.0, -1.0, -1.57]
+  obstacles:
+    - name: obstacle_1
+      type: cuboid
+      pose: [-1.0, 0.0, 0.0]
+      dimensions: [0.3, 0.3, 0.3]
+      dynamic: true
+      axis: x
+      speed: 0.75
+      bounds: [-1.0, 1.0]
+
 # --------------------------
 # 2 robots: doorway pass
 # --------------------------
@@ -20,11 +37,11 @@ doorway_2:
   map: corridor_map.yaml
   robots:
     - id: 0
-      spawn: [0.6, 2.5, -1.57]
-      goal: [0.0, -3.5, -1.57]
-    - id: 1
       spawn: [-0.6, 2.5, -1.57]
       goal: [0.0, -2.5, -1.57]
+    - id: 1
+      spawn: [0.6, 2.5, -1.57]
+      goal: [0.0, -3.5, -1.57]
   obstacles:
     - name: obstacle_1
       type: cuboid
@@ -35,10 +52,7 @@ doorway_2:
       type: cuboid
       pose: [-1.0, 0.0, 0.0]
       dimensions: [1.0, 0.5, 0.5]
-      dynamic: true
-      axis: y
-      speed: 1.0
-      bounds: [-1.0, 1.0]
+      dynamic: false
 
 
 # --------------------------

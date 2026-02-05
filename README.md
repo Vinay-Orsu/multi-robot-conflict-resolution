@@ -51,6 +51,17 @@ Before you set up this repositiory be sure to have all the necassary prerequisit
     - [Scenarios](#scenarios)
     
 ## Parameters
+You can set the following parameters in the [params.yaml](config/params.yaml) to try out different scenarios and turn other important modules on or off:
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+|`scenario_id`|`str`||
+|`random_spawn`|`bool`||
+|`sim_communication_outage`|`bool`||
+|`nav`|`bool`||
+|`slam`|`bool`||
+|`rviz`|`bool`||
+|`verbose`|`bool`||
 
 ## Scenarios
 
