@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-
+# Launch file with the robot controllers with the warehouse scenario, using Nav2 and the resolution node.
 import os, sys
 import launch
 import yaml

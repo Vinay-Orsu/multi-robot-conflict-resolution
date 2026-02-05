@@ -104,93 +104,153 @@ t_junction_3:
       goal: [0.0, 2.0, 1.57]
 
 # --------------------------
-# 2 robots: head-on aisle swap with one obstacle
+# Warehouse scenarios - Double Lane
 # --------------------------
-warehouse_2_headon:
+warehouse_DoubleLane_2Robots_new_1_obstacle:
   environment: warehouse
   map: warehouse_map.yaml
+  world: DoubleLane_2Robots_new_1_obstacle.wbt
+  amcl_offset: [2, -2, -3.146]
+  # spawn_offset: [0.3, 0.1, -0.5]
+  goal_distance: 3
   robots:
     - id: 0
-      spawn: [ -2.05, -2.73,  0.0156 ]
-      amcl_init: [ 3.78, 0.794,  -3.14 ]
-      goal: [ -2.365,   2.016,  1.610 ]
+      spawn: [0.1398, -2.0401, 3.1415]
+      # amcl_init: [2.1606, 0.1388, 0.0]
+      goal: [6.8601, 0.0178, -0.0045]
     - id: 1
-      spawn: [ 2.21, -2.12,  -3.07 ]
-      amcl_init: [ -0.212, -0.0344,  -0.01724 ]
-      goal: [ 7.149,   -0.664,  1.6031 ]
+      spawn: [-2.3374, -2.8527, 0.0273]
+      # amcl_init: [4.0398, 0.7459, 3.145]
+      goal: [-0.6613, 0.7381, -3.1187]
+  obstacles:
+    - name: DoubleLane_2Robots_new_1_obstacle_box_0
+      type: cuboid
+      pose: [-0.8864, -2.8521, -1.5708]
+      dimensions: [0.6, 0.4, 0.6]
+      dynamic: false
+
+warehouse_DoubleLane_3Robots_new_1_obstacle:
+  environment: warehouse
+  map: warehouse_map.yaml
+  world: DoubleLane_3Robots_new_1_obstacle.wbt
+  amcl_offset: [2, -2, -3.146]
+  spawn_offset: [0, 0, 0]
+  goal_distance: 3
+  robots:
+    - id: 0
+      spawn: [0.1398, -2.0401, 3.1415]
+      # amcl_init: [2.1606, 0.1388, 0]
+      goal: [5.8601, 0.0178, -0.0045]
+    - id: 1
+      spawn: [2.1794, -2.0302, 3.1415]
+      # amcl_init: [0.121, 0.1289, 0]
+      goal: [3.8205, 0.0077, -0.0045]
+    - id: 2
+      spawn: [-2.3374, -2.8527, 0.0273]
+      # amcl_init: [4.0398, 0.7459, 3.1415]
+      goal: [0.6613, 0.7381, -3.1187]
+  obstacles:
+    - name: DoubleLane_3Robots_new_1_obstacle_box_0
+      type: cuboid
+      pose: [-0.8864, -2.8521, -1.5708]
+      dimensions: [0.6, 0.4, 0.6]
+      dynamic: false
+
+warehouse_DoubleLane_3Robots_new_2_obstacles:
+  environment: warehouse
+  map: warehouse_map.yaml
+  world: DoubleLane_3Robots_new_2_obstacles.wbt
+  amcl_offset: [2, -2, -3.146]
+  # spawn_offset: [0.3, 0.1, -0.5]
+  goal_distance: 3
+  robots:
+    - id: 0
+      spawn: [0.1398, -2.0401, 3.1415]
+      # amcl_init: [2.1606, 0.1388, 0]
+      goal: [6.8601, 0.0178, -0.0045]
+    - id: 1
+      spawn: [2.1794, -2.0302, 3.1415]
+      # amcl_init: [0.121, 0.1289, 0]
+      goal: [4.8205, 0.0077, -0.0045]
+    - id: 2
+      spawn: [-2.3374, -2.8527, 0.0273]
+      # amcl_init: [4.0398, 0.7459, 3.1415]
+      goal: [-0.6613, 0.7381, -3.1187]
+  obstacles:
+    - name: DoubleLane_3Robots_new_2_obstacles_box_0
+      type: cuboid
+      pose: [-3.0209, -2.0305, 0]
+      dimensions: [0.6, 0.4, 0.6]
+      dynamic: false
+    - name: DoubleLane_3Robots_new_2_obstacles_box_1
+      type: cuboid
+      pose: [-0.8864, -2.8521, -1.5708]
+      dimensions: [0.6, 0.4, 0.6]
+      dynamic: false
 
 # --------------------------
-# 3 robots: congestion near entry
+# 5 robots: t-junction
 # --------------------------
-warehouse_3_entry_cluster:
-  environment: warehouse
-  map: warehouse_map.yaml
-  robots:
-    - id: 0
-      spawn: [ -5.709, -0.955,  -1.57 ]      # Webots world spawn
-      amcl_init: [ 7.42,   -1.07058,  1.60 ]
-      goal: [ -0.205,   0.633,  3.11 ]      # AMCL map pose (from RViz/TF)
-    - id: 1
-      spawn: [ -5.14, -4.40,   1.57 ]
-      amcl_init: [ 7.42,  2.32,   -1.558 ]
-      goal: [ 1.211,  -1.54,   -3.098 ]      # AMCL map pose (from RViz/TF)
-    - id: 2
-      spawn: [ -3.52, -2.05,   3.13 ]
-      amcl_init: [ 5.16,  -0.233,  -0.00952148 ]
-      goal: [ 7.444,  5.355,  1.575 ]      # AMCL map pose (from RViz/TF)
 
-# --------------------------
-# 4 robots: two pairs crossing paths
-# --------------------------
-warehouse_4_two_pairs:
-  environment: warehouse
-  map: warehouse_map.yaml
+t_junction_6:
+  environment: t_junction
+  map: t_junction_map.yaml
   robots:
     - id: 0
-      spawn: [ 6.12, -3.45,  3.14 ]
-      amcl_init: [ -4.421,   1.29,  -0.02107 ]
-      goal: [ -3.585,   1.92,  3.09 ]
+      spawn: [-0.0024, 7.00, -1.57]
+      goal: [0.109, -7.06, 1.57]
     - id: 1
-      spawn: [ 3.17, -4.24,  0.0148 ]
-      amcl_init: [ -1.113,   2.123,  -3.134 ]
-      goal: [ -2.189,   -1.947,  -0.000487 ]
+      spawn: [7.07, -0.00567, 1.56]
+      goal: [0.0, 0.0, 0.0]
     - id: 2
-      spawn: [ 4.45, -5.67,  1.54 ]
-      amcl_init: [ -2.648,   3.866,  -1.5790 ]
-      goal: [ -4.33,   -2.100,  -3.09 ]
+      spawn: [0.109, -7.06, 1.57]
+      goal: [-0.0024, 7.00, -1.57]
     - id: 3
-      spawn: [ 4.12, -2.15,  1.57 ]
-      amcl_init: [ -2.39,   0.1392,  -1.57616]
-      goal: [ 3.367,   2.15,  -0.0483 ]
-
-# --------------------------
-# 6 robots: density stress test
-# --------------------------
-warehouse_6_density:
-  environment: warehouse
-  map: warehouse_map.yaml
-  robots:
-    - id: 0
-      spawn: [ -2.05, -2.73,  0.0214 ]
-      amcl_init: [ 3.786,   0.8484,  -3.117]
-      goal: [ -3.907,   -1.200,  -3.109 ]
-    - id: 1
-      spawn: [ 4.34, -5.49,  1.42 ]
-      amcl_init: [ -2.537,   3.12,  -1.794 ]
-      goal: [ 2.018,   0.0236,  -0.01556 ]
-    - id: 2
-      spawn: [ 2.37, -3.89,  -0.0331 ]
-      amcl_init: [ -0.502,   2.009,  -3.22]
-      goal: [ -0.5139,   0.633,  3.11 ]
-    - id: 3
-      spawn: [ 3.33, -0.341,  0.0556 ]
-      amcl_init: [ -1.388,   -2.07109,  -3.1023 ]
-      goal: [ -0.205,   0.633,  3.11 ]
+      spawn: [7.07, -1.00567, 1.56]
+      goal: [-1.0, 0.0, 0.0]
     - id: 4
-      spawn: [ 1.50, -2.10,  3.14 ]
-      amcl_init: [ 0.198,   0.0513,  0.0125 ]
-      goal: [ 7.184,   -1.36,  -1.509 ]
+      spawn: [-1.009, -7.06, 1.57]
+      goal: [-1.0024, 7.00, -1.57]
+    # - id: 5
+    #   spawn: [-1.0024, 7.00, -1.57]
+    #   goal: [-1.009, -7.06, 1.57]
+# --------------------------
+# 10 robots: t-junction
+# --------------------------
+
+t_junction_10:
+  environment: t_junction
+  map: t_junction_map.yaml
+  robots:
+    - id: 0
+      spawn: [-0.0024, 7.00, -1.57]
+      goal: [0.109, -7.06, 1.57]
+    - id: 1
+      spawn: [7.07, -0.00567, 1.56]
+      goal: [0.0, 0.0, 0.0]
+    - id: 2
+      spawn: [0.109, -7.06, 1.57]
+      goal: [-0.0024, 7.00, -1.57]
+    - id: 3
+      spawn: [7.07, -1.00567, 1.56]
+      goal: [-1.0, 0.0, 0.0]
+    - id: 4
+      spawn: [-1.009, -7.06, 1.57]
+      goal: [-1.0024, 7.00, -1.57]
     - id: 5
-      spawn: [ 4.81, -1.05,  -3.09 ]
-      amcl_init: [ -3.33,   -0.984,  -0.02706 ]
-      goal: [ -3.585,   1.92,  3.09 ]
+      spawn: [-1.0024, 7.00, -1.57]
+      goal: [-1.009, -7.06, 1.57]
+    - id: 6
+      spawn: [7.07, 1.00567, 1.56]
+      goal: [-1.0, -1.0, 0.0]
+    - id: 7
+      spawn: [1.109, -7.06, 1.57]
+      goal: [-0.0024, 6.00, -1.57]
+    - id: 8
+      spawn: [1.0024, 7.00, -1.57]
+      goal: [-1.0, 1.0, 0.0]
+    - id: 9
+      spawn: [-1.009, -6.06, 1.57]
+      goal: [-1.0024, 6.00, -1.57]
+    
+

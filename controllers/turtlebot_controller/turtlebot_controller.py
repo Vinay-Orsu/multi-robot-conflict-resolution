@@ -1,4 +1,4 @@
-# WORKING code with namespace and nav2
+# working code with v1 and resolution 
 import math
 import sys, os
 import numpy as np
