@@ -55,24 +55,79 @@ You can set the following parameters in the [params.yaml](config/params.yaml) to
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-|`scenario_id`|`str`||
-|`random_spawn`|`bool`||
-|`sim_communication_outage`|`bool`||
+|`scenario_id`|`str`|This parameter defines which scenario to choose. For options look into the related [scenario section](#scenarios).|
+|`random_spawn`|`bool`|If `True` robots will deviate their spawn randomly based on parameters `spawn_radius` and `spawn_yaw`.|
+|`sim_communication_outage`|`bool`|If `True` the resolution approach doesn't subscribe to other robots topics, to simulate communication outage|
 |`nav`|`bool`||
 |`slam`|`bool`||
-|`rviz`|`bool`||
-|`verbose`|`bool`||
+|`rviz`|`bool`|If `True` RViz is also launching.|
+|`verbose`|`bool`|If `True` addition logging information will be printed for debugging.|
 
 ## Scenarios
 
-## Warehouse Environment
-<!-- ![Warehouse Top](config/maps/warehouse_top.png)  -->
-![Corridor Map](config/maps/corridor_map.pgm) 
+The following table provide an overview on the tested scenarios:
 
-![T-junction Map](config/maps/t-junction_map.pgm) 
+| Scenario Key | Environment | # of robots | Obstacles |
+|--------------|-------------|-------------|-----------|
+|`corridor_1_obs`|Corridor|1|1 (static)|
+|`corridor_1_obs_dyn`|Corridor|1|1 (dynamic)|
+|`corridor_2`|Corridor|2|-|
+|`crossing_2`|Crossing|2|-|
+|`crossing_3`|Crossing|3|-|
+|`crossing_3_obs_dyn`|Crossing|3|1 (dynamic)|
+|`crossing_4`|Crossing|4|-|
+|`crossing_4_obs`|Crossing|4|1 (static)|
+|`t_junction_4`|T-Junction|4|-|
+|`t_junction_6`|T-Junction|6|-|
+|`t_junction_8`|T-Junction|8|-|
 
-![Crossing Map](config/maps/crossing_map.pgm) 
+You can define your own scenario by adding a scenario dictionary in the [scenarios.yaml](config/scenarios.yaml). Here you set the environment and add robots and and obstacles as you like. For example:
 
-![Warehouse Map](config/maps/warehouse_map.pgm) 
+```yaml
+new_scenario:
+  environment: crossing  # Define environemnt
+  map: crossing_map.yaml  # Must fit to env
+  robots:
+    - id: 0
+      spawn: [0.0, 2.0, -1.57]  # [x, y, yaw]
+      goal: [0.0, -1.0, -1.57]  # [x, y, yaw]
+    - ...  # Add more robots
+  obstacles:
+    - name: obstacle_1
+      type: cuboid  # type of obstacle (cuboid, cylinder or t-shape)
+      pose: [-1.0, 0.0, 0.0]  # [x, y, yaw]
+      dimensions: [0.3, 0.3, 0.3]  # depends on obstacle type
+      dynamic: true  # sets obstacle as dynamic
+      
+      # Just necassary if dynamic:
+      axis: x  # Axis in which obstacle moves 
+      speed: 0.75  # m/s        
+      bounds: [-1.0, 1.0]  # Bounds in world frame
+    - ...  # Add more obstacles
+```
+
+## Environments
+
+In total this repository provides four different environments for testing the conflict detection and resolution. They are furtherdescribed in the following table:
+
+| Environment | Map | Description |
+|-------------|-----|-------------|
+|Corridor|![Corridor Map](config/maps/corridor_map.png) |This environment is a simple corridor with the following properties: <br>&nbsp;- `length` = 6m <br>&nbsp;- `width` = 3m|
+|T-Junction|![T-junction Map](config/maps/t_junction_map.png) |This environment provides a T-Junction with the following properties:<br>&nbsp;- `branch_length` = 6m <br>&nbsp;- `width` = 3m|
+|Crossing|![Crossing Map](config/maps/crossing_map.png) | This environment provides a Crossing environment with the following properties:<br>&nbsp;- `branch_length` = 4m <br>&nbsp;- `width` = 1.5m|
+|Warehouse|![Warehouse Map](config/maps/warehouse_map.png)| This environment is used as demonstrator and provides a similar setup to common warehouses with different sized shelfes and corridor widths and lengths.|
+ 
+## Robot
+As robots we use the Turtlebot4 platform with differential drive. For further specifications we refer to:
+- [Turtlebot4 Website](https://clearpathrobotics.com/turtlebot-4/)
+- [Turtlebot4 User Manual](https://turtlebot.github.io/turtlebot4-user-manual/)
+- [Turtlebot4 Harware Specifications](https://github.com/turtlebot/turtlebot4-hardware)
+
+
+
+
+
+
+ 
 
 

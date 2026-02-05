@@ -4,8 +4,8 @@ PROTO Crossing [
   field SFVec3f translation 0 0 0
   field SFRotation rotation 0 0 1 0
   field SFString name "crossing"
-  field SFFloat roadWidth 1.5
-  field SFFloat roadLength 2.0
+  field SFFloat width 1.5
+  field SFFloat branchLength 4.0
   field SFFloat centerSize 1.5
   field SFFloat wallHeight 0.5
   field SFFloat wallThickness 0.05
@@ -31,7 +31,7 @@ PROTO Crossing [
       }
       # North
       Transform {
-        translation 0 %<= (fields.centerSize.value / 2 + fields.roadLength.value / 2) >% 0
+        translation 0 %<= (fields.centerSize.value / 2 + fields.branchLength.value / 2) >% 0
         children [
           Shape {
             appearance Appearance {
@@ -40,14 +40,14 @@ PROTO Crossing [
               }
             }
             geometry Box {
-              size %<= fields.roadWidth.value >% %<= fields.roadLength.value >% 0.01
+              size %<= fields.width.value >% %<= fields.branchLength.value >% 0.01
             }
           }
         ]
       }
       # South
       Transform {
-        translation 0 %<= -(fields.centerSize.value / 2 + fields.roadLength.value / 2) >% 0
+        translation 0 %<= -(fields.centerSize.value / 2 + fields.branchLength.value / 2) >% 0
         children [
           Shape {
             appearance Appearance {
@@ -56,14 +56,14 @@ PROTO Crossing [
               }
             }
             geometry Box {
-              size %<= fields.roadWidth.value >% %<= fields.roadLength.value >% 0.01
+              size %<= fields.width.value >% %<= fields.branchLength.value >% 0.01
             }
           }
         ]
       }
       # East
       Transform {
-        translation %<= (fields.centerSize.value / 2 + fields.roadLength.value / 2) >% 0 0
+        translation %<= (fields.centerSize.value / 2 + fields.branchLength.value / 2) >% 0 0
         children [
           Shape {
             appearance Appearance {
@@ -72,14 +72,14 @@ PROTO Crossing [
               }
             }
             geometry Box {
-              size %<= fields.roadLength.value >% %<= fields.roadWidth.value >% 0.01
+              size %<= fields.branchLength.value >% %<= fields.width.value >% 0.01
             }
           }
         ]
       }
       # West
       Transform {
-        translation %<= -(fields.centerSize.value / 2 + fields.roadLength.value / 2) >% 0 0
+        translation %<= -(fields.centerSize.value / 2 + fields.branchLength.value / 2) >% 0 0
         children [
           Shape {
             appearance Appearance {
@@ -88,7 +88,7 @@ PROTO Crossing [
               }
             }
             geometry Box {
-              size %<= fields.roadLength.value >% %<= fields.roadWidth.value >% 0.01
+              size %<= fields.branchLength.value >% %<= fields.width.value >% 0.01
             }
           }
         ]
@@ -99,7 +99,7 @@ PROTO Crossing [
 
         # North Walls
         # Transform {
-        #   translation 0 %<= (fields.centerSize.value / 2 + fields.roadLength.value + fields.wallThickness.value / 2) >% %<= fields.wallHeight.value / 2 >%
+        #   translation 0 %<= (fields.centerSize.value / 2 + fields.branchLength.value + fields.wallThickness.value / 2) >% %<= fields.wallHeight.value / 2 >%
         #   children [
         #     Shape {
         #       appearance Appearance {
@@ -108,33 +108,33 @@ PROTO Crossing [
         #         }
         #       }
         #       geometry Box {
-        #         size %<= fields.roadWidth.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >%
+        #         size %<= fields.width.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >%
         #       }
         #     }
         #   ]
         # }
         Transform {
-          translation %<= fields.roadWidth.value / 2 + fields.wallThickness.value / 2 >% %<= (fields.centerSize.value / 2 + fields.roadLength.value / 2) >% %<= fields.wallHeight.value / 2 >%
+          translation %<= fields.width.value / 2 + fields.wallThickness.value / 2 >% %<= (fields.centerSize.value / 2 + fields.branchLength.value / 2) >% %<= fields.wallHeight.value / 2 >%
           children [
             Shape {
               appearance Appearance {
                 material Material { diffuseColor 0.5 0.5 0.5 }
               }
               geometry Box {
-                size %<= fields.wallThickness.value >% %<= fields.roadLength.value >% %<= fields.wallHeight.value >%
+                size %<= fields.wallThickness.value >% %<= fields.branchLength.value >% %<= fields.wallHeight.value >%
               }
             }
           ]
         }
         Transform {
-          translation %<= -(fields.roadWidth.value / 2 + fields.wallThickness.value / 2) >% %<= (fields.centerSize.value / 2 + fields.roadLength.value / 2) >% %<= fields.wallHeight.value / 2 >%
+          translation %<= -(fields.width.value / 2 + fields.wallThickness.value / 2) >% %<= (fields.centerSize.value / 2 + fields.branchLength.value / 2) >% %<= fields.wallHeight.value / 2 >%
           children [
             Shape {
               appearance Appearance {
                 material Material { diffuseColor 0.5 0.5 0.5 }
               }
               geometry Box {
-                size %<= fields.wallThickness.value >% %<= fields.roadLength.value >% %<= fields.wallHeight.value >%
+                size %<= fields.wallThickness.value >% %<= fields.branchLength.value >% %<= fields.wallHeight.value >%
               }
             }
           ]
@@ -142,7 +142,7 @@ PROTO Crossing [
 
         # South Walls
         # Transform {
-        #   translation 0 %<= -(fields.centerSize.value / 2 + fields.roadLength.value + fields.wallThickness.value / 2) >% %<= fields.wallHeight.value / 2 >%
+        #   translation 0 %<= -(fields.centerSize.value / 2 + fields.branchLength.value + fields.wallThickness.value / 2) >% %<= fields.wallHeight.value / 2 >%
         #   children [
         #     Shape {
         #       appearance Appearance {
@@ -151,33 +151,33 @@ PROTO Crossing [
         #         }
         #       }
         #       geometry Box {
-        #         size %<= fields.roadWidth.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >%
+        #         size %<= fields.width.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >%
         #       }
         #     }
         #   ]
         # }
         Transform {
-          translation %<= fields.roadWidth.value / 2 + fields.wallThickness.value / 2 >% %<= -(fields.centerSize.value / 2 + fields.roadLength.value / 2) >% %<= fields.wallHeight.value / 2 >%
+          translation %<= fields.width.value / 2 + fields.wallThickness.value / 2 >% %<= -(fields.centerSize.value / 2 + fields.branchLength.value / 2) >% %<= fields.wallHeight.value / 2 >%
           children [
             Shape {
               appearance Appearance {
                 material Material { diffuseColor 0.5 0.5 0.5 }
               }
               geometry Box {
-                size %<= fields.wallThickness.value >% %<= fields.roadLength.value >% %<= fields.wallHeight.value >%
+                size %<= fields.wallThickness.value >% %<= fields.branchLength.value >% %<= fields.wallHeight.value >%
               }
             }
           ]
         }
         Transform {
-          translation %<= -(fields.roadWidth.value / 2 + fields.wallThickness.value / 2) >% %<= -(fields.centerSize.value / 2 + fields.roadLength.value / 2) >% %<= fields.wallHeight.value / 2 >%
+          translation %<= -(fields.width.value / 2 + fields.wallThickness.value / 2) >% %<= -(fields.centerSize.value / 2 + fields.branchLength.value / 2) >% %<= fields.wallHeight.value / 2 >%
           children [
             Shape {
               appearance Appearance {
                 material Material { diffuseColor 0.5 0.5 0.5 }
               }
               geometry Box {
-                size %<= fields.wallThickness.value >% %<= fields.roadLength.value >% %<= fields.wallHeight.value >%
+                size %<= fields.wallThickness.value >% %<= fields.branchLength.value >% %<= fields.wallHeight.value >%
               }
             }
           ]
@@ -185,7 +185,7 @@ PROTO Crossing [
 
         # East Walls
         # Transform {
-        #   translation %<= (fields.centerSize.value / 2 + fields.roadLength.value + fields.wallThickness.value / 2) >% 0 %<= fields.wallHeight.value / 2 >%
+        #   translation %<= (fields.centerSize.value / 2 + fields.branchLength.value + fields.wallThickness.value / 2) >% 0 %<= fields.wallHeight.value / 2 >%
         #   children [
         #     Shape {
         #       appearance Appearance {
@@ -194,13 +194,13 @@ PROTO Crossing [
         #         }
         #       }
         #       geometry Box {
-        #         size %<= fields.wallThickness.value >% %<= fields.roadWidth.value >% %<= fields.wallHeight.value >%
+        #         size %<= fields.wallThickness.value >% %<= fields.width.value >% %<= fields.wallHeight.value >%
         #       }
         #     }
         #   ]
         # }
         Transform {
-          translation %<= (fields.centerSize.value / 2 + fields.roadLength.value / 2 + fields.wallThickness.value / 2) >% %<= fields.roadWidth.value / 2 + fields.wallThickness.value / 2 >% %<= fields.wallHeight.value / 2 >%
+          translation %<= (fields.centerSize.value / 2 + fields.branchLength.value / 2 + fields.wallThickness.value / 2) >% %<= fields.width.value / 2 + fields.wallThickness.value / 2 >% %<= fields.wallHeight.value / 2 >%
           children [
             Shape {
               appearance Appearance {
@@ -209,13 +209,13 @@ PROTO Crossing [
                 }
               }
               geometry Box {
-                size %<= fields.roadLength.value - fields.wallThickness.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >%
+                size %<= fields.branchLength.value - fields.wallThickness.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >%
               }
             }
           ]
         }
         Transform {
-          translation %<= (fields.centerSize.value / 2 + fields.roadLength.value / 2 + fields.wallThickness.value / 2) >% %<= -(fields.roadWidth.value / 2 + fields.wallThickness.value / 2) >% %<= fields.wallHeight.value / 2 >%
+          translation %<= (fields.centerSize.value / 2 + fields.branchLength.value / 2 + fields.wallThickness.value / 2) >% %<= -(fields.width.value / 2 + fields.wallThickness.value / 2) >% %<= fields.wallHeight.value / 2 >%
           children [
             Shape {
               appearance Appearance {
@@ -224,7 +224,7 @@ PROTO Crossing [
                 }
               }
               geometry Box {
-                size %<= fields.roadLength.value - fields.wallThickness.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >%
+                size %<= fields.branchLength.value - fields.wallThickness.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >%
               }
             }
           ]
@@ -232,7 +232,7 @@ PROTO Crossing [
 
         # West Walls
         # Transform {
-        #   translation %<= -(fields.centerSize.value / 2 + fields.roadLength.value + fields.wallThickness.value / 2) >% 0 %<= fields.wallHeight.value / 2 >%
+        #   translation %<= -(fields.centerSize.value / 2 + fields.branchLength.value + fields.wallThickness.value / 2) >% 0 %<= fields.wallHeight.value / 2 >%
         #   children [
         #     Shape {
         #       appearance Appearance {
@@ -241,13 +241,13 @@ PROTO Crossing [
         #         }
         #       }
         #       geometry Box {
-        #         size %<= fields.wallThickness.value >% %<= fields.roadWidth.value >% %<= fields.wallHeight.value >%
+        #         size %<= fields.wallThickness.value >% %<= fields.width.value >% %<= fields.wallHeight.value >%
         #       }
         #     }
         #   ]
         # }
         Transform {
-          translation %<= -(fields.centerSize.value / 2 + fields.roadLength.value / 2 + fields.wallThickness.value / 2) >% %<= fields.roadWidth.value / 2 + fields.wallThickness.value / 2 >% %<= fields.wallHeight.value / 2 >%
+          translation %<= -(fields.centerSize.value / 2 + fields.branchLength.value / 2 + fields.wallThickness.value / 2) >% %<= fields.width.value / 2 + fields.wallThickness.value / 2 >% %<= fields.wallHeight.value / 2 >%
           children [
             Shape {
               appearance Appearance {
@@ -256,13 +256,13 @@ PROTO Crossing [
                 }
               }
               geometry Box {
-                size %<= fields.roadLength.value - fields.wallThickness.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >%
+                size %<= fields.branchLength.value - fields.wallThickness.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >%
               }
             }
           ]
         }
         Transform {
-          translation %<= -(fields.centerSize.value / 2 + fields.roadLength.value / 2 + fields.wallThickness.value / 2) >% %<= -(fields.roadWidth.value / 2 + fields.wallThickness.value / 2) >% %<= fields.wallHeight.value / 2 >%
+          translation %<= -(fields.centerSize.value / 2 + fields.branchLength.value / 2 + fields.wallThickness.value / 2) >% %<= -(fields.width.value / 2 + fields.wallThickness.value / 2) >% %<= fields.wallHeight.value / 2 >%
           children [
             Shape {
               appearance Appearance {
@@ -271,7 +271,7 @@ PROTO Crossing [
                 }
               }
               geometry Box {
-                size %<= fields.roadLength.value - fields.wallThickness.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >%
+                size %<= fields.branchLength.value - fields.wallThickness.value >% %<= fields.wallThickness.value >% %<= fields.wallHeight.value >%
               }
             }
           ]
@@ -290,34 +290,34 @@ PROTO Crossing [
           ]
         }
         Transform {
-          translation 0 %<= (fields.centerSize.value / 2 + fields.roadLength.value / 2) >% 0
+          translation 0 %<= (fields.centerSize.value / 2 + fields.branchLength.value / 2) >% 0
           children [
             Box {
-              size %<= fields.roadWidth.value >% %<= fields.roadLength.value >% 0.01
+              size %<= fields.width.value >% %<= fields.branchLength.value >% 0.01
             }
           ]
         }
         Transform {
-          translation 0 %<= -(fields.centerSize.value / 2 + fields.roadLength.value / 2) >% 0
+          translation 0 %<= -(fields.centerSize.value / 2 + fields.branchLength.value / 2) >% 0
           children [
             Box {
-              size %<= fields.roadWidth.value >% %<= fields.roadLength.value >% 0.01
+              size %<= fields.width.value >% %<= fields.branchLength.value >% 0.01
             }
           ]
         }
         Transform {
-          translation %<= (fields.centerSize.value / 2 + fields.roadLength.value / 2) >% 0 0
+          translation %<= (fields.centerSize.value / 2 + fields.branchLength.value / 2) >% 0 0
           children [
             Box {
-              size %<= fields.roadLength.value >% %<= fields.roadWidth.value >% 0.01
+              size %<= fields.branchLength.value >% %<= fields.width.value >% 0.01
             }
           ]
         }
         Transform {
-          translation %<= -(fields.centerSize.value / 2 + fields.roadLength.value / 2) >% 0 0
+          translation %<= -(fields.centerSize.value / 2 + fields.branchLength.value / 2) >% 0 0
           children [
             Box {
-              size %<= fields.roadLength.value >% %<= fields.roadWidth.value >% 0.01
+              size %<= fields.branchLength.value >% %<= fields.width.value >% 0.01
             }
           ]
         }

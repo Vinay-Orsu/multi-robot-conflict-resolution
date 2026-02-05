@@ -74,12 +74,21 @@ class Controller(Supervisor):
     def initialize_environment(self) -> None:
         environment_name = self.scenario.get('environment', "")
 
-        if environment_name == "crossing":
-            self.environment = Crossing(road_width=1.5, road_length=4.0)
-        elif environment_name == "corridor":
-            self.environment = Corridor(lane_width=1.5, lane_count=2, road_length=6.0)
+        if environment_name == "corridor":
+            self.environment = Corridor(
+                width=CONFIG.get('corridor_width', 3.0), 
+                length=CONFIG.get('corridor_length', 6.0)
+            )
         elif environment_name in ("t-junction", "t_junction", "tjunction"):
-            self.environment = TJunction(lane_width=1.5, lane_count=2, branch_length=6.0)
+            self.environment = TJunction(
+                width=CONFIG.get('t_junction_width', 3.0), 
+                branch_length=CONFIG.get('t_junction_branch_length', 6.0)
+            )
+        elif environment_name == "crossing":
+            self.environment = Crossing(
+                width=CONFIG.get('crossing_width', 1.5), 
+                branch_length=CONFIG.get('crossing_branch_length', 4.0)
+            )
         elif environment_name == "warehouse":
             self.environment = Warehouse()
         else:

@@ -35,16 +35,14 @@ class Corridor(Environment):
     This environment is designed to simulate one-way corridor scenarios with multiple robots.
 
     Attributes:
-        lane_width (float): Width of each lane in the corridor.
-        lane_count (int): Number of lanes in the corridor.
-        road_length (float): Length of the corridor.
+        width (float): Width of the corridor.
+        length (float): Length of the corridor.
     """
 
-    def __init__(self, lane_width: float, lane_count: int, road_length: float):
+    def __init__(self, width: float, length: float):
         super().__init__()
-        self.lane_width = lane_width
-        self.lane_count = lane_count
-        self.road_length = road_length
+        self.width = width
+        self.length = length
 
     def get_environment_string(self) -> str:
         corridor_string = (
@@ -52,9 +50,8 @@ class Corridor(Environment):
             'name "Corridor" '
             'translation 0 0 0 '
             'rotation 0 0 1 0 '
-            'laneWidth ' + str(self.lane_width) + ' '
-            'laneCount ' + str(self.lane_count) + ' '
-            'roadLength ' + str(self.road_length) + ' '
+            'width ' + str(self.width) + ' '
+            'length ' + str(self.length) + ' '
             '}'
         )
         return corridor_string
@@ -66,13 +63,11 @@ class TJunction(Environment):
     This environment is designed to simulate T-junction scenarios with multiple robots.
     
     Attributes:
-        lane_width (float): Width of each lane in the T-junction.
-        lane_count (int): Number of lanes in the T-junction.
+        width (float): Width of the lanes in the T-junction.
         branch_length (float): Length of each branch in the T-junction.
     """
-    def __init__(self, lane_width: float, lane_count: float, branch_length: float):
-        self.lane_width = lane_width
-        self.lane_count = lane_count
+    def __init__(self, width: float, branch_length: float):
+        self.width = width
         self.branch_length = branch_length
 
     def get_environment_string(self) -> str:
@@ -81,8 +76,7 @@ class TJunction(Environment):
             'name "TJunction" '
             'translation 0 0 0 '
             'rotation 0 0 1 0 '
-            'laneWidth ' + str(self.lane_width) + ' '
-            'laneCount ' + str(self.lane_count) + ' '
+            'width ' + str(self.width) + ' '
             'branchLength ' + str(self.branch_length) + ' '
             '}'
         )
@@ -94,22 +88,22 @@ class Crossing(Environment):
     This environment is designed to simulate crossing scenarios with multiple robots.
     
     Attributes:
-        road_width (float): Width of the roads in the crossing.
-        road_length (float): Length of the roads in the crossing.
+        width (float): Width of the lanes in the crossing.
+        branch_length (float): Length of each branch in the crossing.
     """
-    def __init__(self, road_width: float, road_length: float):
+    def __init__(self, width: float, branch_length: float):
         super().__init__()
-        self.road_width = road_width
-        self.road_length = road_length
+        self.width = width
+        self.branch_length = branch_length
 
     def get_environment_string(self) -> str:
         crossroad_string = 'DEF env Crossing { ' + \
                                 'name "Crossing" ' + \
                                 'translation 0 0 0 ' + \
                                 'rotation 0 0 1 0 ' + \
-                                'roadWidth ' + str(self.road_width) + ' ' + \
-                                'roadLength ' + str(self.road_length) + ' ' + \
-                                'centerSize ' + str(self.road_width) + ' ' + \
+                                'width ' + str(self.width) + ' ' + \
+                                'branchLength ' + str(self.branch_length) + ' ' + \
+                                'centerSize ' + str(self.width) + ' ' + \
                                 'wallHeight 0.5 ' + \
                                 'wallThickness 0.05 ' + \
                                 'wallEnabled TRUE ' + \

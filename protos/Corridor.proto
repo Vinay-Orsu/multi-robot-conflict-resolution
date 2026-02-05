@@ -6,9 +6,8 @@ PROTO Corridor [
   field SFString name               "corridor"
 
   # Core geometry
-  field SFFloat  laneWidth          1.5
-  field SFInt32  laneCount          2
-  field SFFloat  roadLength         6.0
+  field SFFloat  width              1.5
+  field SFFloat  length             6.0
   field SFFloat  roadThickness      0.02
   field SFFloat  wallHeight         0.5
   field SFFloat  wallThickness      0.05
@@ -40,21 +39,21 @@ PROTO Corridor [
           }
         }
         geometry Box {
-          size %<= fields.laneWidth.value * fields.laneCount.value >% %<= fields.roadLength.value >% %<= fields.roadThickness.value >%
+          size %<= fields.width.value >% %<= fields.length.value >% %<= fields.roadThickness.value >%
         }
       }
 
       # Right wall (+X)
       %< if (fields.wallEnabled.value) { >%
         Transform {
-          translation %<= (fields.laneWidth.value * fields.laneCount.value / 2) + (fields.wallThickness.value / 2) >% 0 %<= fields.wallHeight.value / 2 >%
+          translation %<= (fields.width.value / 2) + (fields.wallThickness.value / 2) >% 0 %<= fields.wallHeight.value / 2 >%
           children [
             Shape {
               appearance Appearance {
                 material Material { diffuseColor 0.5 0.5 0.5 }
               }
               geometry Box {
-                size %<= fields.wallThickness.value >% %<= fields.roadLength.value >% %<= fields.wallHeight.value >%
+                size %<= fields.wallThickness.value >% %<= fields.length.value >% %<= fields.wallHeight.value >%
               }
             }
           ]
@@ -62,50 +61,18 @@ PROTO Corridor [
 
         # Left wall (-X)
         Transform {
-          translation %<= -((fields.laneWidth.value * fields.laneCount.value / 2) + (fields.wallThickness.value / 2)) >% 0 %<= fields.wallHeight.value / 2 >%
+          translation %<= -((fields.width.value / 2) + (fields.wallThickness.value / 2)) >% 0 %<= fields.wallHeight.value / 2 >%
           children [
             Shape {
               appearance Appearance {
                 material Material { diffuseColor 0.5 0.5 0.5 }
               }
               geometry Box {
-                size %<= fields.wallThickness.value >% %<= fields.roadLength.value >% %<= fields.wallHeight.value >%
+                size %<= fields.wallThickness.value >% %<= fields.length.value >% %<= fields.wallHeight.value >%
               }
             }
           ]
         }
-      %< } >%
-
-      # Lane divider dashed markings (between lanes)
-      %< if (fields.markingsEnabled.value && fields.laneCount.value > 1) { >%
-        %< for (var i = 1; i < fields.laneCount.value; i++) { >%
-          %< 
-            // X position of this internal lane boundary
-            var x = -(fields.laneWidth.value * fields.laneCount.value) / 2 + i * fields.laneWidth.value;
-            // Dash layout along Y
-            var step = fields.dashLength.value + fields.dashGap.value;
-            var dashCount = Math.max(0, Math.floor(fields.roadLength.value / step));
-            var startY = -fields.roadLength.value / 2 + fields.dashLength.value / 2;
-          >%
-          %< for (var j = 0; j <= dashCount; j++) { >%
-            Transform {
-              translation %<= x >% %<= startY + j * step >% %<= fields.roadThickness.value / 2 + 0.001 >%
-              children [
-                Shape {
-                  appearance Appearance {
-                    material Material {
-                      diffuseColor 1 1 1
-                      emissiveColor 1 1 1
-                    }
-                  }
-                  geometry Box {
-                    size %<= fields.markingWidth.value >% %<= fields.dashLength.value >% 0.001
-                  }
-                }
-              ]
-            }
-          %< } >%
-        %< } >%
       %< } >%
     ]
 
@@ -113,22 +80,22 @@ PROTO Corridor [
     boundingObject Group {
       children [
         Box {
-          size %<= fields.laneWidth.value * fields.laneCount.value >% %<= fields.roadLength.value >% %<= fields.roadThickness.value >%
+          size %<= fields.width.value >% %<= fields.length.value >% %<= fields.roadThickness.value >%
         }
         %< if (fields.wallEnabled.value) { >%
           Transform {
-            translation %<= (fields.laneWidth.value * fields.laneCount.value / 2) + (fields.wallThickness.value / 2) >% 0 %<= fields.wallHeight.value / 2 >%
+            translation %<= (fields.width.value / 2) + (fields.wallThickness.value / 2) >% 0 %<= fields.wallHeight.value / 2 >%
             children [
               Box {
-                size %<= fields.wallThickness.value >% %<= fields.roadLength.value >% %<= fields.wallHeight.value >%
+                size %<= fields.wallThickness.value >% %<= fields.length.value >% %<= fields.wallHeight.value >%
               }
             ]
           }
           Transform {
-            translation %<= -((fields.laneWidth.value * fields.laneCount.value / 2) + (fields.wallThickness.value / 2)) >% 0 %<= fields.wallHeight.value / 2 >%
+            translation %<= -((fields.width.value / 2) + (fields.wallThickness.value / 2)) >% 0 %<= fields.wallHeight.value / 2 >%
             children [
               Box {
-                size %<= fields.wallThickness.value >% %<= fields.roadLength.value >% %<= fields.wallHeight.value >%
+                size %<= fields.wallThickness.value >% %<= fields.length.value >% %<= fields.wallHeight.value >%
               }
             ]
           }

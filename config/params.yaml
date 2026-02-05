@@ -1,10 +1,10 @@
 # ---------------------------------- USER PARAMETERS --------------------------------------- #
-scenario_id: doorway_2  # id of the scenario to load from config/scenarios/scenarios.yaml
-random_spawn: true               # ignore scenario and spawn robots randomly
-sim_communication_outage: true  # simulate communication outages
-nav: true                        # use map + nav2
+scenario_id: t_junction_3         # id of the scenario to load from config/scenarios.yaml
+random_spawn: true                # randomize robot spawn positions
+sim_communication_outage: true    # simulate communication outages
+nav: true                         # use map + nav2
 slam: false
-rviz: true
+rviz: false
 verbose: true
 
 # --------------------------------- FIXED PARAMETERS --------------------------------------- #
@@ -33,6 +33,14 @@ lidar_yaw_offset: 0.0
 # Publisher parameters
 goal_repeats: 30
 initialpose_repeats: 30
+
+# Environment parameters
+corridor_width: 3.0
+corridor_length: 6.0
+t_junction_width: 3.0
+t_junction_branch_length: 6.0
+crossing_width: 1.5
+crossing_branch_length: 4.0
 
 # Paths
 map_dir: 'config/maps'
