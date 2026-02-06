@@ -1,5 +1,22 @@
 # Conflict Resolution in Warehouse Robotics
 
+## Conflict Detection
+- Detection runs in `controllers/turtlebot_controller/turtlebot_controller.py`.
+- Each robot uses V1 LiDAR zone checks (center/diagonal/close-hit thresholds) to publish `conflict_v1_active`.
+- When conflict is active, the controller switches from nominal `cmd_vel` to `cmd_vel_filtered`; 
+
+## Conflict Resolution
+- Resolution runs in `conflict_resolution_in_warehouse_robotics/nodes/resolution.py` when launched (e.g., via `launch/launch.py`).
+- The node solves a per-cycle QP that stays close to nominal `cmd_vel` while enforcing LiDAR-based safety constraints.
+- It adds deadlock/liveness handling (dominant-neighbor selection, tie-break yielding, outage fallback via prediction/LiDAR proxy) and publishes `cmd_vel_filtered`.
+
+## Runtime Pipeline
+1. `controllers/supervisor/supervisor.py` loads scenario, spawns robots/obstacles, and publishes initial poses/goals.
+2. Nav2 outputs nominal per-robot `cmd_vel`.
+3. When active, `resolution_node` computes safe `cmd_vel_filtered` from LiDAR, odometry, and neighbor state.
+4. `turtlebot_controller` detects conflict and arbitrates: use `cmd_vel` in free flow, use `cmd_vel_filtered` (or stop) in conflict.
+5. `ScenarioRunLogger` records conflict episodes and run metrics.
+
 ## Prerequesites
 Before you set up this repositiory be sure to have all the necassary prerequisites installed. 
 - [Ubuntu 22.04](https://releases.ubuntu.com/jammy/)
