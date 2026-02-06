@@ -99,6 +99,7 @@ class ScenarioRunLogger(Node):
         robot_ids: List[int],
         namespace_prefix: str = "turtle",
         sim_communication_outage: bool = False,   
+        collision_source: str = "tf",
     ):
         super().__init__("scenario_run_logger")
 
@@ -122,6 +123,9 @@ class ScenarioRunLogger(Node):
         params = get_params_config()
         robot_radius = float(params.get("robot_radius", 0.175))
         self.collision_distance = float(params.get("collision_distance", 2.0 * robot_radius))
+        self.collision_source = str(collision_source or "tf").strip().lower()
+        if self.collision_source not in ("tf", "supervisor"):
+            self.collision_source = "tf"
         self._robot_positions: Dict[int, Tuple[float, float]] = {}
         self._collision_pairs: Dict[Tuple[int, int], CollisionPairState] = {}
         self._object_collisions: Dict[Tuple[int, str], ObjectCollisionState] = {}
@@ -136,8 +140,10 @@ class ScenarioRunLogger(Node):
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
 
-        # Timer to check collisions periodically
-        self._collision_timer = self.create_timer(0.1, self._update_collisions)
+        # Timer to check collisions periodically (only when using TF-based detection)
+        self._collision_timer = None
+        if self.collision_source == "tf":
+            self._collision_timer = self.create_timer(0.1, self._update_collisions)
 
         # Subscriptions
         self._conflict_subs = []
@@ -588,3 +594,41 @@ class ScenarioRunLogger(Node):
                 state.active = False
                 if state.episodes and state.episodes[-1].end_sec is None:
                     state.episodes[-1].end_sec = now
+
+    # -----------------------------
+    # Robot-robot collision updates (called by supervisor when using ground-truth positions)
+    # -----------------------------
+    def update_robot_collisions(self, colliding_pairs: List[Tuple[int, int]]) -> None:
+        if self.run_start_sec is None:
+            return
+
+        now = self._now_sec()
+        active_set = set()
+        for a, b in colliding_pairs:
+            if a == b:
+                continue
+            key = (a, b) if a < b else (b, a)
+            active_set.add(key)
+            pair = self._collision_pairs.get(key)
+            if pair is None:
+                pair = CollisionPairState(a=key[0], b=key[1])
+                self._collision_pairs[key] = pair
+            if not pair.active:
+                pair.active = True
+                pair.episodes.append(CollisionEpisode(start_sec=now))
+                if pair.a in self.stats:
+                    self.stats[pair.a].collision_detected = True
+                if pair.b in self.stats:
+                    self.stats[pair.b].collision_detected = True
+                if self.first_collision_global_sec is None:
+                    self.first_collision_global_sec = now
+                    rel_t = (now - self.run_start_sec) if self.run_start_sec is not None else now
+                    self.get_logger().warn(
+                        f"[LOGGER] First GLOBAL collision at t={rel_t:.3f}s (robots {pair.a}, {pair.b})"
+                    )
+
+        for key, pair in list(self._collision_pairs.items()):
+            if pair.active and key not in active_set:
+                pair.active = False
+                if pair.episodes and pair.episodes[-1].end_sec is None:
+                    pair.episodes[-1].end_sec = now
