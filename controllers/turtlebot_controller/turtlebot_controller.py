@@ -1,4 +1,4 @@
-# working code with v1 and resolution 
+# working code with v1 and resolution + step count
 import math
 import sys, os
 import numpy as np
@@ -166,6 +166,10 @@ class TurtlebotController(Robot, Node):
         self.v1_ignore_when_rotating = True
         self.v1_rotation_linear_max = 0.02  # m/s
         self.v1_rotation_angular_min = 0.1  # rad/s
+        # Debounce switching between cmd_vel and cmd_vel_filtered.
+        # Allow a switch at most every N control steps.
+        self.v1_switch_cooldown_steps = 20
+        self.v1_switch_cooldown = 0
 
     # ---------- ROS callback ----------
     def _on_cmd_nominal(self, msg):
@@ -663,7 +667,7 @@ class TurtlebotController(Robot, Node):
         ]
         diagonal_zone = [
             r for i, r in enumerate(ranges)
-            if np.radians(15.0) <= abs(normalize_angle(-self.fov / 2 + i * self.fov / self.nb + LIDAR_YAW_OFFSET)) < np.radians(45.0)
+            if np.radians(15.0) <= abs(normalize_angle(-self.fov / 2 + i * self.fov / self.nb + LIDAR_YAW_OFFSET)) < np.radians(60.0)
         ]
 
         # More sensitive thresholds - trigger earlier.
@@ -704,6 +708,8 @@ class TurtlebotController(Robot, Node):
                 ranges = self.lidar.getRangeImage()
 
             # 3) V1 conflict detection (switch to filtered cmd_vel on conflict)
+            v1_active = False
+            v1_msg = ""
             if ranges is not None:
                 v1_conflict, v1_full_block, v1_msg = self._lidar_zone_conflict(ranges)
                 if self.v1_ignore_when_rotating:
@@ -714,16 +720,19 @@ class TurtlebotController(Robot, Node):
                     if rotating:
                         v1_conflict, v1_full_block, v1_msg = False, False, ""
                 v1_active = v1_conflict or v1_full_block
-                if v1_active != self.v1_conflict_active:
-                    if v1_active and v1_msg:
-                        self.get_logger().warn(f"{v1_msg} -> switching to cmd_vel_filtered")
-                    elif not v1_active and self.v1_conflict_active:
-                        self.get_logger().info("[v1] conflict cleared -> using cmd_vel")
+
+            # Debounce switching between cmd_vel and cmd_vel_filtered.
+            # Only allow switching every N control steps to avoid rapid flapping.
+            if self.v1_switch_cooldown > 0:
+                self.v1_switch_cooldown -= 1
+            if v1_active != self.v1_conflict_active and self.v1_switch_cooldown == 0:
+                if v1_active and v1_msg:
+                    self.get_logger().warn(f"{v1_msg} -> switching to cmd_vel_filtered")
+                elif not v1_active and self.v1_conflict_active:
+                    self.get_logger().info("[v1] conflict cleared -> using cmd_vel")
                 self.v1_conflict_active = v1_active
-                self.v1_last_reason = v1_msg
-            else:
-                self.v1_conflict_active = False
-                self.v1_last_reason = ""
+                self.v1_switch_cooldown = self.v1_switch_cooldown_steps
+            self.v1_last_reason = v1_msg
 
             # 4) Kinematics: determine wheel speeds from commands
             now = self.get_clock().now()

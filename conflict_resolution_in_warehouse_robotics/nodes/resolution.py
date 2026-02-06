@@ -495,11 +495,11 @@ class ResolutionNode(Node):
         y_base = ty + s * x_scan + c * y_scan
 
         # Keep only points in front of robot
-        keep = x_base > 0.0  
-        x_base = x_base[keep]
-        y_base = y_base[keep]
-        if x_base.size == 0:
-            return None
+        # keep = x_base > 0.0  
+        # x_base = x_base[keep]
+        # y_base = y_base[keep]
+        # if x_base.size == 0:
+        #     return None
 
         pts = np.stack([x_base, y_base], axis=1)
 

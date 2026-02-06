@@ -5,8 +5,8 @@ tau: 0.10
 
 # QP
 lambda_w: 0.25
-rho_safe: 1e4
-rho_live: 1e4
+rho_safe: 1e3
+rho_live: 1e3
 lookahead_L: 0.25 
 
 # LIDAR parameters
