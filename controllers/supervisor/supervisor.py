@@ -1,14 +1,7 @@
-# Supervisor with the Spawn offset for warehouse scenario with logger 
-# + baseline + livepoint + detection cmd_vel modes (switchable via config and topic),
-# Added Time and spawn delays to make rviz and webots pose sync for logging runs 
-# and with the repeated publishing of initialpose and goals for reliability. 
-# Also includes dynamic obstacles support.
 from controller import Supervisor
 from shapely.geometry import Point
 import numpy as np
-import sys
 import os
-import yaml
 import random
 import json
 import time
@@ -23,57 +16,14 @@ from typing import Optional, List
 
 
 from conflict_resolution_in_warehouse_robotics.nodes.scenario_logger import ScenarioRunLogger
-
-
 from conflict_resolution_in_warehouse_robotics.environments.env import Crossing, Corridor, TJunction, Warehouse
 from conflict_resolution_in_warehouse_robotics.environments.obstacles import Cuboid, TShape, Cylinder
 from conflict_resolution_in_warehouse_robotics.webots.turtlebot_webots import TurtlebotWebots
 from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config, load_yaml_config, SHARE
-from conflict_resolution_in_warehouse_robotics.utils.math import yaw_to_quat
+from conflict_resolution_in_warehouse_robotics.utils.math import yaw_to_quat, normalize_angle
 from conflict_resolution_in_warehouse_robotics.utils.types import SimObject
 
 CONFIG = get_params_config()
-TEST_ALL_CMD_VEL_MODES = ("baseline", "livepoint", "detection")
-
-def _normalize_angle(angle: float) -> float:
-    a = float(angle)
-    while a > np.pi:
-        a -= 2.0 * np.pi
-    while a < -np.pi:
-        a += 2.0 * np.pi
-    return a
-
-def _parse_cmd_vel_mode(value) -> str:
-    """
-    Map user config into canonical cmd_vel modes.
-    """
-    if value is None:
-        return "detection"
-    if isinstance(value, bool):
-        return "detection" if value is False else "detection"
-
-    s = str(value).strip().lower()
-    if not s:
-        return "detection"
-    s = s.replace(" ", "")
-
-    if s in ("test_all", "testall", "all"):
-        return "test_all"
-    if s in ("false", "off", "default"):
-        return "detection"
-    if "detection" in s:
-        return "detection"
-    if "livepoint" in s or "filtered" in s:
-        return "livepoint"
-    if "baseline" in s or "nav2" in s or "nominal" in s:
-        return "baseline"
-    return "detection"
-
-def _expand_cmd_vel_modes(value) -> List[str]:
-    mode = _parse_cmd_vel_mode(value)
-    if mode == "test_all":
-        return list(TEST_ALL_CMD_VEL_MODES)
-    return [mode]
 
 class Controller(Supervisor):
     def __init__(self):
@@ -123,13 +73,6 @@ class Controller(Supervisor):
         self._start_gate_enabled = bool(CONFIG.get("wait_for_start", True))
         self._start_sent = False
         self._start_wait_warned = False
-        self.requested_cmd_vel_mode = _parse_cmd_vel_mode(CONFIG.get('cmd_vel_mode', False))
-        self.cmd_vel_mode_sequence = _expand_cmd_vel_modes(CONFIG.get('cmd_vel_mode', False))
-        if CONFIG.get('verbose', False):
-            print(
-                f"[INFO] cmd_vel_mode={self.requested_cmd_vel_mode}, "
-                f"sequence={self.cmd_vel_mode_sequence}"
-            )
 
         # ---- AMCL / Nav2 init ----
         self.initpose_pubs = {}  # robot_id -> publisher
@@ -155,7 +98,7 @@ class Controller(Supervisor):
         self._init_amcl_pose_subscribers()
 
         # ---- Logging ON/OFF ----
-        self.enable_logging = bool(CONFIG.get('logging', {}).get('enable', True))
+        self.enable_logging = bool(CONFIG.get('logging', False))
         if CONFIG.get('verbose', False):
             print(f"[INFO] Logging enabled: {self.enable_logging}")
 
@@ -166,11 +109,6 @@ class Controller(Supervisor):
 
 
     # ---------------- Summary file ----------------
-    def _publish_cmd_vel_mode(self, mode: str) -> None:
-        msg = String()
-        msg.data = mode
-        self.cmd_vel_mode_pub.publish(msg)
-
     def _publish_start_signal(self, allow: bool) -> None:
         msg = Bool()
         msg.data = bool(allow)
@@ -197,7 +135,7 @@ class Controller(Supervisor):
                 return False
         return True
 
-    def write_summary_file(self, mode: str, run_files: List[Path]) -> None:
+    def write_summary_file(self, run_files: List[Path]) -> None:
         """
         Writes per-mode summary from provided run files.
         """
@@ -244,7 +182,6 @@ class Controller(Supervisor):
 
         summary = {
             "scenario_id": self.scenario_id,
-            "cmd_vel_mode": mode,
             "runs": runs,
             "sim_communication_outage": sim_outage,
             "robots": {},
@@ -260,7 +197,7 @@ class Controller(Supervisor):
             }
 
         ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-        out_file = scenario_dir / f"{self.scenario_id}_{mode}_summary_{ts}.json"
+        out_file = scenario_dir / f"{self.scenario_id}_summary_{ts}.json"
         out_file.write_text(json.dumps(summary, indent=2))
         print(f"[SUMMARY] Saved: {out_file}")
 
@@ -408,7 +345,7 @@ class Controller(Supervisor):
                     offset_x, offset_y, offset_yaw = (float(amcl_offset[0]), float(amcl_offset[1]), float(amcl_offset[2]))
                     base_x = -(float(sx) - offset_x)
                     base_y = -(float(sy) - offset_y)
-                    base_yaw = _normalize_angle(float(syaw) + offset_yaw)
+                    base_yaw = normalize_angle(float(syaw) + offset_yaw)
                     init_pose = (base_x, base_y, base_yaw)
 
             if init_pose is None:
@@ -838,7 +775,7 @@ class Controller(Supervisor):
                     )
                     base_x = -(float(sx) - offset_x)
                     base_y = -(float(sy) - offset_y)
-                    base_yaw = _normalize_angle(float(syaw) + offset_yaw)
+                    base_yaw = normalize_angle(float(syaw) + offset_yaw)
                     init_pose = (base_x, base_y, base_yaw)
 
             if init_pose is None:
@@ -874,30 +811,26 @@ class Controller(Supervisor):
     def run(self):
         ts = int(CONFIG.get('time_step', 64))
 
-        runs_per_scenario = int(CONFIG.get('runs_per_scenario', 1))
-        if runs_per_scenario < 1:
-            runs_per_scenario = 1
+        n_runs = int(CONFIG.get('n_runs', 1))
+        if n_runs < 1:
+            n_runs = 1
 
         if not self.enable_logging:
-            runs_per_scenario = 1
+            n_runs = 1
 
-        run_timeout_sec = float(CONFIG.get('run_timeout_sec', 0.0))
+        run_timeout_sec = float(CONFIG.get('timeout_sec', 0.0))
         timeout_enabled = run_timeout_sec > 0.0
 
         # Store logs under this package directory (no hard-coded package name).
         # base_log_dir = Path(__file__).resolve().parents[2] / 'experiment_logs'
-        base_log_dir = Path('/home/vinay/Downloads/conflict-resolution-in-warehouse-robotics/config/experiment_logs')
+        base_log_dir = Path(SHARE, CONFIG.get('log_dir', 'logs'))
         sim_outage_flag = bool(CONFIG.get('sim_communication_outage', False))
 
         try:
-            for cmd_vel_mode in self.cmd_vel_mode_sequence:
-                if CONFIG.get('verbose', False):
-                    print(f"[INFO] Running mode '{cmd_vel_mode}'")
                 mode_run_files = []
 
-                for run_idx in range(1, runs_per_scenario + 1):
+                for run_idx in range(1, n_runs + 1):
                     self._prepare_run()
-                    self._publish_cmd_vel_mode(cmd_vel_mode)
 
                     if self.enable_logging:
                         try:
@@ -920,7 +853,6 @@ class Controller(Supervisor):
                     run_start_wall = time.time()
 
                     while self.step(ts) != -1:
-                        self._publish_cmd_vel_mode(cmd_vel_mode)
 
                         if self.dynamic_obstacles:
                             self._step_dynamic_obstacles()
@@ -983,16 +915,16 @@ class Controller(Supervisor):
                                 and self.logger_node.all_done() and (not self._log_written)):
                             data = self.logger_node.as_dict()
                             data["run_index"] = run_idx
-                            data["cmd_vel_mode"] = cmd_vel_mode
 
                             out_dir = base_log_dir / str(self.scenario_id)
                             out_dir.mkdir(parents=True, exist_ok=True)
                             ts_now = datetime.now().strftime("%Y%m%d_%H%M%S")
                             out_file = out_dir / (
-                                f"{self.scenario_id}_{cmd_vel_mode}_run_{run_idx:02d}_{ts_now}.json"
+                                f"{self.scenario_id}_run_{run_idx:02d}_{ts_now}.json"
                             )
                             out_file.write_text(json.dumps(data, indent=2))
-                            print(f"[LOGGER] Saved: {out_file}")
+                            if CONFIG.get('verbose', False):
+                                print(f"[LOGGER] Saved: {out_file}")
                             mode_run_files.append(out_file)
 
                             self._log_written = True
@@ -1000,14 +932,13 @@ class Controller(Supervisor):
 
                         if timeout_enabled and (time.time() - run_start_wall) > run_timeout_sec:
                             print(
-                                f"[WARN] Run {run_idx} ({cmd_vel_mode}) timed out "
+                                f"[WARN] Run {run_idx} timed out "
                                 f"after {run_timeout_sec:.1f}s."
                             )
                             if self.enable_logging and self.logger_node is not None:
                                 self.logger_node.mark_timed_out()
                                 data = self.logger_node.as_dict()
                                 data["run_index"] = run_idx
-                                data["cmd_vel_mode"] = cmd_vel_mode
                                 data["timed_out"] = True
                                 data["run_failed"] = True
                                 data["failure_reason"] = "timeout"
@@ -1016,15 +947,16 @@ class Controller(Supervisor):
                                 out_dir.mkdir(parents=True, exist_ok=True)
                                 ts_now = datetime.now().strftime("%Y%m%d_%H%M%S")
                                 out_file = out_dir / (
-                                    f"{self.scenario_id}_{cmd_vel_mode}_run_{run_idx:02d}_timeout_{ts_now}.json"
+                                    f"{self.scenario_id}_run_{run_idx:02d}_timeout_{ts_now}.json"
                                 )
                                 out_file.write_text(json.dumps(data, indent=2))
-                                print(f"[LOGGER] Saved (timeout): {out_file}")
+                                if CONFIG.get('verbose', False):
+                                    print(f"[LOGGER] Saved (timeout): {out_file}")
                                 mode_run_files.append(out_file)
                             break
 
                 if self.enable_logging:
-                    self.write_summary_file(cmd_vel_mode, mode_run_files)
+                    self.write_summary_file(mode_run_files)
 
         finally:
             try:
