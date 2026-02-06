@@ -145,11 +145,11 @@ t_junction_3rob_1obs:
       spawn: [0.0, 2.00, -1.57]
       goal: [0.0, -2.00, -1.57]
     - id: 1
-      spawn: [1.0, 2.00, -1.57]
-      goal: [1.0, -2.00, -1.57]
+      spawn: [0.0, -2.00, 1.57]
+      goal: [-1.0, 2.00, -1.57]
     - id: 2
       spawn: [2.0, 0.0, 3.14]
-      goal: [0.0, 2.0, 1.57]
+      goal: [-1.0, 0.0, 1.57]
   obstacles:
     - name: obstacle_1
       type: cuboid
@@ -166,16 +166,16 @@ t_junction_5rob_1obs:
       goal: [0.0, -2.0, 1.57]
     - id: 1
       spawn: [2.0, 0.0, 1.57]
-      goal: [0.0, 0.0, 0.0]
+      goal: [-3.0, 0.0, 0.0]
     - id: 2
       spawn: [0.0, -2.0, 1.57]
-      goal: [0.0, 2.0, -1.57]
+      goal: [0.0, 3.0, -1.57]
     - id: 3
       spawn: [2.0, -1.0, 1.57]
-      goal: [-1.0, 0.0, 0.0]
+      goal: [-1.0, 1.0, 0.0]
     - id: 4
       spawn: [-1.0, -2.0, 1.57]
-      goal: [-1.0, 2.0, -1.57]
+      goal: [-1.0, 3.0, -1.57]
   obstacles:
     - name: obstacle_1
       type: cuboid
@@ -247,14 +247,13 @@ t_junction_10rob:
 warehouse_2rob_1obs:
   environment: warehouse
   map: warehouse_map.yaml
+  amcl_offset: [2, -2, -3.146]
   robots:
     - id: 0
       spawn: [0.1398, -2.0401, 3.1415]
-      # amcl_init: [2.1606, 0.1388, 0.0]
       goal: [6.8601, 0.0178, -0.0045]
     - id: 1
       spawn: [-2.3374, -2.8527, 0.0273]
-      # amcl_init: [4.0398, 0.7459, 3.145]
       goal: [-0.6613, 0.7381, -3.1187]
   obstacles:
     - name: obstacle_1
@@ -266,6 +265,7 @@ warehouse_2rob_1obs:
 warehouse_3rob_1obs:
   environment: warehouse
   map: warehouse_map.yaml
+  amcl_offset: [2, -2, -3.146]
   robots:
     - id: 0
       spawn: [0.1398, -2.0401, 3.1415]
@@ -286,16 +286,17 @@ warehouse_3rob_1obs:
 warehouse_3rob_2obs:
   environment: warehouse
   map: warehouse_map.yaml
+  amcl_offset: [2, -2, -3.146]
   robots:
     - id: 0
       spawn: [0.1398, -2.0401, 3.1415]
-      goal: [6.8601, 0.0178, -0.0045]
+      goal: [5.8601, 0.0178, -0.0045]
     - id: 1
       spawn: [2.1794, -2.0302, 3.1415]
-      goal: [4.8205, 0.0077, -0.0045]
+      goal: [3.8205, 0.0077, -0.0045]
     - id: 2
       spawn: [-2.3374, -2.8527, 0.0273]
-      goal: [-0.6613, 0.7381, -3.1187]
+      goal: [0.6613, 0.7381, -3.1187]
   obstacles:
     - name: obstacle_1
       type: cuboid
