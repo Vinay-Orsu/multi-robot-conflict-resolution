@@ -106,7 +106,7 @@ t_junction_3:
 # --------------------------
 # Warehouse scenarios - Double Lane
 # --------------------------
-warehouse_DoubleLane_2Robots_new_1_obstacle:
+warehouse_2rob_1obs:
   environment: warehouse
   map: warehouse_map.yaml
   world: DoubleLane_2Robots_new_1_obstacle.wbt
@@ -129,7 +129,7 @@ warehouse_DoubleLane_2Robots_new_1_obstacle:
       dimensions: [0.6, 0.4, 0.6]
       dynamic: false
 
-warehouse_DoubleLane_3Robots_new_1_obstacle:
+warehouse_3rob_1obs:
   environment: warehouse
   map: warehouse_map.yaml
   world: DoubleLane_3Robots_new_1_obstacle.wbt
@@ -156,7 +156,7 @@ warehouse_DoubleLane_3Robots_new_1_obstacle:
       dimensions: [0.6, 0.4, 0.6]
       dynamic: false
 
-warehouse_DoubleLane_3Robots_new_2_obstacles:
+warehouse_3rob_2obs:
   environment: warehouse
   map: warehouse_map.yaml
   world: DoubleLane_3Robots_new_2_obstacles.wbt
