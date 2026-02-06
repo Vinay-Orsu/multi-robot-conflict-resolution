@@ -258,6 +258,89 @@ class Controller(Supervisor):
 
             node.setVelocity([vx, vy, 0.0, 0.0, 0.0, 0.0])
 
+<<<<<<< HEAD
+=======
+    def _update_object_collisions(self) -> None:
+        if not self.obstacle_nodes or not self.robots:
+            return
+        if self.logger_node is None or not hasattr(self.logger_node, "update_object_collisions"):
+            return
+
+        robot_radius = float(CONFIG.get("robot_radius", 0.175))
+        threshold = float(CONFIG.get("object_collision_distance", 2.0 + robot_radius))
+
+        colliding = []
+        for sim_obj in self.robots:
+            rid = int(sim_obj.model.id)
+            node = sim_obj.node
+            trans_f = node.getField("translation") if node is not None else None
+            if trans_f is None:
+                continue
+            pos = trans_f.getSFVec3f()
+            rx, ry = float(pos[0]), float(pos[1])
+
+            for obs in self.obstacle_nodes:
+                onode = obs.get("node")
+                if onode is None:
+                    continue
+                otrans = onode.getField("translation")
+                if otrans is None:
+                    continue
+                opos = otrans.getSFVec3f()
+                ox, oy = float(opos[0]), float(opos[1])
+                if np.hypot(rx - ox, ry - oy) <= threshold:
+                    colliding.append((rid, obs.get("name", "object")))
+
+        self.logger_node.update_object_collisions(colliding)
+
+    def _update_robot_collisions(self) -> None:
+        if not self.robots:
+            return
+        if self.logger_node is None or not hasattr(self.logger_node, "update_robot_collisions"):
+            return
+
+        robot_radius = float(CONFIG.get("robot_radius", 0.175))
+        threshold = float(CONFIG.get("collision_distance", 2.0 * robot_radius))
+
+        positions = []
+        for sim_obj in self.robots:
+            rid = int(sim_obj.model.id)
+            node = sim_obj.node
+            trans_f = node.getField("translation") if node is not None else None
+            if trans_f is None:
+                continue
+            pos = trans_f.getSFVec3f()
+            positions.append((rid, float(pos[0]), float(pos[1])))
+
+        colliding = []
+        for i in range(len(positions)):
+            rid_a, ax, ay = positions[i]
+            for j in range(i + 1, len(positions)):
+                rid_b, bx, by = positions[j]
+                if np.hypot(ax - bx, ay - by) <= threshold:
+                    colliding.append((rid_a, rid_b))
+
+        self.logger_node.update_robot_collisions(colliding)
+
+    def _reset_dynamic_obstacles(self) -> None:
+        for obs in self.dynamic_obstacles:
+            node = obs["node"]
+            trans_f = node.getField("translation")
+            rot_f = node.getField("rotation")
+            initial_translation = obs.get("initial_translation")
+            initial_rotation = obs.get("initial_rotation")
+            if trans_f is not None and initial_translation is not None:
+                trans_f.setSFVec3f(list(initial_translation))
+            if rot_f is not None and initial_rotation is not None:
+                rot_f.setSFRotation(list(initial_rotation))
+            obs["speed"] = float(obs.get("initial_speed", obs.get("speed", 0.0)))
+            try:
+                node.setVelocity([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+                node.resetPhysics()
+            except Exception:
+                pass
+
+>>>>>>> a48d41a (Update controller and supervisor)
 
     # ---------------- AMCL initialization ----------------
     def _init_initialpose_publishers(self) -> None:
@@ -440,6 +523,7 @@ class Controller(Supervisor):
                 if self.dynamic_obstacles:
                     self._step_dynamic_obstacles()
 
+<<<<<<< HEAD
                 # 1) First ensure AMCL init is set
                 if not self._initialposes_published:
                     self.publish_initialposes_reliably()
@@ -447,6 +531,138 @@ class Controller(Supervisor):
                     # 2) After AMCL init has been sent reliably, send goals reliably
                     if not self._goals_published:
                         self.publish_goals_reliably()
+=======
+                for run_idx in range(1, runs_per_scenario + 1):
+                    self._prepare_run()
+                    self._publish_cmd_vel_mode(cmd_vel_mode)
+
+                    if self.enable_logging:
+                        try:
+                            if self.logger_node is not None:
+                                self.logger_node.destroy_node()
+                        except Exception:
+                            pass
+
+                        robot_ids = list(range(self.n_robots))
+                        self.logger_node = ScenarioRunLogger(
+                            scenario_id=str(self.scenario_id),
+                            robot_ids=robot_ids,
+                            namespace_prefix='turtle',
+                            sim_communication_outage=sim_outage_flag,
+                            collision_source="supervisor",
+                        )
+                        self._logger_started = False
+                        self._log_written = False
+
+                    run_start_wall = time.time()
+
+                    while self.step(ts) != -1:
+                        self._publish_cmd_vel_mode(cmd_vel_mode)
+
+                        if self.dynamic_obstacles:
+                            self._step_dynamic_obstacles()
+                        if self.enable_logging and self.logger_node is not None and self._logger_started:
+                            self._update_robot_collisions()
+                            self._update_object_collisions()
+
+                        # 1) First ensure AMCL init is set
+                        if not self._initialposes_published:
+                            self.publish_initialposes_reliably()
+                        else:
+                            # 2) Start logger before first goal publish to avoid stale status races.
+                            if (
+                                self.enable_logging
+                                and self.logger_node is not None
+                                and (not self._logger_started)
+                            ):
+                                self.logger_node.start_run()
+                                self._logger_started = True
+                            # 3) After AMCL init has been sent reliably, send goals reliably
+                            if not self._goals_published:
+                                if (
+                                    time.time() >= self._goals_release_wall_time
+                                    and self._amcl_ready_for_goals()
+                                ):
+                                    self.publish_goals_reliably()
+
+                        # 4) Release start gate only after init + goals are fully ready for all robots.
+                        if self._start_gate_enabled and (not self._start_sent):
+                            if self._initialposes_published and self._goals_published:
+                                if self._all_robots_ready_to_start():
+                                    self._publish_start_signal(True)
+                                    self._start_sent = True
+                                elif (not self._start_wait_warned) and CONFIG.get('verbose', False):
+                                    expected_ids = [int(sim_obj.model.id) for sim_obj in self.robots]
+                                    missing_init = [
+                                        rid for rid in expected_ids
+                                        if rid not in self.init_poses or not self._pose_valid(self.init_poses[rid])
+                                    ]
+                                    missing_goal = [
+                                        rid for rid in expected_ids
+                                        if rid not in self.goal_poses or not self._pose_valid(self.goal_poses[rid])
+                                    ]
+                                    missing_amcl = [
+                                        rid for rid in expected_ids
+                                        if self._amcl_pose_seen_run.get(rid) != self._run_sequence_id
+                                    ]
+                                    print(
+                                        "[START] Waiting for all robots to initialize and goals to be ready. "
+                                        f"Missing init={missing_init}, goals={missing_goal}, amcl_pose={missing_amcl}"
+                                    )
+                                    self._start_wait_warned = True
+
+                        rclpy.spin_once(self.ros_node, timeout_sec=0.0)
+
+                        if self.enable_logging and self.logger_node is not None:
+                            rclpy.spin_once(self.logger_node, timeout_sec=0.0)
+
+                        if (self.enable_logging and self.logger_node is not None and self._logger_started
+                                and self.logger_node.all_done() and (not self._log_written)):
+                            data = self.logger_node.as_dict()
+                            data["run_index"] = run_idx
+                            data["cmd_vel_mode"] = cmd_vel_mode
+
+                            out_dir = base_log_dir / str(self.scenario_id)
+                            out_dir.mkdir(parents=True, exist_ok=True)
+                            ts_now = datetime.now().strftime("%Y%m%d_%H%M%S")
+                            out_file = out_dir / (
+                                f"{self.scenario_id}_{cmd_vel_mode}_run_{run_idx:02d}_{ts_now}.json"
+                            )
+                            out_file.write_text(json.dumps(data, indent=2))
+                            print(f"[LOGGER] Saved: {out_file}")
+                            mode_run_files.append(out_file)
+
+                            self._log_written = True
+                            break
+
+                        if timeout_enabled and (time.time() - run_start_wall) > run_timeout_sec:
+                            print(
+                                f"[WARN] Run {run_idx} ({cmd_vel_mode}) timed out "
+                                f"after {run_timeout_sec:.1f}s."
+                            )
+                            if self.enable_logging and self.logger_node is not None:
+                                self.logger_node.mark_timed_out()
+                                data = self.logger_node.as_dict()
+                                data["run_index"] = run_idx
+                                data["cmd_vel_mode"] = cmd_vel_mode
+                                data["timed_out"] = True
+                                data["run_failed"] = True
+                                data["failure_reason"] = "timeout"
+
+                                out_dir = base_log_dir / str(self.scenario_id)
+                                out_dir.mkdir(parents=True, exist_ok=True)
+                                ts_now = datetime.now().strftime("%Y%m%d_%H%M%S")
+                                out_file = out_dir / (
+                                    f"{self.scenario_id}_{cmd_vel_mode}_run_{run_idx:02d}_timeout_{ts_now}.json"
+                                )
+                                out_file.write_text(json.dumps(data, indent=2))
+                                print(f"[LOGGER] Saved (timeout): {out_file}")
+                                mode_run_files.append(out_file)
+                            break
+
+                if self.enable_logging:
+                    self.write_summary_file(cmd_vel_mode, mode_run_files)
+>>>>>>> a48d41a (Update controller and supervisor)
 
                 rclpy.spin_once(self.ros_node, timeout_sec=0.0)
         finally:
