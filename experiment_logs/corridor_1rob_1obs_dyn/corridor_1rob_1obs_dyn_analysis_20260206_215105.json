@@ -1,0 +1,32 @@
+{
+  "scenario_id": "corridor_1rob_1obs_dyn",
+  "cmd_vel_mode": null,
+  "runs_considered": 10,
+  "run_success_count": 0,
+  "run_failure_count": 10,
+  "run_unknown_count": 0,
+  "run_success_rate": 0.0,
+  "avg_time_to_goal_sec": 38.36862428188324,
+  "avg_time_to_goal_after_first_conflict_sec": 31.754565954208374,
+  "per_robot": {
+    "turtle0": {
+      "success_count": 0,
+      "failure_count": 10,
+      "unknown_count": 0,
+      "avg_time_to_goal_sec": 38.36862428188324,
+      "avg_time_to_goal_after_first_conflict_sec": 31.754565954208374
+    }
+  },
+  "run_files": [
+    "corridor_1rob_1obs_dyn_detection_run_01_20260206_194616.json",
+    "corridor_1rob_1obs_dyn_detection_run_02_20260206_194649.json",
+    "corridor_1rob_1obs_dyn_detection_run_03_20260206_194721.json",
+    "corridor_1rob_1obs_dyn_detection_run_04_20260206_194825.json",
+    "corridor_1rob_1obs_dyn_detection_run_05_20260206_194859.json",
+    "corridor_1rob_1obs_dyn_detection_run_06_20260206_194948.json",
+    "corridor_1rob_1obs_dyn_detection_run_07_20260206_195034.json",
+    "corridor_1rob_1obs_dyn_detection_run_08_20260206_195105.json",
+    "corridor_1rob_1obs_dyn_detection_run_09_20260206_195138.json",
+    "corridor_1rob_1obs_dyn_detection_run_10_20260206_195229.json"
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "scenario_id": "crossing_4rob",
+  "run_start_t": 0.0,
+  "sim_communication_outage": true,
+  "first_conflict_global_t": 20.959755897521973,
+  "first_collision_global_t": null,
+  "robots": [
+    {
+      "robot_id": 0,
+      "namespace": "turtle0",
+      "success": false,
+      "time_to_goal_sec": 31.413150787353516,
+      "total_conflict_time_sec": 0.0,
+      "time_to_goal_after_first_conflict_sec": 10.453394889831543,
+      "total_collision_time_sec": 0.0,
+      "collision_count": 0,
+      "collision_detected": false,
+      "total_object_collision_time_sec": 0.0,
+      "object_collision_count": 0,
+      "object_collision_episodes": [],
+      "collision_episodes": [],
+      "conflict_episodes": []
+    },
+    {
+      "robot_id": 1,
+      "namespace": "turtle1",
+      "success": true,
+      "time_to_goal_sec": 42.48107314109802,
+      "total_conflict_time_sec": 0.5079121589660645,
+      "time_to_goal_after_first_conflict_sec": 21.52131724357605,
+      "total_collision_time_sec": 0.0,
+      "collision_count": 0,
+      "collision_detected": false,
+      "total_object_collision_time_sec": 0.0,
+      "object_collision_count": 0,
+      "object_collision_episodes": [],
+      "collision_episodes": [],
+      "conflict_episodes": [
+        {
+          "start_t": 30.90718936920166,
+          "end_t": 31.415101528167725,
+          "duration_sec": 0.5079121589660645
+        }
+      ]
+    },
+    {
+      "robot_id": 2,
+      "namespace": "turtle2",
+      "success": true,
+      "time_to_goal_sec": 40.20143961906433,
+      "total_conflict_time_sec": 0.0,
+      "time_to_goal_after_first_conflict_sec": 19.24168372154236,
+      "total_collision_time_sec": 0.0,
+      "collision_count": 0,
+      "collision_detected": false,
+      "total_object_collision_time_sec": 0.0,
+      "object_collision_count": 0,
+      "object_collision_episodes": [],
+      "collision_episodes": [],
+      "conflict_episodes": []
+    },
+    {
+      "robot_id": 3,
+      "namespace": "turtle3",
+      "success": true,
+      "time_to_goal_sec": 74.70578694343567,
+      "total_conflict_time_sec": 8.843103170394897,
+      "time_to_goal_after_first_conflict_sec": 53.746031045913696,
+      "total_collision_time_sec": 0.0,
+      "collision_count": 0,
+      "collision_detected": false,
+      "total_object_collision_time_sec": 0.0,
+      "object_collision_count": 0,
+      "object_collision_episodes": [],
+      "collision_episodes": [],
+      "conflict_episodes": [
+        {
+          "start_t": 20.959755897521973,
+          "end_t": 21.953523635864258,
+          "duration_sec": 0.9937677383422852
+        },
+        {
+          "start_t": 22.956827640533447,
+          "end_t": 23.904106378555298,
+          "duration_sec": 0.9472787380218506
+        },
+        {
+          "start_t": 24.91624140739441,
+          "end_t": 25.963805198669434,
+          "duration_sec": 1.0475637912750244
+        },
+        {
+          "start_t": 26.94598412513733,
+          "end_t": 28.951526641845703,
+          "duration_sec": 2.005542516708374
+        },
+        {
+          "start_t": 29.9286892414093,
+          "end_t": 30.907332181930542,
+          "duration_sec": 0.9786429405212402
+        },
+        {
+          "start_t": 31.654984951019287,
+          "end_t": 32.64706349372864,
+          "duration_sec": 0.9920785427093506
+        },
+        {
+          "start_t": 33.619356632232666,
+          "end_t": 34.57410907745361,
+          "duration_sec": 0.9547524452209473
+        },
+        {
+          "start_t": 35.57497715950012,
+          "end_t": 36.49845361709595,
+          "duration_sec": 0.9234764575958252
+        }
+      ]
+    }
+  ],
+  "collision_pairs": [
+    {
+      "robots": [
+        0,
+        1
+      ],
+      "episodes": []
+    },
+    {
+      "robots": [
+        0,
+        2
+      ],
+      "episodes": []
+    },
+    {
+      "robots": [
+        0,
+        3
+      ],
+      "episodes": []
+    },
+    {
+      "robots": [
+        1,
+        2
+      ],
+      "episodes": []
+    },
+    {
+      "robots": [
+        1,
+        3
+      ],
+      "episodes": []
+    },
+    {
+      "robots": [
+        2,
+        3
+      ],
+      "episodes": []
+    }
+  ],
+  "object_collisions": [],
+  "run_index": 8
+}

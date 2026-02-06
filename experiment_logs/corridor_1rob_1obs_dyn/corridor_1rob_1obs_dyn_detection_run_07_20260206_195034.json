@@ -1,0 +1,114 @@
+{
+  "scenario_id": "corridor_1rob_1obs_dyn",
+  "run_start_t": 0.0,
+  "sim_communication_outage": true,
+  "first_conflict_global_t": 7.200701951980591,
+  "first_collision_global_t": 0.1283104419708252,
+  "robots": [
+    {
+      "robot_id": 0,
+      "namespace": "turtle0",
+      "success": false,
+      "time_to_goal_sec": 41.69616174697876,
+      "total_conflict_time_sec": 9.95212459564209,
+      "time_to_goal_after_first_conflict_sec": 34.49545979499817,
+      "total_collision_time_sec": 41.04649806022644,
+      "collision_count": 1,
+      "collision_detected": true,
+      "total_object_collision_time_sec": 41.04649806022644,
+      "object_collision_count": 1,
+      "object_collision_episodes": [
+        {
+          "object_name": "obstacle_1",
+          "start_t": 0.1283104419708252,
+          "end_t": 41.174808502197266,
+          "duration_sec": 41.04649806022644
+        }
+      ],
+      "collision_episodes": [],
+      "conflict_episodes": [
+        {
+          "start_t": 7.200701951980591,
+          "end_t": 8.56226396560669,
+          "duration_sec": 1.3615620136260986
+        },
+        {
+          "start_t": 9.30919861793518,
+          "end_t": 9.654762744903564,
+          "duration_sec": 0.3455641269683838
+        },
+        {
+          "start_t": 15.397246360778809,
+          "end_t": 18.401495933532715,
+          "duration_sec": 3.0042495727539062
+        },
+        {
+          "start_t": 19.735833168029785,
+          "end_t": 19.913620471954346,
+          "duration_sec": 0.17778730392456055
+        },
+        {
+          "start_t": 20.44022274017334,
+          "end_t": 20.766103982925415,
+          "duration_sec": 0.3258812427520752
+        },
+        {
+          "start_t": 21.871180295944214,
+          "end_t": 22.353253602981567,
+          "duration_sec": 0.4820733070373535
+        },
+        {
+          "start_t": 22.662163972854614,
+          "end_t": 22.968865394592285,
+          "duration_sec": 0.3067014217376709
+        },
+        {
+          "start_t": 23.193278551101685,
+          "end_t": 23.49552297592163,
+          "duration_sec": 0.3022444248199463
+        },
+        {
+          "start_t": 23.794296741485596,
+          "end_t": 24.818413734436035,
+          "duration_sec": 1.0241169929504395
+        },
+        {
+          "start_t": 25.27497124671936,
+          "end_t": 25.580246686935425,
+          "duration_sec": 0.30527544021606445
+        },
+        {
+          "start_t": 25.862210273742676,
+          "end_t": 26.06411647796631,
+          "duration_sec": 0.2019062042236328
+        },
+        {
+          "start_t": 27.509981632232666,
+          "end_t": 28.443385124206543,
+          "duration_sec": 0.933403491973877
+        },
+        {
+          "start_t": 40.0777850151062,
+          "end_t": 41.25914406776428,
+          "duration_sec": 1.181359052658081
+        }
+      ]
+    }
+  ],
+  "collision_pairs": [],
+  "object_collisions": [
+    {
+      "robot_id": 0,
+      "object_name": "obstacle_1",
+      "episodes": [
+        {
+          "start_t": 0.1283104419708252,
+          "end_t": 41.174808502197266,
+          "duration_sec": 41.04649806022644
+        }
+      ]
+    }
+  ],
+  "run_index": 7,
+  "cmd_vel_mode": "detection"
+}

@@ -1,0 +1,57 @@
+{
+  "scenario_id": "crossing_4rob",
+  "cmd_vel_mode": null,
+  "runs_considered": 10,
+  "run_success_count": 4,
+  "run_failure_count": 6,
+  "run_unknown_count": 0,
+  "run_success_rate": 0.4,
+  "avg_time_to_goal_sec": 85.6082776606083,
+  "avg_time_to_goal_after_first_conflict_sec": 72.11686053872108,
+  "per_robot": {
+    "turtle0": {
+      "success_count": 8,
+      "failure_count": 2,
+      "unknown_count": 0,
+      "avg_time_to_goal_sec": 74.94832193851471,
+      "avg_time_to_goal_after_first_conflict_sec": 61.4569048166275
+    },
+    "turtle1": {
+      "success_count": 7,
+      "failure_count": 3,
+      "unknown_count": 0,
+      "avg_time_to_goal_sec": 84.30185859203338,
+      "avg_time_to_goal_after_first_conflict_sec": 70.81044147014617
+    },
+    "turtle2": {
+      "success_count": 6,
+      "failure_count": 4,
+      "unknown_count": 0,
+      "avg_time_to_goal_sec": 111.11974046230316,
+      "avg_time_to_goal_after_first_conflict_sec": 97.62832334041596
+    },
+    "turtle3": {
+      "success_count": 9,
+      "failure_count": 1,
+      "unknown_count": 0,
+      "avg_time_to_goal_sec": 72.06318964958191,
+      "avg_time_to_goal_after_first_conflict_sec": 58.571772527694705
+    }
+  },
+  "run_files": [
+    "crossing_4rob_run_01_timeout_20260206_185448.json",
+    "crossing_4rob_run_02_20260206_185740.json",
+    "crossing_4rob_run_03_20260206_190028.json",
+    "crossing_4rob_run_04_20260206_190210.json",
+    "crossing_4rob_run_05_20260206_190331.json",
+    "crossing_4rob_run_06_20260206_190508.json",
+    "crossing_4rob_run_07_timeout_20260206_190809.json",
+    "crossing_4rob_run_08_20260206_190932.json",
+    "crossing_4rob_run_09_20260206_191102.json",
+    "crossing_4rob_run_10_timeout_20260206_191403.json"
+  ],
+  "scenario_id_mismatch": false,
+  "scenario_id_in_logs": [
+    "crossing_4rob"
+  ]
+}

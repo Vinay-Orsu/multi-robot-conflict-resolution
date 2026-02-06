@@ -1,0 +1,204 @@
+{
+  "scenario_id": "crossing_3rob",
+  "run_start_t": 0.0,
+  "sim_communication_outage": true,
+  "first_conflict_global_t": 13.613237142562866,
+  "first_collision_global_t": null,
+  "robots": [
+    {
+      "robot_id": 0,
+      "namespace": "turtle0",
+      "success": true,
+      "time_to_goal_sec": 41.72624325752258,
+      "total_conflict_time_sec": 13.39754319190979,
+      "time_to_goal_after_first_conflict_sec": 28.113006114959717,
+      "total_collision_time_sec": 0.0,
+      "collision_count": 0,
+      "collision_detected": false,
+      "total_object_collision_time_sec": 0.0,
+      "object_collision_count": 0,
+      "object_collision_episodes": [],
+      "collision_episodes": [],
+      "conflict_episodes": [
+        {
+          "start_t": 13.613237142562866,
+          "end_t": 14.45832633972168,
+          "duration_sec": 0.8450891971588135
+        },
+        {
+          "start_t": 15.32987642288208,
+          "end_t": 22.864845991134644,
+          "duration_sec": 7.5349695682525635
+        },
+        {
+          "start_t": 23.18004536628723,
+          "end_t": 23.48859167098999,
+          "duration_sec": 0.3085463047027588
+        },
+        {
+          "start_t": 23.818312168121338,
+          "end_t": 24.286993265151978,
+          "duration_sec": 0.46868109703063965
+        },
+        {
+          "start_t": 24.61700701713562,
+          "end_t": 25.291005611419678,
+          "duration_sec": 0.6739985942840576
+        },
+        {
+          "start_t": 25.61407470703125,
+          "end_t": 27.119085550308228,
+          "duration_sec": 1.5050108432769775
+        },
+        {
+          "start_t": 28.284611225128174,
+          "end_t": 28.907414197921753,
+          "duration_sec": 0.6228029727935791
+        },
+        {
+          "start_t": 29.64847993850708,
+          "end_t": 30.44274616241455,
+          "duration_sec": 0.7942662239074707
+        },
+        {
+          "start_t": 37.73610043525696,
+          "end_t": 38.38027882575989,
+          "duration_sec": 0.6441783905029297
+        }
+      ]
+    },
+    {
+      "robot_id": 1,
+      "namespace": "turtle1",
+      "success": true,
+      "time_to_goal_sec": 39.98234272003174,
+      "total_conflict_time_sec": 5.656878709793091,
+      "time_to_goal_after_first_conflict_sec": 26.369105577468872,
+      "total_collision_time_sec": 0.0,
+      "collision_count": 0,
+      "collision_detected": false,
+      "total_object_collision_time_sec": 0.0,
+      "object_collision_count": 0,
+      "object_collision_episodes": [],
+      "collision_episodes": [],
+      "conflict_episodes": [
+        {
+          "start_t": 13.614266872406006,
+          "end_t": 15.657602548599243,
+          "duration_sec": 2.0433356761932373
+        },
+        {
+          "start_t": 15.985234498977661,
+          "end_t": 16.335740327835083,
+          "duration_sec": 0.3505058288574219
+        },
+        {
+          "start_t": 16.634979963302612,
+          "end_t": 18.01310157775879,
+          "duration_sec": 1.3781216144561768
+        },
+        {
+          "start_t": 18.352017879486084,
+          "end_t": 18.741475582122803,
+          "duration_sec": 0.38945770263671875
+        },
+        {
+          "start_t": 19.101849794387817,
+          "end_t": 19.53506875038147,
+          "duration_sec": 0.43321895599365234
+        },
+        {
+          "start_t": 19.942555904388428,
+          "end_t": 20.313202142715454,
+          "duration_sec": 0.37064623832702637
+        },
+        {
+          "start_t": 20.631203413009644,
+          "end_t": 20.959401607513428,
+          "duration_sec": 0.3281981945037842
+        },
+        {
+          "start_t": 21.33311438560486,
+          "end_t": 21.69650888442993,
+          "duration_sec": 0.36339449882507324
+        }
+      ]
+    },
+    {
+      "robot_id": 2,
+      "namespace": "turtle2",
+      "success": true,
+      "time_to_goal_sec": 31.972590684890747,
+      "total_conflict_time_sec": 7.024909019470215,
+      "time_to_goal_after_first_conflict_sec": 18.35935354232788,
+      "total_collision_time_sec": 0.0,
+      "collision_count": 0,
+      "collision_detected": false,
+      "total_object_collision_time_sec": 0.0,
+      "object_collision_count": 0,
+      "object_collision_episodes": [],
+      "collision_episodes": [],
+      "conflict_episodes": [
+        {
+          "start_t": 13.959582567214966,
+          "end_t": 14.458446025848389,
+          "duration_sec": 0.49886345863342285
+        },
+        {
+          "start_t": 14.770742177963257,
+          "end_t": 15.329974174499512,
+          "duration_sec": 0.5592319965362549
+        },
+        {
+          "start_t": 16.335851192474365,
+          "end_t": 16.635257482528687,
+          "duration_sec": 0.2994062900543213
+        },
+        {
+          "start_t": 17.093836545944214,
+          "end_t": 17.479900598526,
+          "duration_sec": 0.3860640525817871
+        },
+        {
+          "start_t": 18.013224363327026,
+          "end_t": 20.31329584121704,
+          "duration_sec": 2.3000714778900146
+        },
+        {
+          "start_t": 20.631515741348267,
+          "end_t": 20.95949697494507,
+          "duration_sec": 0.32798123359680176
+        },
+        {
+          "start_t": 21.333216428756714,
+          "end_t": 21.69665837287903,
+          "duration_sec": 0.36344194412231445
+        },
+        {
+          "start_t": 22.026175022125244,
+          "end_t": 22.864931344985962,
+          "duration_sec": 0.8387563228607178
+        },
+        {
+          "start_t": 23.180150270462036,
+          "end_t": 23.48871922492981,
+          "duration_sec": 0.30856895446777344
+        },
+        {
+          "start_t": 23.818515300750732,
+          "end_t": 24.287114143371582,
+          "duration_sec": 0.4685988426208496
+        },
+        {
+          "start_t": 24.617167711257935,
+          "end_t": 25.29109215736389,
+          "duration_sec": 0.673924446105957
+        }
+      ]
+    }
+  ],
+  "collision_pairs": [],
+  "object_collisions": [],
+  "run_index": 7,
+  "cmd_vel_mode": "detection"
+}
