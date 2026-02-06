@@ -1,0 +1,64 @@
+{
+  "scenario_id": "t_junction_5rob_1obs",
+  "cmd_vel_mode": null,
+  "runs_considered": 10,
+  "run_success_count": 1,
+  "run_failure_count": 9,
+  "run_unknown_count": 0,
+  "run_success_rate": 0.1,
+  "avg_time_to_goal_sec": 66.82317088127137,
+  "avg_time_to_goal_after_first_conflict_sec": 62.76893234729767,
+  "per_robot": {
+    "turtle0": {
+      "success_count": 6,
+      "failure_count": 4,
+      "unknown_count": 0,
+      "avg_time_to_goal_sec": 77.15669255256653,
+      "avg_time_to_goal_after_first_conflict_sec": 73.10245401859284
+    },
+    "turtle1": {
+      "success_count": 4,
+      "failure_count": 6,
+      "unknown_count": 0,
+      "avg_time_to_goal_sec": 35.90454411506653,
+      "avg_time_to_goal_after_first_conflict_sec": 31.850305581092833
+    },
+    "turtle2": {
+      "success_count": 6,
+      "failure_count": 4,
+      "unknown_count": 0,
+      "avg_time_to_goal_sec": 84.26132345199585,
+      "avg_time_to_goal_after_first_conflict_sec": 80.20708491802216
+    },
+    "turtle3": {
+      "success_count": 8,
+      "failure_count": 2,
+      "unknown_count": 0,
+      "avg_time_to_goal_sec": 58.90057764053345,
+      "avg_time_to_goal_after_first_conflict_sec": 54.84633910655975
+    },
+    "turtle4": {
+      "success_count": 6,
+      "failure_count": 4,
+      "unknown_count": 0,
+      "avg_time_to_goal_sec": 77.89271664619446,
+      "avg_time_to_goal_after_first_conflict_sec": 73.83847811222077
+    }
+  },
+  "run_files": [
+    "t_junction_5rob_1obs_detection_run_01_20260206_204247.json",
+    "t_junction_5rob_1obs_detection_run_02_20260206_204458.json",
+    "t_junction_5rob_1obs_detection_run_03_20260206_204721.json",
+    "t_junction_5rob_1obs_detection_run_04_20260206_204908.json",
+    "t_junction_5rob_1obs_detection_run_05_20260206_205041.json",
+    "t_junction_5rob_1obs_detection_run_06_20260206_205332.json",
+    "t_junction_5rob_1obs_detection_run_07_20260206_205607.json",
+    "t_junction_5rob_1obs_detection_run_08_20260206_205803.json",
+    "t_junction_5rob_1obs_detection_run_09_20260206_205858.json",
+    "t_junction_5rob_1obs_detection_run_10_20260206_210114.json"
+  ],
+  "scenario_id_mismatch": false,
+  "scenario_id_in_logs": [
+    "t_junction_5rob_1obs"
+  ]
+}

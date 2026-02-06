@@ -1,0 +1,46 @@
+{
+  "scenario_id": "crossing_3rob",
+  "cmd_vel_mode": null,
+  "runs_considered": 10,
+  "run_success_count": 9,
+  "run_failure_count": 1,
+  "run_unknown_count": 0,
+  "run_success_rate": 0.9,
+  "avg_time_to_goal_sec": 71.3092165072759,
+  "avg_time_to_goal_after_first_conflict_sec": 59.28362298806508,
+  "per_robot": {
+    "turtle0": {
+      "success_count": 10,
+      "failure_count": 0,
+      "unknown_count": 0,
+      "avg_time_to_goal_sec": 62.70756084918976,
+      "avg_time_to_goal_after_first_conflict_sec": 50.681967329978946
+    },
+    "turtle1": {
+      "success_count": 9,
+      "failure_count": 1,
+      "unknown_count": 0,
+      "avg_time_to_goal_sec": 72.32396984100342,
+      "avg_time_to_goal_after_first_conflict_sec": 60.2983763217926
+    },
+    "turtle2": {
+      "success_count": 9,
+      "failure_count": 1,
+      "unknown_count": 0,
+      "avg_time_to_goal_sec": 78.89611883163452,
+      "avg_time_to_goal_after_first_conflict_sec": 66.87052531242371
+    }
+  },
+  "run_files": [
+    "crossing_3rob_detection_run_03_20260206_211808.json",
+    "crossing_3rob_detection_run_04_20260206_212105.json",
+    "crossing_3rob_detection_run_05_20260206_214523.json",
+    "crossing_3rob_detection_run_06_20260206_214609.json",
+    "crossing_3rob_detection_run_07_20260206_214657.json",
+    "crossing_3rob_detection_run_08_20260206_214857.json",
+    "crossing_3rob_detection_run_09_20260206_215307.json",
+    "crossing_3rob_detection_run_10_20260206_215359.json",
+    "crossing_3rob_detection_run_01_20260206_215755.json",
+    "crossing_3rob_detection_run_02_20260206_215853.json"
+  ]
+}

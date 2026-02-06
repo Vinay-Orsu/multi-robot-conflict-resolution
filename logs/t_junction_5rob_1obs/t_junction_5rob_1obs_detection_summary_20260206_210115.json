@@ -1,0 +1,50 @@
+{
+  "scenario_id": "t_junction_5rob_1obs",
+  "cmd_vel_mode": "detection",
+  "runs": 10,
+  "sim_communication_outage": true,
+  "robots": {
+    "turtle0": {
+      "success_rate": 0.6,
+      "avg_time_to_goal_sec": 77.15669255256653,
+      "avg_total_conflict_time_sec": 33.21321229934692,
+      "avg_time_after_first_conflict_sec": 73.10245401859284
+    },
+    "turtle1": {
+      "success_rate": 0.4,
+      "avg_time_to_goal_sec": 35.90454411506653,
+      "avg_total_conflict_time_sec": 7.79042067527771,
+      "avg_time_after_first_conflict_sec": 31.850305581092833
+    },
+    "turtle2": {
+      "success_rate": 0.6,
+      "avg_time_to_goal_sec": 84.26132345199585,
+      "avg_total_conflict_time_sec": 34.540206170082094,
+      "avg_time_after_first_conflict_sec": 80.20708491802216
+    },
+    "turtle3": {
+      "success_rate": 0.8,
+      "avg_time_to_goal_sec": 58.90057764053345,
+      "avg_total_conflict_time_sec": 24.20605626106262,
+      "avg_time_after_first_conflict_sec": 54.84633910655975
+    },
+    "turtle4": {
+      "success_rate": 0.6,
+      "avg_time_to_goal_sec": 77.89271664619446,
+      "avg_total_conflict_time_sec": 40.548935294151306,
+      "avg_time_after_first_conflict_sec": 73.83847811222077
+    }
+  },
+  "run_files": [
+    "t_junction_5rob_1obs_detection_run_01_20260206_204247.json",
+    "t_junction_5rob_1obs_detection_run_02_20260206_204458.json",
+    "t_junction_5rob_1obs_detection_run_03_20260206_204721.json",
+    "t_junction_5rob_1obs_detection_run_04_20260206_204908.json",
+    "t_junction_5rob_1obs_detection_run_05_20260206_205041.json",
+    "t_junction_5rob_1obs_detection_run_06_20260206_205332.json",
+    "t_junction_5rob_1obs_detection_run_07_20260206_205607.json",
+    "t_junction_5rob_1obs_detection_run_08_20260206_205803.json",
+    "t_junction_5rob_1obs_detection_run_09_20260206_205858.json",
+    "t_junction_5rob_1obs_detection_run_10_20260206_210114.json"
+  ]
+}

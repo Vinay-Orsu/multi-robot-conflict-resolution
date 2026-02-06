@@ -1,0 +1,32 @@
+{
+  "scenario_id": "warehouse_2rob_1obs",
+  "cmd_vel_mode": "detection",
+  "runs": 10,
+  "sim_communication_outage": true,
+  "robots": {
+    "turtle0": {
+      "success_rate": 0.8,
+      "avg_time_to_goal_sec": 72.3395881652832,
+      "avg_total_conflict_time_sec": 26.78732614517212,
+      "avg_time_after_first_conflict_sec": 69.18582623004913
+    },
+    "turtle1": {
+      "success_rate": 0.3,
+      "avg_time_to_goal_sec": 75.39157185554504,
+      "avg_total_conflict_time_sec": 28.08712306022644,
+      "avg_time_after_first_conflict_sec": 72.23780992031098
+    }
+  },
+  "run_files": [
+    "warehouse_2rob_1obs_detection_run_01_20260206_212753.json",
+    "warehouse_2rob_1obs_detection_run_02_20260206_212903.json",
+    "warehouse_2rob_1obs_detection_run_03_20260206_213022.json",
+    "warehouse_2rob_1obs_detection_run_04_20260206_213123.json",
+    "warehouse_2rob_1obs_detection_run_05_20260206_213245.json",
+    "warehouse_2rob_1obs_detection_run_06_20260206_213313.json",
+    "warehouse_2rob_1obs_detection_run_07_20260206_213600.json",
+    "warehouse_2rob_1obs_detection_run_08_20260206_213937.json",
+    "warehouse_2rob_1obs_detection_run_09_20260206_214128.json",
+    "warehouse_2rob_1obs_detection_run_10_20260206_214416.json"
+  ]
+}
