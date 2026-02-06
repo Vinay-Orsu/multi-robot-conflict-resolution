@@ -170,6 +170,12 @@ class TurtlebotController(Robot, Node):
         # Allow a switch at most every N control steps.
         self.v1_switch_cooldown_steps = 20
         self.v1_switch_cooldown = 0
+        # Smooth source handoff: prefer old executed cmd over newly selected cmd.
+        self.switch_blend_old_weight = 0.8
+        self.switch_blend_steps = 6
+        self.switch_blend_steps_left = 0
+        self.prev_exec_v = 0.0
+        self.prev_exec_w = 0.0
 
     # ---------- ROS callback ----------
     def _on_cmd_nominal(self, msg):
@@ -725,6 +731,7 @@ class TurtlebotController(Robot, Node):
             # Only allow switching every N control steps to avoid rapid flapping.
             if self.v1_switch_cooldown > 0:
                 self.v1_switch_cooldown -= 1
+            switched_this_step = False
             if v1_active != self.v1_conflict_active and self.v1_switch_cooldown == 0:
                 if v1_active and v1_msg:
                     self.get_logger().warn(f"{v1_msg} -> switching to cmd_vel_filtered")
@@ -732,7 +739,13 @@ class TurtlebotController(Robot, Node):
                     self.get_logger().info("[v1] conflict cleared -> using cmd_vel")
                 self.v1_conflict_active = v1_active
                 self.v1_switch_cooldown = self.v1_switch_cooldown_steps
+                switched_this_step = True
+            if v1_active:
+                # Keep cooldown topped up while conflict is active.
+                self.v1_switch_cooldown = self.v1_switch_cooldown_steps
             self.v1_last_reason = v1_msg
+            if switched_this_step:
+                self.switch_blend_steps_left = self.switch_blend_steps
 
             # 4) Kinematics: determine wheel speeds from commands
             now = self.get_clock().now()
@@ -741,22 +754,33 @@ class TurtlebotController(Robot, Node):
 
             if self.v1_conflict_active:
                 if use_filtered:
-                    v_exec = self.fil_v
-                    w_exec = self.fil_w
+                    v_target = self.fil_v
+                    w_target = self.fil_w
                 else:
                     # Conflict active but filtered is stale; stop for safety.
-                    v_exec = 0.0
-                    w_exec = 0.0
+                    v_target = 0.0
+                    w_target = 0.0
             else:
                 if use_nominal:
-                    v_exec = self.nom_v
-                    w_exec = self.nom_w
+                    v_target = self.nom_v
+                    w_target = self.nom_w
                 elif use_filtered:
-                    v_exec = self.fil_v
-                    w_exec = self.fil_w
+                    v_target = self.fil_v
+                    w_target = self.fil_w
                 else:
-                    v_exec = 0.0
-                    w_exec = 0.0
+                    v_target = 0.0
+                    w_target = 0.0
+
+            v_exec = v_target
+            w_exec = w_target
+            if self.switch_blend_steps_left > 0:
+                old_w = min(max(self.switch_blend_old_weight, 0.0), 0.99)
+                new_w = 1.0 - old_w
+                v_exec = old_w * self.prev_exec_v + new_w * v_target
+                w_exec = old_w * self.prev_exec_w + new_w * w_target
+                self.switch_blend_steps_left -= 1
+            self.prev_exec_v = v_exec
+            self.prev_exec_w = w_exec
 
             v_l = v_exec - 0.5 * w_exec * TRACK_WIDTH
             v_r = v_exec + 0.5 * w_exec * TRACK_WIDTH
