@@ -111,6 +111,29 @@ crossing_4rob:
       spawn: [2.0, 0.0, 3.14]
       goal: [-1.0, 0.0, 3.14]
 
+crossing_4rob_1obs:
+  environment: crossing
+  map: crossing_map.yaml
+  robots:
+    - id: 0
+      spawn: [0.0, 2.0, -1.57]
+      goal: [0.0, -1.0, -1.57]
+    - id: 1
+      spawn: [-2.0, 0.0, 0.0]
+      goal: [1.0, 0.0, 0.0]
+    - id: 2
+      spawn: [0.0, -2.0, 1.57]
+      goal: [0.0, 1.0, 1.57]
+    - id: 3
+      spawn: [2.0, 0.0, 3.14]
+      goal: [-1.0, 0.0, 3.14]
+  obstacles:
+    - name: obstacle_1
+      type: cuboid
+      pose: [0.0, 0.0, 0.0]
+      dimensions: [0.3, 0.3, 0.3]
+      dynamic: false
+
 # --------------------------
 # T-junction
 # --------------------------
