@@ -1,0 +1,9 @@
+# scenario_id -> rviz config file (relative to share/<pkg>/config/rviz/)
+warehouse_2_headon: rviz/scenarios/warehouse_2_headon.rviz
+warehouse_3_entry_cluster: rviz/scenarios/warehouse_3_entry_cluster.rviz
+warehouse_4_two_pairs: rviz/scenarios/warehouse_4_two_pairs.rviz
+warehouse_6_density: rviz/scenarios/warehouse_6_density.rviz
+warehouse_10_heavy: rviz/scenarios/warehouse_10_heavy.rviz
+
+# optional fallback
+default: rviz/default.rviz

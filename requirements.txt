@@ -1,0 +1,9 @@
+numpy
+shapely
+matplotlib
+pyaml
+jinja2
+typeguard
+osqp
+scipy
+scikit-learn

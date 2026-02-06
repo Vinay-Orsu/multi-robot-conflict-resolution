@@ -1,0 +1,4 @@
+- [] Add spawn area method for crossing
+- [] Add rviz to launch file + config
+- [] Add more envs
+- [] Add obstacles
