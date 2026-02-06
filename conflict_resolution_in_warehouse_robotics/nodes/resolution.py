@@ -82,21 +82,33 @@ class ResolutionNode(Node):
         # Liveness (dominant neighbor / yielding)
         self.declare_parameter("enable_liveness", True)
         self.declare_parameter("neighbor_names", ["turtle0", "turtle1"])       # list[str], e.g. ["turtle0","turtle1",...]
-        self.declare_parameter("deadlock_dist", 1.5)       # neighbor considered if within this distance
-        self.declare_parameter("stale_neighbor_sec", 0.5)  # ignore old neighbor odom
-        self.declare_parameter("hold_dominant_sec", 0.8)   # hysteresis: keep dominant neighbor for this long
-        self.declare_parameter("yield_speed", 0.03)        # absolute speed cap for yielders
+        self.declare_parameter("deadlock_dist", 1.5)            # neighbor considered if within this distance
+        self.declare_parameter("stale_neighbor_sec", 0.5)       # ignore old neighbor odom
+        self.declare_parameter("hold_dominant_sec", 0.8)        # hysteresis: keep dominant neighbor for this long
+        self.declare_parameter("yield_speed", 0.03)             # absolute speed cap for yielders
         self.declare_parameter("lp_enable", True)
         self.declare_parameter("lp_l_thresh", 0.3)
         self.declare_parameter("lp_zeta", 2.0)
         self.declare_parameter("lp_eps", 1e-6)
-        self.declare_parameter("tie_break_low_id_wins", True)  # deterministic priority by robot_id
-        self.declare_parameter("robot_id", -1)             # set explicitly if you don't use namespace parsing
+        self.declare_parameter("tie_break_low_id_wins", True)   # deterministic priority by robot_id
+        self.declare_parameter("robot_id", -1)                  # set explicitly if you don't use namespace parsing
+
+        #
+        self.declare_parameter("escape_enable", True)
+        self.declare_parameter("escape_enter_dist", 0.75)       # enter when very close
+        self.declare_parameter("escape_exit_dist", 1.00)        # exit only when clearly safer (hysteresis)
+        self.declare_parameter("escape_stuck_sec", 0.35)        # must be stuck this long to enter
+        self.declare_parameter("escape_turn_sec", 0.50)         # commit turn at least this long
+        self.declare_parameter("escape_w", 0.9)                 # turn rate
+        self.declare_parameter("escape_v_nom", 0.0)             # set to 0 during escape (or negative if you allow reverse)
+        self.declare_parameter("escape_back_v", -0.05)          # optional reverse during escape
+        self.declare_parameter("escape_use_reverse", False)     # start with False, turn on if needed
+        self.declare_parameter("cmd_smooth_tau", 0.10)          # seconds
 
         # Progress-based deadlock trigger
         self.declare_parameter("use_progress_deadlock", True)
-        self.declare_parameter("progress_speed_thresh", 0.05)  # considered stuck if |v| below
-        self.declare_parameter("progress_nom_thresh", 0.15)    # considered trying if v_nom above
+        self.declare_parameter("progress_speed_thresh", 0.05)   # considered stuck if |v| below
+        self.declare_parameter("progress_nom_thresh", 0.15)     # considered trying if v_nom above
         self.declare_parameter("progress_time_sec", 0.6) 
 
         # Communication Outage Handling
@@ -129,6 +141,14 @@ class ResolutionNode(Node):
 
         # progress-based deadlock timers
         self._stuck_time: float = 0.0
+
+        # escape maneuver state
+        self._escape_active = False
+        self._escape_until = 0.0
+        self._escape_sign = 1.0
+        self._escape_stuck_time = 0.0
+        self._v_filt = 0.0
+        self._w_filt = 0.0  
 
         # ---------- ROS I/O ----------
         self.sub_scan = self.create_subscription(LaserScan, "scan", self._on_scan, 10)
@@ -210,6 +230,54 @@ class ResolutionNode(Node):
         # Liveness decision (dominant neighbor + yield flag)
         deadlock_on, yields, neighbor_v = self._liveness_decision(v_nom, pts)
 
+        # 
+        now = self._now_sec()
+        dists = np.linalg.norm(pts, axis=1)
+        dmin = float(dists.min())
+
+        escape_enable = bool(self.get_parameter("escape_enable").value)
+        enter_dist = float(self.get_parameter("escape_enter_dist").value)
+        exit_dist  = float(self.get_parameter("escape_exit_dist").value)
+        turn_sec   = float(self.get_parameter("escape_turn_sec").value)
+
+        # progress signal
+        v_curr = float(self.odom.twist.twist.linear.x) if self.odom is not None else 0.0
+        v_cmd  = float(self.latest_nominal.linear.x)
+
+        # accumulate stuck time only when close and trying to move
+        if escape_enable and (dmin < enter_dist) and (abs(v_curr) < 0.03) and (abs(v_cmd) > 0.08):
+            self._escape_stuck_time += 0.02
+        else:
+            self._escape_stuck_time = 0.0
+
+        stuck_sec = float(self.get_parameter("escape_stuck_sec").value)
+
+        # --- enter escape ---
+        if (not self._escape_active) and (self._escape_stuck_time >= stuck_sec):
+            # decide turn direction ONCE
+            mask_left = pts[:, 1] > 0.0
+            mask_right = pts[:, 1] < 0.0
+            left = float(np.sum(1.0 / (dists[mask_left] + 1e-3))) if np.any(mask_left) else 0.0
+            right = float(np.sum(1.0 / (dists[mask_right] + 1e-3))) if np.any(mask_right) else 0.0
+            self._escape_sign = +1.0 if left > right else -1.0
+
+            self._escape_active = True
+            self._escape_until = now + turn_sec
+
+        if self._escape_active:
+            w_nom = float(self._escape_sign * float(self.get_parameter("escape_w").value))
+
+            # IMPORTANT: stop forward creep during escape (removes oscillation)
+            v_nom = float(self.get_parameter("escape_v_nom").value)
+
+            if bool(self.get_parameter("escape_use_reverse").value):
+                v_nom = float(self.get_parameter("escape_back_v").value)
+
+            # exit condition: only after minimum turn time AND clearance improved
+            if (now >= self._escape_until) and (dmin > exit_dist):
+                self._escape_active = False
+                self._escape_stuck_time = 0.0
+
         # Solve QP
         v, w, _, _ = self._solve_qp(
             pts=pts,
@@ -220,16 +288,22 @@ class ResolutionNode(Node):
             neighbor_v=neighbor_v,
         )
 
-        # TODO: test
         if pts is not None and pts.shape[0] > 0:
             dmin = float(np.min(np.linalg.norm(pts, axis=1)))
             if dmin < 0.5:
                 w = float(clamp(w, CONFIG["min_angular_vel"], CONFIG["max_angular_vel"]))
 
+        tau = float(self.get_parameter("cmd_smooth_tau").value)
+        dt = 0.02
+        a = dt / max(1e-6, tau)
+
+        self._v_filt = (1 - a) * self._v_filt + a * v
+        self._w_filt = (1 - a) * self._w_filt + a * w
+
         # publish
         out = Twist()
-        out.linear.x = float(v)
-        out.angular.z = float(w)
+        out.linear.x = float(self._v_filt)
+        out.angular.z = float(self._w_filt)
         self.pub_cmd.publish(out)
 
     # ------------------ QP ------------------
@@ -495,11 +569,11 @@ class ResolutionNode(Node):
         y_base = ty + s * x_scan + c * y_scan
 
         # Keep only points in front of robot
-        # keep = x_base > 0.0  
-        # x_base = x_base[keep]
-        # y_base = y_base[keep]
-        # if x_base.size == 0:
-        #     return None
+        keep = x_base > 0.0  
+        x_base = x_base[keep]
+        y_base = y_base[keep]
+        if x_base.size == 0:
+            return None
 
         pts = np.stack([x_base, y_base], axis=1)
 

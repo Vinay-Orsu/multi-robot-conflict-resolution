@@ -675,21 +675,24 @@ class TurtlebotController(Robot, Node):
             r for i, r in enumerate(ranges)
             if np.radians(15.0) <= abs(normalize_angle(-self.fov / 2 + i * self.fov / self.nb + LIDAR_YAW_OFFSET)) < np.radians(60.0)
         ]
+        close_zone = ranges
 
         # More sensitive thresholds - trigger earlier.
         center_blocked = sum(r < 0.6 for r in center_zone)  # 60cm for center
         diagonal_blocked = sum(r < 0.5 for r in diagonal_zone)  # 50cm for diagonal
+        close_blocked = sum(r < 0.1 for r in close_zone)  # 10cm for any point (emergency stop)
 
         center_partial = center_blocked >= 4
         diagonal_partial = diagonal_blocked >= 12
+        close_partial = close_blocked >= 1
 
-        conflict = center_partial or diagonal_partial
+        conflict = center_partial or diagonal_partial or close_partial
         full_block = center_partial and diagonal_partial
 
         if full_block:
             reason = f"[v1] FULL BLOCK - center hits={center_blocked}, diagonal hits={diagonal_blocked}"
         elif conflict:
-            reason = f"[v1] center hits={center_blocked}, diagonal hits={diagonal_blocked}"
+            reason = f"[v1] center hits={center_blocked}, diagonal hits={diagonal_blocked}, close hits={close_blocked}"
         else:
             reason = ""
 

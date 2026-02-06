@@ -57,10 +57,10 @@ You can set the following parameters in the [params.yaml](config/params.yaml) to
 |-----------|------|-------------|
 |`scenario_id`|`str`|This parameter defines which scenario to choose. For options look into the related [scenario section](#scenarios).|
 |`random_spawn`|`bool`|If `True` robots will deviate their spawn randomly based on parameters `spawn_radius` and `spawn_yaw`.|
-|`sim_communication_outage`|`bool`|If `True` the resolution approach doesn't subscribe to other robots topics, to simulate communication outage|
+|`sim_communication_outage`|`bool`|If `True` the resolution approach doesn't subscribe to other robots topics, to simulate communication outage.|
 |`rviz`|`bool`|If `True` RViz is also launching.|
-|`logging`|`True`|If `True` the experiment gets logged|
-|`verbose`|`bool`|If `True` addition logging information will be printed for debugging.|
+|`logging`|`True`|If `True` the experiment gets logged.|
+|`verbose`|`bool`|If `True` additional logging information will be printed for debugging.|
 
 ## Scenarios
 

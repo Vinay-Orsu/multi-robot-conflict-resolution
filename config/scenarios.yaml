@@ -1,7 +1,52 @@
 # --------------------------
-# 2 robots: 4-way crossing
+# corridor
+# --------------------------
+corridor_1rob_1obs:
+  environment: corridor
+  map: corridor_map.yaml
+  robots:
+    - id: 0
+      spawn: [0.0, 2.0, -1.57]
+      goal: [0.0, -2.0, -1.57]
+  obstacles:
+    - name: obstacle_1
+      type: cuboid
+      pose: [0.0, 0.0, 0.0]
+      dimensions: [0.5, 0.5, 0.5]
+      dynamic: false
+
+corridor_1rob_1obs_dyn:
+  environment: corridor
+  map: corridor_map.yaml
+  robots:
+    - id: 0
+      spawn: [0.0, 2.0, -1.57]
+      goal: [0.0, -2.0, -1.57]
+  obstacles:
+    - name: obstacle_1
+      type: cuboid
+      pose: [0.0, 0.0, 0.0]
+      dimensions: [0.5, 0.5, 0.5]
+      dynamic: true
+      axis: x
+      speed: 0.75
+      bounds: [-1.0, 1.0]
+
+corridor_2rob:
+  environment: corridor
+  map: corridor_map.yaml
+  robots:
+    - id: 0
+      spawn: [0.0, 1.0, -1.57]
+      goal: [0.0, -1.5, 1.57]
+    - id: 1
+      spawn: [0.0, -1.0, 1.57]
+      goal: [0.0, 1.5, -1.57]
+
 # -------------------------
-crossing_2:
+# crossing
+# -------------------------
+crossing_2rob:
   environment: crossing
   map: crossing_map.yaml
   robots:
@@ -12,67 +57,7 @@ crossing_2:
       spawn: [-2.0, 0.0, 0.0]
       goal: [1.0, 0.0, 0.0]
 
-crossing_1_dyn_obs:
-  environment: crossing
-  map: crossing_map.yaml
-  robots:
-    - id: 0
-      spawn: [0.0, 2.0, -1.57]
-      goal: [0.0, -1.0, -1.57]
-  obstacles:
-    - name: obstacle_1
-      type: cuboid
-      pose: [-1.0, 0.0, 0.0]
-      dimensions: [0.3, 0.3, 0.3]
-      dynamic: true
-      axis: x
-      speed: 0.75
-      bounds: [-1.0, 1.0]
-
-# --------------------------
-# 2 robots: doorway pass
-# --------------------------
-doorway_2:
-  environment: corridor
-  map: corridor_map.yaml
-  robots:
-    - id: 0
-      spawn: [-0.6, 2.5, -1.57]
-      goal: [0.0, -2.5, -1.57]
-    - id: 1
-      spawn: [0.6, 2.5, -1.57]
-      goal: [0.0, -3.5, -1.57]
-  obstacles:
-    - name: obstacle_1
-      type: cuboid
-      pose: [1.0, 0.0, 0.0]
-      dimensions: [1.0, 0.5, 0.5]
-      dynamic: false
-    - name: obstacle_2
-      type: cuboid
-      pose: [-1.0, 0.0, 0.0]
-      dimensions: [1.0, 0.5, 0.5]
-      dynamic: false
-
-
-# --------------------------
-# 2 robots: head-on corridor swap
-# --------------------------
-corridor_2:
-  environment: corridor
-  map: corridor_map.yaml
-  robots:
-    - id: 0
-      spawn: [0.0, 2.5, -1.57]
-      goal: [0.0, -2.5, 1.57]
-    - id: 1
-      spawn: [0.0, -2.5, 1.57]
-      goal: [0.0, 2.5, -1.57]
-
-# --------------------------
-# 3 robots: 4-way crossing
-# --------------------------
-crossing_3:
+crossing_3rob:
   environment: crossing
   map: crossing_map.yaml
   robots:
@@ -86,33 +71,136 @@ crossing_3:
       spawn: [0.0, -2.0, 1.57]
       goal: [0.0, 1.0, 1.57]
 
+crossing_3rob_1obs_dyn:
+  environment: crossing
+  map: crossing_map.yaml
+  robots:
+    - id: 0
+      spawn: [0.0, 2.0, -1.57]
+      goal: [2.5, -0.5, 0.0]
+    - id: 1
+      spawn: [-2.0, 0.0, 0.0]
+      goal: [2.0, 0.0, 0.0]
+    - id: 2
+      spawn: [0.0, -2.0, 1.57]
+      goal: [2.5, 0.5, 0.0]
+  obstacles:
+    - name: obstacle_1
+      type: cuboid
+      pose: [1.2, 0.0, 0.0]
+      dimensions: [0.2, 0.2, 0.2]
+      dynamic: true
+      axis: y
+      speed: 0.5
+      bounds: [-0.6, 0.6]  
+
+crossing_4rob:
+  environment: crossing
+  map: crossing_map.yaml
+  robots:
+    - id: 0
+      spawn: [0.0, 2.0, -1.57]
+      goal: [0.0, -1.0, -1.57]
+    - id: 1
+      spawn: [-2.0, 0.0, 0.0]
+      goal: [1.0, 0.0, 0.0]
+    - id: 2
+      spawn: [0.0, -2.0, 1.57]
+      goal: [0.0, 1.0, 1.57]
+    - id: 3
+      spawn: [2.0, 0.0, 3.14]
+      goal: [-1.0, 0.0, 3.14]
+
 # --------------------------
-# 3 robots: t-junction
+# T-junction
 # --------------------------
-t_junction_3:
+t_junction_3rob_1obs:
   environment: t_junction
   map: t_junction_map.yaml
   robots:
     - id: 0
-      spawn: [-1.0, 2.00, -1.57]
-      goal: [-1.0, -1.00, -1.57]
+      spawn: [0.0, 2.00, -1.57]
+      goal: [0.0, -2.00, -1.57]
     - id: 1
       spawn: [1.0, 2.00, -1.57]
-      goal: [1.0, 1.00, -1.57]
+      goal: [1.0, -2.00, -1.57]
     - id: 2
       spawn: [2.0, 0.0, 3.14]
       goal: [0.0, 2.0, 1.57]
+  obstacles:
+    - name: obstacle_1
+      type: cuboid
+      pose: [-0.5, 0.0, 0.0]
+      dimensions: [1.5, 1.0, 0.5]
+      dynamic: false
+
+t_junction_5rob_1obs:
+  environment: t_junction
+  map: t_junction_map.yaml
+  robots:
+    - id: 0
+      spawn: [0.0, 2.0, -1.57]
+      goal: [0.0, -2.0, 1.57]
+    - id: 1
+      spawn: [2.0, 0.0, 1.57]
+      goal: [0.0, 0.0, 0.0]
+    - id: 2
+      spawn: [0.0, -2.0, 1.57]
+      goal: [0.0, 2.0, -1.57]
+    - id: 3
+      spawn: [2.0, -1.0, 1.57]
+      goal: [-1.0, 0.0, 0.0]
+    - id: 4
+      spawn: [-1.0, -2.0, 1.57]
+      goal: [-1.0, 2.0, -1.57]
+  obstacles:
+    - name: obstacle_1
+      type: cuboid
+      pose: [0.0, 0.0, 0.0]
+      dimensions: [0.5, 0.5, 0.5]
+      dynamic: false
+
+t_junction_10rob:
+  environment: t_junction
+  map: t_junction_map.yaml
+  robots:
+    - id: 0
+      spawn: [0.0, 2.0, -1.57]
+      goal: [0.0, -2.0, 1.57]
+    - id: 1
+      spawn: [2.0, 0.0, 3.14]
+      goal: [0.0, 0.0, 3.14]
+    - id: 2
+      spawn: [0.0, -2.0, 1.57]
+      goal: [0.0, 2.0, -1.57]
+    - id: 3
+      spawn: [2.0, -1.0, 3.14]
+      goal: [-1.0, 0.0, 0.0]
+    - id: 4
+      spawn: [-1.0, -2.0, 1.57]
+      goal: [-1.0, 2.0, -1.57]
+    - id: 5
+      spawn: [-1.0, 2.0, -1.57]
+      goal: [-1.0, -2.0, 1.57]
+    - id: 6
+      spawn: [2.0, 1.0, 3.14]
+      goal: [-1.0, -1.0, 0.0]
+    - id: 7
+      spawn: [1.0, -2.0, 1.57]
+      goal: [0.0, 2.0, -1.57]
+    - id: 8
+      spawn: [1.0, 2.0, -1.57]
+      goal: [-1.0, 1.0, 0.0]
+    - id: 9
+      spawn: [-1.0, -3.0, 1.57]
+      goal: [-1.0, 2.0, -1.57]
 
 # --------------------------
-# Warehouse scenarios - Double Lane
+# Warehouse scenarios
 # --------------------------
 warehouse_2rob_1obs:
   environment: warehouse
   map: warehouse_map.yaml
-  world: DoubleLane_2Robots_new_1_obstacle.wbt
-  amcl_offset: [2, -2, -3.146]
-  # spawn_offset: [0.3, 0.1, -0.5]
-  goal_distance: 3
   robots:
     - id: 0
       spawn: [0.1398, -2.0401, 3.1415]
@@ -123,7 +211,7 @@ warehouse_2rob_1obs:
       # amcl_init: [4.0398, 0.7459, 3.145]
       goal: [-0.6613, 0.7381, -3.1187]
   obstacles:
-    - name: DoubleLane_2Robots_new_1_obstacle_box_0
+    - name: obstacle_1
       type: cuboid
       pose: [-0.8864, -2.8521, -1.5708]
       dimensions: [0.6, 0.4, 0.6]
@@ -132,10 +220,6 @@ warehouse_2rob_1obs:
 warehouse_3rob_1obs:
   environment: warehouse
   map: warehouse_map.yaml
-  world: DoubleLane_3Robots_new_1_obstacle.wbt
-  amcl_offset: [2, -2, -3.146]
-  spawn_offset: [0, 0, 0]
-  goal_distance: 3
   robots:
     - id: 0
       spawn: [0.1398, -2.0401, 3.1415]
@@ -150,7 +234,7 @@ warehouse_3rob_1obs:
       # amcl_init: [4.0398, 0.7459, 3.1415]
       goal: [0.6613, 0.7381, -3.1187]
   obstacles:
-    - name: DoubleLane_3Robots_new_1_obstacle_box_0
+    - name: obstacle_1
       type: cuboid
       pose: [-0.8864, -2.8521, -1.5708]
       dimensions: [0.6, 0.4, 0.6]
@@ -159,10 +243,6 @@ warehouse_3rob_1obs:
 warehouse_3rob_2obs:
   environment: warehouse
   map: warehouse_map.yaml
-  world: DoubleLane_3Robots_new_2_obstacles.wbt
-  amcl_offset: [2, -2, -3.146]
-  # spawn_offset: [0.3, 0.1, -0.5]
-  goal_distance: 3
   robots:
     - id: 0
       spawn: [0.1398, -2.0401, 3.1415]
@@ -177,80 +257,15 @@ warehouse_3rob_2obs:
       # amcl_init: [4.0398, 0.7459, 3.1415]
       goal: [-0.6613, 0.7381, -3.1187]
   obstacles:
-    - name: DoubleLane_3Robots_new_2_obstacles_box_0
+    - name: obstacle_1
       type: cuboid
       pose: [-3.0209, -2.0305, 0]
       dimensions: [0.6, 0.4, 0.6]
       dynamic: false
-    - name: DoubleLane_3Robots_new_2_obstacles_box_1
+    - name: obstacle_2
       type: cuboid
       pose: [-0.8864, -2.8521, -1.5708]
       dimensions: [0.6, 0.4, 0.6]
       dynamic: false
-
-# --------------------------
-# 5 robots: t-junction
-# --------------------------
-
-t_junction_6:
-  environment: t_junction
-  map: t_junction_map.yaml
-  robots:
-    - id: 0
-      spawn: [-0.0024, 7.00, -1.57]
-      goal: [0.109, -7.06, 1.57]
-    - id: 1
-      spawn: [7.07, -0.00567, 1.56]
-      goal: [0.0, 0.0, 0.0]
-    - id: 2
-      spawn: [0.109, -7.06, 1.57]
-      goal: [-0.0024, 7.00, -1.57]
-    - id: 3
-      spawn: [7.07, -1.00567, 1.56]
-      goal: [-1.0, 0.0, 0.0]
-    - id: 4
-      spawn: [-1.009, -7.06, 1.57]
-      goal: [-1.0024, 7.00, -1.57]
-    # - id: 5
-    #   spawn: [-1.0024, 7.00, -1.57]
-    #   goal: [-1.009, -7.06, 1.57]
-# --------------------------
-# 10 robots: t-junction
-# --------------------------
-
-t_junction_10:
-  environment: t_junction
-  map: t_junction_map.yaml
-  robots:
-    - id: 0
-      spawn: [-0.0024, 7.00, -1.57]
-      goal: [0.109, -7.06, 1.57]
-    - id: 1
-      spawn: [7.07, -0.00567, 1.56]
-      goal: [0.0, 0.0, 0.0]
-    - id: 2
-      spawn: [0.109, -7.06, 1.57]
-      goal: [-0.0024, 7.00, -1.57]
-    - id: 3
-      spawn: [7.07, -1.00567, 1.56]
-      goal: [-1.0, 0.0, 0.0]
-    - id: 4
-      spawn: [-1.009, -7.06, 1.57]
-      goal: [-1.0024, 7.00, -1.57]
-    - id: 5
-      spawn: [-1.0024, 7.00, -1.57]
-      goal: [-1.009, -7.06, 1.57]
-    - id: 6
-      spawn: [7.07, 1.00567, 1.56]
-      goal: [-1.0, -1.0, 0.0]
-    - id: 7
-      spawn: [1.109, -7.06, 1.57]
-      goal: [-0.0024, 6.00, -1.57]
-    - id: 8
-      spawn: [1.0024, 7.00, -1.57]
-      goal: [-1.0, 1.0, 0.0]
-    - id: 9
-      spawn: [-1.009, -6.06, 1.57]
-      goal: [-1.0024, 6.00, -1.57]
     
 

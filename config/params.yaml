@@ -1,8 +1,10 @@
 # ---------------------------------- USER PARAMETERS --------------------------------------- #
-scenario_id: crossing_3         # id of the scenario to load from config/scenarios.yaml
+scenario_id: crossing_4rob         # id of the scenario to load from config/scenarios.yaml
 random_spawn: true                # randomize robot spawn positions
 sim_communication_outage: true    # simulate communication outages
 rviz: false
+use_detection: true
+n_runs: 1
 logging: true
 verbose: false
 
