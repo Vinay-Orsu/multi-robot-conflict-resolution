@@ -1,5 +1,2 @@
 __pycache__
-# ROS / colcon build artifacts
-build/
-install/
-log/
+logs

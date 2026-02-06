@@ -1,134 +1,129 @@
 #!/usr/bin/env python3
-
+# Launch file with the robot controllers with the warehouse scenario, using Nav2 and the resolution node.
 import os, sys
 import launch
 import yaml
-import xacro
-import tempfile
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, GroupAction, SetEnvironmentVariable
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch.actions import IncludeLaunchDescription, GroupAction
+from launch.substitutions import PathJoinSubstitution
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch_ros.actions import Node, LifecycleNode
-from launch_ros.descriptions import ParameterFile
+from launch_ros.actions import Node, SetRemap
+from ament_index_python.packages import get_package_share_directory
+from nav2_common.launch import ReplaceString
 from webots_ros2_driver.webots_launcher import WebotsLauncher
-from webots_ros2_driver.webots_controller import WebotsController
-from webots_ros2_driver.wait_for_controller_connection import WaitForControllerConnection
-from ament_index_python.packages import get_package_share_directory, get_packages_with_prefixes
 
-# Package information
+# Local import
+from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config, get_configurations, load_yaml_config
+
+# Global config
+CONFIG = get_params_config()
+
 PKG = 'conflict-resolution-in-warehouse-robotics'
 SHARE = get_package_share_directory(PKG)
-sys.path.append(os.path.join(SHARE, 'conflict-resolution-in-warehouse-robotics'))
 
-# Local imports
-from utils import get_configurations
 
-CONFIG = get_configurations('params')
-
-def get_robot_launch_description(namespace: str) -> LaunchDescription:
-    # SLAM
-    slam_params = os.path.join(
-        SHARE,
-        'config', 
-        'slam.yaml'
-    )
-    slam = Node(
-        package='slam_toolbox',
-        namespace=namespace,
-        executable='async_slam_toolbox_node',
-        name='slam_toolbox',
-        output='screen',
-        # QUESTION: It doesn't take the paremeters from this file at all
-        parameters=[{
-            # Time
-            'use_sim_time': CONFIG['use_sim_time'],
-
-            # Frames
-            'map_frame': 'map',
-            'odom_frame': f'{namespace}/odom',       # "turtle0/odom"
-            'base_frame': f'{namespace}/base_link',  # "turtle0/base_link"
-
-            # Topics (relative > namespaced)
-            'scan_topic': 'scan',   # -> turtle0/scan
-            'map_topic': 'map',     # -> turtle0/map
-
-            # Core SLAM behavior
-            'mode': 'mapping',
-            'resolution': 0.05,
-
-            # TF publishing
-            'transform_publish_period': 0.02,  # > 0 => publishes TF
-            'publish_to_tf': True,
-
-            # Laser range
-            'min_laser_range': 0.2,
-            'max_laser_range': 8.0,
-        }],
-        condition=launch.conditions.IfCondition('true' if CONFIG['slam'] else 'false')
+def get_robot_launch_description(scenario: dict, namespace: str) -> LaunchDescription:
+    """Nav2 for single robot; Nav2 consumes global /tf topics (no relays)."""
+    map_yaml = os.path.join(SHARE, CONFIG['map_dir'], scenario["map"])
+    nav2_params = ReplaceString(
+        source_file=os.path.join(SHARE, 'config', 'nav2.yaml'),
+        replacements={
+            "namespace": namespace,
+            "MAP_PLACEHOLDER": map_yaml,
+        }
     )
 
-    # Nav2
-    map_arg = LaunchConfiguration('map')
     nav2 = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(get_package_share_directory('nav2_bringup'),
-                         'launch', 'bringup_launch.py')),
+            os.path.join(SHARE, 'launch', 'nav2_bringup_global_tf_launch.py')),
         launch_arguments={
+            'namespace': namespace,
+            'use_namespace': 'True',
             'use_sim_time': str(CONFIG['use_sim_time']),
-            'params_file': os.path.join(SHARE, 'config', 'nav2.yaml'),
+            'params_file': nav2_params,
             'autostart': 'True',
-            'map': map_arg,
-        }.items(),
-        condition=launch.conditions.IfCondition('true' if CONFIG['nav'] else 'false')
+            'map': map_yaml,                 
+            'use_composition': 'False',
+        }.items()
     )
 
-    nodes_to_start = [
-        slam,
+    return GroupAction(actions=[
+        SetRemap(src='tf', dst='/tf'),
+        SetRemap(src='tf_static', dst='/tf_static'),
+        SetRemap(src='clock', dst='/clock'),
         nav2
-    ]
-
-    return GroupAction(nodes_to_start)
+    ])
 
 
 def generate_launch_description():
-    # Start Webots
     webots = WebotsLauncher(
         world=PathJoinSubstitution([SHARE, 'worlds', CONFIG['world']]),
         mode=CONFIG['mode'],
         ros2_supervisor=False
     )
 
-    turtlebots = []
-    for i in range(CONFIG['n_robots']):
-        turtlebots.append(get_robot_launch_description(f'turtle{i}'))
+    scenario_id = str(CONFIG.get('scenario_id', '')).strip()
+    scenario = load_yaml_config(
+        os.path.join(SHARE, CONFIG['scenarios_dir'], 'scenarios.yaml'),
+        key=scenario_id
+    )
+    n_robots = len(scenario.get('robots', []))
+
+    # --- per-robot Nav2 ---
+    turtlebots = [get_robot_launch_description(scenario, f'turtle{i}') for i in range(n_robots)]
+
+    # --- Resolution node per robot ---
+    robot_names = [f"turtle{i}" for i in range(n_robots)]
+
+    resolution_params = get_configurations('resolution')
+    resolution_params['neighbor_names'] = robot_names
+    resolution_params['use_sim_time'] = CONFIG['use_sim_time']
+    resolution_params['v_max'] = CONFIG['max_linear_vel']
+    resolution_params['v_min'] = CONFIG['min_linear_vel']
+    resolution_params['w_max'] = CONFIG['max_angular_vel']
+    resolution_params['w_min'] = CONFIG['min_angular_vel']
+
+    resolution_nodes = []
+    for i, ns in enumerate(robot_names):
+        resolution_nodes.append(
+            Node(
+                package=PKG,
+                executable='resolution_node',
+                name='resolution_node',
+                namespace=ns,
+                output='screen',
+                parameters=[resolution_params],
+                additional_env={
+                    'ROBOT_NAMESPACE': ns,
+                    'ROBOT_ID': str(i),
+                },
+            )
+        )
+
+    # --- RVIZ per scenario ---
+    rviz_cfg = os.path.join(SHARE, CONFIG['rviz_dir'], 'config.rviz')
 
     rviz = Node(
         package='rviz2',
         executable='rviz2',
         name='rviz2',
         output='screen',
-        arguments=['-d', os.path.join(SHARE, 'config', 'rviz', 'slam_view.rviz')],
+        arguments=['-d', rviz_cfg],
         parameters=[{'use_sim_time': CONFIG['use_sim_time']}],
         condition=launch.conditions.IfCondition('true' if CONFIG['rviz'] else 'false'),
     )
 
+    shutdown_handler = launch.actions.RegisterEventHandler(
+        event_handler=launch.event_handlers.OnProcessExit(
+            target_action=webots,
+            on_exit=[launch.actions.EmitEvent(event=launch.events.Shutdown())],
+        )
+    )
 
     return LaunchDescription([
-        DeclareLaunchArgument(
-            'map',
-            default_value=os.path.join(SHARE, 'config', 'warehouse_map.yaml'),
-            description='Full path to map yaml file to load (Nav2)'
-        ),
         webots,
-        # webots._supervisor,
         *turtlebots,
+        *resolution_nodes,
         rviz,
-        # Shutdown Webots > shutdown ROS
-        launch.actions.RegisterEventHandler(
-            event_handler=launch.event_handlers.OnProcessExit(
-                target_action=webots,
-                on_exit=[launch.actions.EmitEvent(event=launch.events.Shutdown())],
-            )
-        ),
+        shutdown_handler,
     ])

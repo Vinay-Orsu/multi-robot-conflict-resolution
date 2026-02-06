@@ -19,7 +19,7 @@ from sklearn.cluster import DBSCAN
 
 # Local imports
 from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config, get_robot_id
-from conflict_resolution_in_warehouse_robotics.utils.types import NeighborState
+from conflict_resolution_in_warehouse_robotics.utils.data_structures import NeighborState
 from conflict_resolution_in_warehouse_robotics.utils.math import quat_to_yaw, clamp, cross2
 
 CONFIG = get_params_config()

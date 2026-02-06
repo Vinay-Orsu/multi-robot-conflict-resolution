@@ -1,0 +1,36 @@
+# Angle definitions (degrees)
+center_half_angle_deg: 15.0
+diagonal_min_angle_deg: 15.0
+diagonal_max_angle_deg: 60.0
+
+# Distance thresholds (meters)
+center_distance: 0.60
+diagonal_distance: 0.50
+close_distance: 0.25
+
+# Minimum hit counts to trigger partial block
+center_min_hits: 4
+diagonal_min_hits: 12
+close_min_hits: 4
+
+# Ignore lidar conflict while rotating in place
+ignore_when_rotating: true
+rotation_linear_max: 0.02     # m/s
+rotation_angular_min: 0.10    # rad/s
+
+# Debounce / hysteresis
+switch_cooldown_steps: 0
+
+# Smooth handover between cmd_vel sources
+blend_old_weight: 0.8
+blend_steps: 6
+
+# Minimum forward velocity to consider progress
+min_forward_vel: 0.05
+
+# Path progress detection
+progress_threshold: 0.01      # meters
+progress_grace_time: 1.0      # seconds after new path
+
+# Subgoal stall detection
+stall_divisor: 10             # p_max_* / divisor

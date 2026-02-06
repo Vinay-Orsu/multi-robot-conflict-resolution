@@ -1,5 +1,3 @@
-import sys, os
-from ament_index_python.packages import get_package_share_directory
 import numpy as np
 from shapely.geometry import Polygon
 
@@ -10,6 +8,15 @@ from conflict_resolution_in_warehouse_robotics.utils.config import get_params_co
 CONFIG = get_params_config()
 
 class TurtlebotWebots:
+    """
+    Representation of a Turtlebot in Webots simulation.
+    
+    Attributes:
+        id (int): Unique identifier for the robot.
+        namespace (str): ROS namespace for the robot.
+        initial_pose (tuple): Initial position and orientation (x, y, z, angle).
+        controller (str): Controller name for the robot.
+    """
     def __init__(self, id: int, initial_pose: tuple, controller: str = "<extern>"):
         self.id = id
         self.namespace = 'turtle' + str(id)

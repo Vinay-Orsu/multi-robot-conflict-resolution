@@ -1,14 +1,11 @@
 # ---------------------------------- USER PARAMETERS --------------------------------------- #
-scenario_id: crossing_4rob_1obs         # id of the scenario to load from config/scenarios.yaml
+scenario_id: crossing_2rob         # id of the scenario to load from config/scenarios.yaml
 random_spawn: true                # randomize robot spawn positions
 sim_communication_outage: true    # simulate communication outages
-rviz: false
-use_detection: true
-n_runs: 10
+rviz: true
+n_runs: 1
 logging: true
-verbose: false
-collision_distance: 0.4       
- # after initialpose, wait this long for fresh /amcl_pose before goals
+verbose: false  
 
 # --------------------------------- FIXED PARAMETERS --------------------------------------- #
 world: supervised_world.wbt
@@ -33,6 +30,7 @@ min_linear_vel: -0.10
 min_angular_vel: -1.90
 max_wheel_vel: 6.28
 lidar_yaw_offset: 0.0
+
 # Publisher parameters
 goal_repeats: 30
 initialpose_repeats: 30

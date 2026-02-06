@@ -18,10 +18,10 @@ from typing import Optional, List
 from conflict_resolution_in_warehouse_robotics.nodes.scenario_logger import ScenarioRunLogger
 from conflict_resolution_in_warehouse_robotics.environments.env import Crossing, Corridor, TJunction, Warehouse
 from conflict_resolution_in_warehouse_robotics.environments.obstacles import Cuboid, TShape, Cylinder
-from conflict_resolution_in_warehouse_robotics.webots.turtlebot_webots import TurtlebotWebots
+from conflict_resolution_in_warehouse_robotics.environments.robot import TurtlebotWebots
 from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config, load_yaml_config, SHARE
 from conflict_resolution_in_warehouse_robotics.utils.math import yaw_to_quat, normalize_angle
-from conflict_resolution_in_warehouse_robotics.utils.types import SimObject
+from conflict_resolution_in_warehouse_robotics.utils.data_structures import SimObject
 
 CONFIG = get_params_config()
 
@@ -213,6 +213,9 @@ class Controller(Supervisor):
 
 
     def initialize_environment(self) -> None:
+        """
+        Initializes the environment based on the scenario configuration.
+        """
         environment_name = self.scenario.get('environment', "")
         if not environment_name:
             raise ValueError(f"Scenario '{self.scenario_id}' missing 'environment' key.")
@@ -243,6 +246,9 @@ class Controller(Supervisor):
 
 
     def initialize_obstacles(self) -> None:
+        """
+        Initializes obstacles in the environment based on the scenario configuration.
+        """
         obstacles = self.scenario.get("obstacles", [])
         for obs in obstacles:
             obs_type = obs.get("type", "").lower()
@@ -279,7 +285,6 @@ class Controller(Supervisor):
             })
 
             if dynamic:
-
                 axis = obs.get("axis", "x")  # movement axis
                 speed = obs.get("speed", 0.1)  # m/s
                 bounds = obs.get("bounds", [-1.0, 1.0])  # movement bounds along axis
@@ -308,6 +313,9 @@ class Controller(Supervisor):
 
 
     def initialize_robots(self) -> None:
+        """
+        Initializes robots in the environment based on the scenario configuration.
+        """
         robots = self.scenario.get("robots", [])
         robots = sorted(robots, key=lambda r: int(r["id"]))
 
@@ -379,6 +387,9 @@ class Controller(Supervisor):
         
 
     def _step_dynamic_obstacles(self) -> None:
+        """
+        Updates the positions of dynamic obstacles based on their configured speed and bounds.
+        """
         for obs in self.dynamic_obstacles:
             node = obs["node"]
             axis = obs["axis"]
@@ -406,69 +417,10 @@ class Controller(Supervisor):
 
             node.setVelocity([vx, vy, 0.0, 0.0, 0.0, 0.0])
 
-    def _update_object_collisions(self) -> None:
-        if not self.obstacle_nodes or not self.robots:
-            return
-        if self.logger_node is None or not hasattr(self.logger_node, "update_object_collisions"):
-            return
-
-        robot_radius = float(CONFIG.get("robot_radius", 0.175))
-        threshold = float(CONFIG.get("object_collision_distance", 2.0 + robot_radius))
-
-        colliding = []
-        for sim_obj in self.robots:
-            rid = int(sim_obj.model.id)
-            node = sim_obj.node
-            trans_f = node.getField("translation") if node is not None else None
-            if trans_f is None:
-                continue
-            pos = trans_f.getSFVec3f()
-            rx, ry = float(pos[0]), float(pos[1])
-
-            for obs in self.obstacle_nodes:
-                onode = obs.get("node")
-                if onode is None:
-                    continue
-                otrans = onode.getField("translation")
-                if otrans is None:
-                    continue
-                opos = otrans.getSFVec3f()
-                ox, oy = float(opos[0]), float(opos[1])
-                if np.hypot(rx - ox, ry - oy) <= threshold:
-                    colliding.append((rid, obs.get("name", "object")))
-
-        self.logger_node.update_object_collisions(colliding)
-
-    def _update_robot_collisions(self) -> None:
-        if not self.robots:
-            return
-        if self.logger_node is None or not hasattr(self.logger_node, "update_robot_collisions"):
-            return
-
-        robot_radius = float(CONFIG.get("robot_radius", 0.175))
-        threshold = float(CONFIG.get("collision_distance", 2.0 * robot_radius))
-
-        positions = []
-        for sim_obj in self.robots:
-            rid = int(sim_obj.model.id)
-            node = sim_obj.node
-            trans_f = node.getField("translation") if node is not None else None
-            if trans_f is None:
-                continue
-            pos = trans_f.getSFVec3f()
-            positions.append((rid, float(pos[0]), float(pos[1])))
-
-        colliding = []
-        for i in range(len(positions)):
-            rid_a, ax, ay = positions[i]
-            for j in range(i + 1, len(positions)):
-                rid_b, bx, by = positions[j]
-                if np.hypot(ax - bx, ay - by) <= threshold:
-                    colliding.append((rid_a, rid_b))
-
-        self.logger_node.update_robot_collisions(colliding)
-
     def _reset_dynamic_obstacles(self) -> None:
+        """
+        Resets dynamic obstacles to their initial positions and speeds.
+        """
         for obs in self.dynamic_obstacles:
             node = obs["node"]
             trans_f = node.getField("translation")
@@ -536,10 +488,16 @@ class Controller(Supervisor):
                 print(f"[AMCL] Subscribed for readiness: {topic}")
 
     def _on_amcl_pose(self, robot_id: int) -> None:
+        """
+        Callback when an AMCL pose is received for a robot. Used to track when AMCL has localized.
+        """
         if self._run_sequence_id > 0:
             self._amcl_pose_seen_run[robot_id] = self._run_sequence_id
 
     def _amcl_ready_for_goals(self) -> bool:
+        """
+        Check if AMCL has localized for all robots, or if the wait timeout has been exceeded.
+        """
         expected_ids = [int(sim_obj.model.id) for sim_obj in self.robots]
         ready = all(self._amcl_pose_seen_run.get(rid) == self._run_sequence_id for rid in expected_ids)
         if ready:
@@ -821,14 +779,11 @@ class Controller(Supervisor):
         run_timeout_sec = float(CONFIG.get('timeout_sec', 0.0))
         timeout_enabled = run_timeout_sec > 0.0
 
-        # Store logs under this package directory (no hard-coded package name).
-        # base_log_dir = Path(__file__).resolve().parents[2] / 'experiment_logs'
         base_log_dir = Path(SHARE, CONFIG.get('log_dir', 'logs'))
         sim_outage_flag = bool(CONFIG.get('sim_communication_outage', False))
 
         try:
                 mode_run_files = []
-
                 for run_idx in range(1, n_runs + 1):
                     self._prepare_run()
 
@@ -844,8 +799,7 @@ class Controller(Supervisor):
                             scenario_id=str(self.scenario_id),
                             robot_ids=robot_ids,
                             namespace_prefix='turtle',
-                            sim_communication_outage=sim_outage_flag,
-                            collision_source="supervisor",
+                            sim_communication_outage=sim_outage_flag
                         )
                         self._logger_started = False
                         self._log_written = False
@@ -856,9 +810,6 @@ class Controller(Supervisor):
 
                         if self.dynamic_obstacles:
                             self._step_dynamic_obstacles()
-                        if self.enable_logging and self.logger_node is not None and self._logger_started:
-                            self._update_robot_collisions()
-                            self._update_object_collisions()
 
                         # 1) First ensure AMCL init is set
                         if not self._initialposes_published:
