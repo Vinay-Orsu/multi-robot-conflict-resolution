@@ -16,7 +16,7 @@ Before you set up this repositiory be sure to have all the necassary prerequisit
     ```
 2. *(Optional, but recommended)* Setup a virtual environment (e.g. `venv_conflict_resolution`):
     ```
-    python -m venv venv_conflict_resolution
+    python3 -m venv venv_conflict_resolution
     ```
     For Webots, you also need to set which Python environment to use. To do this, open Webots and click on the `Tools` tab at the top. Then go to `Preferences...` and under `General`, change the `Python command` field to the path of your Python executable file in your virtual environment. For the example above, this would be (replace `<USERNAME>` with your actual username): 
     ```bash
@@ -29,6 +29,7 @@ Before you set up this repositiory be sure to have all the necassary prerequisit
 
 3. Install all necessary packages
     ```bash
+    cd <ROS2_WORKSPACE>/src/conflict-resolution-in-warehouse-robotics
     pip install -r requirements.txt
     ```
 
