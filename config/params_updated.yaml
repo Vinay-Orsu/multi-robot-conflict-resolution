@@ -7,10 +7,8 @@ rviz: true
 verbose: true
 cmd_vel_mode: false           # options: baseline, baseline+livepoint, baseline+livepoint+detection, test_all, false
 wait_for_start: true          # gate robot motion until supervisor publishes /robots_start
-logging:
-  enable: true
+logging: true
 runs_per_scenario: 8
-run_timeout_sec: 0.0             # per-run timeout in seconds (0 disables timeout)
 amcl_wait_timeout_sec: 3.0
 #collision_distance: 0.15        # after initialpose, wait this long for fresh /amcl_pose before goals
 

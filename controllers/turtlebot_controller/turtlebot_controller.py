@@ -680,11 +680,11 @@ class TurtlebotController(Robot, Node):
         # More sensitive thresholds - trigger earlier.
         center_blocked = sum(r < 0.6 for r in center_zone)  # 60cm for center
         diagonal_blocked = sum(r < 0.5 for r in diagonal_zone)  # 50cm for diagonal
-        close_blocked = sum(r < 0.1 for r in close_zone)  # 10cm for any point (emergency stop)
+        close_blocked = sum(r < 0.25 for r in close_zone)  # 25cm for any point (emergency stop)
 
         center_partial = center_blocked >= 4
         diagonal_partial = diagonal_blocked >= 12
-        close_partial = close_blocked >= 1
+        close_partial = close_blocked >= 4
 
         conflict = center_partial or diagonal_partial or close_partial
         full_block = center_partial and diagonal_partial
