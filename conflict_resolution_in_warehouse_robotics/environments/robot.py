@@ -1,6 +1,3 @@
-import numpy as np
-from shapely.geometry import Polygon
-
 # Local import
 from conflict_resolution_in_warehouse_robotics.utils.config import get_params_config
 
@@ -41,12 +38,6 @@ class TurtlebotWebots:
                         ' }'
         
         return object_string
-    
-    def get_polygon(self) -> Polygon:
-        x, y, _, _ = self.initial_pose
-        radius = CONFIG['robot_radius']
-        circle = Polygon([(x + radius * np.cos(theta), y + radius * np.sin(theta)) for theta in np.linspace(0, 2 * np.pi, 100)])
-        return circle
     
     def spawn(self, supervisor) -> None:        
         """

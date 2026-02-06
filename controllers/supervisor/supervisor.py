@@ -1,5 +1,4 @@
 from controller import Supervisor
-from shapely.geometry import Point
 import numpy as np
 import os
 import random
