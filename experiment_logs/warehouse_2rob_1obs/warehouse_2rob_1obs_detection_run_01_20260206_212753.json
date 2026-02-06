@@ -1,0 +1,76 @@
+{
+  "scenario_id": "warehouse_2rob_1obs",
+  "run_start_t": 0.0,
+  "sim_communication_outage": true,
+  "first_conflict_global_t": 3.391017198562622,
+  "first_collision_global_t": null,
+  "robots": [
+    {
+      "robot_id": 0,
+      "namespace": "turtle0",
+      "success": true,
+      "time_to_goal_sec": 28.0790798664093,
+      "total_conflict_time_sec": 2.0355324745178223,
+      "time_to_goal_after_first_conflict_sec": 24.68806266784668,
+      "total_collision_time_sec": 0.0,
+      "collision_count": 0,
+      "collision_detected": false,
+      "total_object_collision_time_sec": 0.0,
+      "object_collision_count": 0,
+      "object_collision_episodes": [],
+      "collision_episodes": [],
+      "conflict_episodes": [
+        {
+          "start_t": 3.391017198562622,
+          "end_t": 3.797053098678589,
+          "duration_sec": 0.4060359001159668
+        },
+        {
+          "start_t": 4.205804347991943,
+          "end_t": 4.613352298736572,
+          "duration_sec": 0.4075479507446289
+        },
+        {
+          "start_t": 4.921902894973755,
+          "end_t": 5.232611656188965,
+          "duration_sec": 0.31070876121520996
+        },
+        {
+          "start_t": 5.542284250259399,
+          "end_t": 5.848290205001831,
+          "duration_sec": 0.30600595474243164
+        },
+        {
+          "start_t": 6.158214330673218,
+          "end_t": 6.560019493103027,
+          "duration_sec": 0.40180516242980957
+        },
+        {
+          "start_t": 6.870102643966675,
+          "end_t": 7.07353138923645,
+          "duration_sec": 0.2034287452697754
+        }
+      ]
+    },
+    {
+      "robot_id": 1,
+      "namespace": "turtle1",
+      "success": false,
+      "time_to_goal_sec": 29.314409255981445,
+      "total_conflict_time_sec": 0.0,
+      "time_to_goal_after_first_conflict_sec": 25.923392057418823,
+      "total_collision_time_sec": 0.0,
+      "collision_count": 0,
+      "collision_detected": false,
+      "total_object_collision_time_sec": 0.0,
+      "object_collision_count": 0,
+      "object_collision_episodes": [],
+      "collision_episodes": [],
+      "conflict_episodes": []
+    }
+  ],
+  "collision_pairs": [],
+  "object_collisions": [],
+  "run_index": 1,
+  "cmd_vel_mode": "detection"
+}

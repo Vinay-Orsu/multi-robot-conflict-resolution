@@ -1,0 +1,33 @@
+{
+  "scenario_id": "corridor_2rob",
+  "cmd_vel_mode": null,
+  "runs_considered": 10,
+  "run_success_count": 10,
+  "run_failure_count": 0,
+  "run_unknown_count": 0,
+  "run_success_rate": 1.0,
+  "per_robot": {
+    "turtle0": {
+      "success": 10,
+      "failure": 0,
+      "unknown": 0
+    },
+    "turtle1": {
+      "success": 10,
+      "failure": 0,
+      "unknown": 0
+    }
+  },
+  "run_files": [
+    "corridor_2rob_detection_run_01_20260206_195501.json",
+    "corridor_2rob_detection_run_02_20260206_195546.json",
+    "corridor_2rob_detection_run_03_20260206_195628.json",
+    "corridor_2rob_detection_run_04_20260206_195802.json",
+    "corridor_2rob_detection_run_05_20260206_195847.json",
+    "corridor_2rob_detection_run_06_20260206_195956.json",
+    "corridor_2rob_detection_run_07_20260206_200040.json",
+    "corridor_2rob_detection_run_08_20260206_200126.json",
+    "corridor_2rob_detection_run_09_20260206_200252.json",
+    "corridor_2rob_detection_run_10_20260206_200336.json"
+  ]
+}
