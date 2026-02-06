@@ -160,6 +160,29 @@ t_junction_5rob_1obs:
       dimensions: [0.5, 0.5, 0.5]
       dynamic: false
 
+t_junction_6rob:
+  environment: t_junction
+  map: t_junction_map.yaml
+  robots:
+    - id: 0
+      spawn: [0.0, 2.0, -1.57]
+      goal: [0.0, -2.0, 1.57]
+    - id: 1
+      spawn: [2.0, 0.0, 1.57]
+      goal: [0.0, 0.0, 0.0]
+    - id: 2
+      spawn: [0.0, -2.0, 1.57]
+      goal: [0.0, 2.0, -1.57]
+    - id: 3
+      spawn: [2.0, -1.0, 1.57]
+      goal: [-1.0, 0.0, 0.0]
+    - id: 4
+      spawn: [-1.0, -2.0, 1.57]
+      goal: [-1.0, 2.0, -1.57]
+    - id: 5
+      spawn: [-1.0, 2.0, -1.57]
+      goal: [-1.0, -2.0, 1.57]
+
 t_junction_10rob:
   environment: t_junction
   map: t_junction_map.yaml
