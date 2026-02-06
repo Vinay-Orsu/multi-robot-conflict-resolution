@@ -44,8 +44,7 @@ def get_robot_launch_description(scenario: dict, namespace: str) -> LaunchDescri
             'autostart': 'True',
             'map': map_yaml,                 
             'use_composition': 'False',
-        }.items(),
-        condition=launch.conditions.IfCondition('true' if CONFIG['nav'] else 'false')
+        }.items()
     )
 
     return GroupAction(actions=[

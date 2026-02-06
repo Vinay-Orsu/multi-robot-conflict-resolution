@@ -58,9 +58,8 @@ You can set the following parameters in the [params.yaml](config/params.yaml) to
 |`scenario_id`|`str`|This parameter defines which scenario to choose. For options look into the related [scenario section](#scenarios).|
 |`random_spawn`|`bool`|If `True` robots will deviate their spawn randomly based on parameters `spawn_radius` and `spawn_yaw`.|
 |`sim_communication_outage`|`bool`|If `True` the resolution approach doesn't subscribe to other robots topics, to simulate communication outage|
-|`nav`|`bool`||
-|`slam`|`bool`||
 |`rviz`|`bool`|If `True` RViz is also launching.|
+|`logging`|`True`|If `True` the experiment gets logged|
 |`verbose`|`bool`|If `True` addition logging information will be printed for debugging.|
 
 ## Scenarios
@@ -69,17 +68,21 @@ The following table provide an overview on the tested scenarios:
 
 | Scenario Key | Environment | # of robots | Obstacles |
 |--------------|-------------|-------------|-----------|
-|`corridor_1_obs`|Corridor|1|1 (static)|
-|`corridor_1_obs_dyn`|Corridor|1|1 (dynamic)|
-|`corridor_2`|Corridor|2|-|
-|`crossing_2`|Crossing|2|-|
-|`crossing_3`|Crossing|3|-|
-|`crossing_3_obs_dyn`|Crossing|3|1 (dynamic)|
-|`crossing_4`|Crossing|4|-|
-|`crossing_4_obs`|Crossing|4|1 (static)|
-|`t_junction_4`|T-Junction|4|-|
-|`t_junction_6`|T-Junction|6|-|
-|`t_junction_8`|T-Junction|8|-|
+|`corridor_1rob_1obs`|Corridor|1|1 (static)|
+|`corridor_1rob_1obs_dyn`|Corridor|1|1 (dynamic)|
+|`corridor_2rob`|Corridor|2|-|
+|`crossing_2rob`|Crossing|2|-|
+|`crossing_3rob`|Crossing|3|-|
+|`crossing_3rob_1obs_dyn`|Crossing|3|1 (dynamic)|
+|`crossing_4rob`|Crossing|4|-|
+|`crossing_4rob_1obs`|Crossing|4|1 (static)|
+|`t_junction_3rob_1obs`|T-Junction|3|1 (static)|
+|`t_junction_5rob`|T-Junction|5|1 (static)|
+|`t_junction_6rob`|T-Junction|6|-|
+|`t_junction_8rob`|T-Junction|10|-|
+|`ẁarehouse_2rob_1obs`|Warehouse|2|1 (static)|
+|`ẁarehouse_3rob_1obs`|Warehouse|3|1 (static)|
+|`ẁarehouse_3rob_2obs`|Warehouse|3|2 (static)|
 
 You can define your own scenario by adding a scenario dictionary in the [scenarios.yaml](config/scenarios.yaml). Here you set the environment and add robots and and obstacles as you like. For example:
 

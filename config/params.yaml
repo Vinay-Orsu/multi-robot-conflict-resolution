@@ -2,9 +2,8 @@
 scenario_id: crossing_3         # id of the scenario to load from config/scenarios.yaml
 random_spawn: true                # randomize robot spawn positions
 sim_communication_outage: true    # simulate communication outages
-nav: true                         # use map + nav2
-slam: false
 rviz: false
+logging: true
 verbose: false
 
 # --------------------------------- FIXED PARAMETERS --------------------------------------- #

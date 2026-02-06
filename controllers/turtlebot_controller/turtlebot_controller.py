@@ -168,7 +168,7 @@ class TurtlebotController(Robot, Node):
         self.v1_rotation_angular_min = 0.1  # rad/s
         # Debounce switching between cmd_vel and cmd_vel_filtered.
         # Allow a switch at most every N control steps.
-        self.v1_switch_cooldown_steps = 20
+        self.v1_switch_cooldown_steps = 0
         self.v1_switch_cooldown = 0
         # Smooth source handoff: prefer old executed cmd over newly selected cmd.
         self.switch_blend_old_weight = 0.8
@@ -774,10 +774,10 @@ class TurtlebotController(Robot, Node):
             v_exec = v_target
             w_exec = w_target
             if self.switch_blend_steps_left > 0:
-                old_w = min(max(self.switch_blend_old_weight, 0.0), 0.99)
-                new_w = 1.0 - old_w
-                v_exec = old_w * self.prev_exec_v + new_w * v_target
-                w_exec = old_w * self.prev_exec_w + new_w * w_target
+                old_weight = min(max(self.switch_blend_old_weight, 0.0), 0.99)
+                new_weight = 1.0 - old_weight
+                v_exec = old_weight * self.prev_exec_v + new_weight * v_target
+                w_exec = old_weight * self.prev_exec_w + new_weight * w_target
                 self.switch_blend_steps_left -= 1
             self.prev_exec_v = v_exec
             self.prev_exec_w = w_exec
